@@ -46,11 +46,27 @@ class SessionAdmin(admin.ModelAdmin):
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ['user', 'self_registered', 'email_verified_at', 'hollihop_client_id', 'is_offline_user', 'created_at']
-    list_filter = ['self_registered', 'created_at', 'updated_at']
+    list_display = ['user', 'user_active', 'hollihop_status', 'self_registered', 'email_verified_at', 'hollihop_client_id', 'is_offline_user', 'created_at']
+    list_filter = ['user__is_active', 'hollihop_created', 'self_registered', 'created_at', 'updated_at']
     search_fields = ['user__username', 'user__first_name', 'user__last_name']
     readonly_fields = ['created_at', 'updated_at']
-    
+    actions = ['activate_users', 'deactivate_users']
+
+    @admin.display(boolean=True, description='Active', ordering='user__is_active')
+    def user_active(self, obj):
+        # V117.1: the account's "Active" (Django admin → Users) is what lets the student sign in.
+        return obj.user.is_active
+
+    @admin.action(description='Activate the selected users (they can sign in)')
+    def activate_users(self, request, queryset):
+        count = User.objects.filter(pk__in=queryset.values('user_id'), is_active=False).update(is_active=True)
+        self.message_user(request, f'{count} user(s) activated.')
+
+    @admin.action(description='Deactivate the selected users (they cannot sign in)')
+    def deactivate_users(self, request, queryset):
+        count = User.objects.filter(pk__in=queryset.values('user_id'), is_active=True, is_superuser=False).update(is_active=False)
+        self.message_user(request, f'{count} user(s) deactivated.')
+
     def is_offline_user(self, obj):
         return obj.is_offline_user()
     is_offline_user.boolean = True
