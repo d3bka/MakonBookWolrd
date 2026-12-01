@@ -76,3 +76,20 @@ def regrade_written_answers(self, attempt_id):
     if pending:
         raise self.retry(countdown=min(1800, 120 * (2 ** self.request.retries)))
     return {"status": "graded"}
+
+
+@shared_task(name="apps.sat.tasks.publish_due_exam_sessions")
+def publish_due_exam_sessions():
+    """V119: publish Mid/Final results at the time the manager chose (once every student is checked)."""
+    from .term_exams import publish_due
+
+    return {"published": publish_due()}
+
+
+@shared_task(name="apps.sat.tasks.send_exam_reminders")
+def send_exam_reminders():
+    """V120: Mid/Final reminders the day before and an hour before (cabinet and e-mail)."""
+    from .term_exams import send_reminders
+
+    day, hour = send_reminders()
+    return {"day": day, "hour": hour}

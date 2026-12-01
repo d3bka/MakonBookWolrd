@@ -1,0 +1,165 @@
+{% extends 'sat/staff_workspace.html' %}
+{% block page_title %}Answer sheet · {{ session.exam.display_title }} | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat/term_exams/_staff_style.html' %}
+<style>
+/* V118: paper answer sheet */
+.sh118{max-width:none}
+.sh118-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sh118-stat{padding:12px 14px;border-radius:14px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff)}
+.sh118-stat span{display:block;font-size:12px;font-weight:750;color:var(--mb50-muted,#746c84)}
+.sh118-stat strong{display:block;margin-top:3px;font-size:22px}
+.sh118-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sh118-wrap{overflow:auto;max-height:72vh;border-radius:14px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff)}
+.sh118-grid{border-collapse:separate;border-spacing:0;font-size:13px}
+.sh118-grid th,.sh118-grid td{padding:3px;border-bottom:1px solid var(--mb50-border,#e8e4f0);text-align:center;white-space:nowrap;background:var(--mb50-panel,#fff)}
+.sh118-grid thead th{position:sticky;top:0;z-index:2;font-size:11.5px;font-weight:800;color:var(--mb50-muted,#746c84);padding:6px 3px}
+.sh118-grid .sh118-name{position:sticky;left:0;z-index:1;text-align:left;min-width:190px;max-width:230px;padding:6px 10px;white-space:normal;box-shadow:1px 0 0 var(--mb50-border,#e8e4f0)}
+.sh118-grid thead .sh118-name{z-index:3}
+.sh118-name strong{display:block;font-size:13.5px}
+.sh118-name small{color:var(--mb50-muted,#746c84)}
+.sh118-key td{font-weight:800;color:#15803d;font-size:12px}
+.sh118-hidekey .sh118-key{display:none}
+.sh118-cell{width:38px;height:32px;box-sizing:border-box;padding:0;text-align:center;font:inherit;font-weight:800;font-size:14px;border-radius:7px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff);color:var(--mb50-text,#1c1926);text-transform:uppercase}
+.sh118-cell.wide{width:58px}
+.sh118-cell:focus{outline:2px solid #8b5cf6;outline-offset:0;background:rgba(139,92,246,.08)}
+.sh118-cell.ok{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45)}
+.sh118-cell.no{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45)}
+.sh118-cell.dirty{background:rgba(245,158,11,.14)}
+.sh118-status{padding:6px 8px;border-radius:9px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff);color:var(--mb50-text,#1c1926);font:inherit;font-size:12.5px}
+.sh118-reason{width:150px;padding:6px 8px;border-radius:9px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff);color:var(--mb50-text,#1c1926);font:inherit;font-size:12.5px}
+.sh118-score{font-weight:800;min-width:64px}
+.sh118-score small{display:block;font-weight:600;color:var(--mb50-muted,#746c84)}
+.sh118-save{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;background:linear-gradient(transparent,var(--mb50-bg,#faf9fc) 30%)}
+.sh118-journal li{padding:6px 0;border-top:1px solid var(--mb50-border,#e8e4f0);font-size:13px}
+.sh118-journal ul{list-style:none;margin:8px 0 0;padding:0}
+html[data-theme="dark"] .sh118-key td{color:#86efac}
+/* The workspace gives every input width:100% and its own background; the sheet needs fixed boxes. */
+html[data-theme] .mb50-shell .sh118 input.sh118-cell{width:38px!important;min-width:38px!important;height:32px!important;padding:0!important;border-radius:7px!important;text-align:center}
+html[data-theme] .mb50-shell .sh118 input.sh118-cell.wide{width:58px!important;min-width:58px!important}
+html[data-theme] .mb50-shell .sh118 input.sh118-cell.ok{background:rgba(34,197,94,.16)!important;border-color:rgba(34,197,94,.55)!important}
+html[data-theme] .mb50-shell .sh118 input.sh118-cell.no{background:rgba(239,68,68,.14)!important;border-color:rgba(239,68,68,.55)!important}
+html[data-theme] .mb50-shell .sh118 input.sh118-cell.dirty{background:rgba(245,158,11,.16)!important}
+html[data-theme] .mb50-shell .sh118 select.sh118-status{width:auto!important;min-width:150px!important;border-radius:9px!important}
+html[data-theme] .mb50-shell .sh118 input.sh118-reason{width:150px!important;min-width:150px!important;border-radius:9px!important}
+</style>
+{% endblock staff_workspace_style %}
+{% block content %}
+<div class="ex117 sh118">
+  <header>
+    <a class="ex117-btn small" href="{% if can_manage %}{% url 'manager_exam_detail_root' session.exam.pk %}{% else %}{% url 'teacher_exams_root' %}{% endif %}"><i class="bi bi-arrow-left"></i> Back</a>
+    <span class="ex117-kicker" style="margin-top:12px"><i class="bi bi-pencil-square"></i> Answer sheet</span>
+    <h1>{{ session.exam.display_title }} · {{ session.get_subject_display }}{% if session.is_retake %} (retake){% endif %}</h1>
+    <p class="ex117-sub">{{ session.starts_at|date:"D d.m.Y H:i" }}{% if session.room %} · {{ session.room }}{% endif %} · variant {{ session.test.name }}. Type each student's answers from the paper: a letter moves to the next box by itself; for written answers press Tab. Green is right, red is wrong. Then set the status of every student — the manager can publish only when nobody is “Not checked yet”.</p>
+  </header>
+
+  <section class="sh118-stats" aria-label="Summary">
+    <div class="sh118-stat"><span>Students</span><strong>{{ summary.total }}</strong></div>
+    <div class="sh118-stat"><span>Entered</span><strong>{{ summary.entered }}</strong></div>
+    <div class="sh118-stat"><span>Checked</span><strong>{{ summary.counts.checked }}</strong></div>
+    <div class="sh118-stat"><span>Not checked yet</span><strong>{{ summary.counts.pending }}</strong></div>
+    <div class="sh118-stat"><span>Absent / late</span><strong>{{ summary.counts.absent|add:summary.counts.late }}</strong></div>
+    <div class="sh118-stat"><span>Average (checked)</span><strong>{% if summary.average is not None %}{{ summary.average }}%{% else %}—{% endif %}</strong></div>
+  </section>
+
+  {% if session.is_published %}
+  <div class="ex117-panel"><strong>The results are published.</strong> <span class="ex117-muted">The sheet is read-only. To fix a mistake, press “Correct” next to the student: a correction needs a reason, updates the grade and tells the student.</span></div>
+  {% elif not started %}
+  <div class="ex117-panel"><strong>The exam has not started yet.</strong> <span class="ex117-muted">Answers can be entered from {{ session.starts_at|date:"d.m H:i" }}.</span></div>
+  {% endif %}
+
+  <div class="sh118-tools">
+    {% if classes|length > 1 %}
+    <form method="get" class="ex117-row"><label class="ex117-muted" for="sh118-class">Class</label>
+      <select id="sh118-class" name="classroom" class="sh118-status" onchange="this.form.submit()"><option value="">All classes</option>{% for c in classes %}<option value="{{ c.pk }}"{% if c.pk == class_filter %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+    </form>
+    {% else %}<span></span>{% endif %}
+    <label class="ex117-row ex117-muted"><input type="checkbox" data-toggle-key> Show the answer key</label>
+  </div>
+
+  {% if rows %}
+  <form method="post" data-sheet>{% csrf_token %}
+    {% if class_filter %}<input type="hidden" name="classroom_filter" value="{{ class_filter }}">{% endif %}
+    <div class="sh118-wrap sh118-hidekey" data-sheet-wrap>
+      <table class="sh118-grid">
+        <thead><tr><th class="sh118-name">Student</th>{% for k in key %}<th scope="col">{{ k.number }}</th>{% endfor %}<th>Status</th><th>Reason</th><th>Score</th></tr></thead>
+        <tbody>
+          <tr class="sh118-key"><td class="sh118-name"><strong>Answer key</strong></td>{% for k in key %}<td>{{ k.answer|truncatechars:6 }}</td>{% endfor %}<td colspan="3"></td></tr>
+          {% for row in rows %}{% with seat=row.seat %}
+          <tr>
+            <th class="sh118-name" scope="row"><strong>{{ seat.student.get_full_name|default:seat.student.username }}</strong><small>{{ seat.classroom.name }}{% if row.changes %} · {{ row.changes }} change{{ row.changes|pluralize }}{% endif %}</small></th>
+            {% for cell in row.cells %}
+            <td><input class="sh118-cell{% if not cell.choice %} wide{% endif %}{% if seat.entered_at and cell.given %}{% if cell.ok %} ok{% else %} no{% endif %}{% endif %}" name="a_{{ seat.pk }}_{{ cell.number }}" value="{{ cell.given }}" maxlength="12" autocomplete="off" aria-label="{{ seat.student.get_full_name|default:seat.student.username }}, question {{ cell.number }}"{% if session.is_published or not started %} disabled{% endif %}></td>
+            {% endfor %}
+            <td><select class="sh118-status" name="s_{{ seat.pk }}" aria-label="Status"{% if session.is_published or not started %} disabled{% endif %}>{% for value, label in statuses %}<option value="{{ value }}"{% if value == seat.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+            <td><input class="sh118-reason" name="r_{{ seat.pk }}" value="{{ seat.status_reason }}" maxlength="300" placeholder="Only for annulled" aria-label="Reason"{% if session.is_published or not started %} disabled{% endif %}></td>
+            <td class="sh118-score">{% if seat.percent is not None %}{{ seat.percent|floatformat:0 }}%<small>{{ seat.correct }}/{{ seat.total }} · ~{{ seat.sat_score }}</small>{% else %}—{% endif %}{% if session.is_published %}<a class="ex117-btn small" href="{% url 'exam_seat_correct_root' seat.pk %}">Correct</a>{% endif %}</td>
+          </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if started and not session.is_published %}
+    <div class="sh118-save">
+      <button class="ex117-btn primary"><i class="bi bi-check2"></i> Save the sheet</button>
+      <button class="ex117-btn" name="action" value="check_entered" title="Every entered student still “Not checked yet” becomes “Checked”">Mark all entered as checked</button>
+      <span class="ex117-muted" data-dirty-note hidden>Unsaved changes</span>
+    </div>
+    {% endif %}
+  </form>
+  {% else %}
+  <div class="ex117-empty"><h2>No students</h2><p class="ex117-muted">This session has no students from your classes.</p></div>
+  {% endif %}
+
+  {% if without_email %}
+  <section class="ex117-panel">
+    <h2>No e-mail for the results ({{ without_email|length }})</h2>
+    <p class="ex117-sub">They will see the results in MakonBook, but no e-mail comes. Ask them to add one on their Exams page.</p>
+    <p style="margin:8px 0 0">{% for seat in without_email %}{{ seat.student.get_full_name|default:seat.student.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  </section>
+  {% endif %}
+
+  {% if journal %}
+  <section class="ex117-panel sh118-journal" aria-labelledby="sh118-journal">
+    <h2 id="sh118-journal">Changes</h2>
+    <p class="ex117-sub">Every correction of an entered answer and every status change, with who made it.</p>
+    <ul>{% for c in journal %}<li><strong>{{ c.seat.student.get_full_name|default:c.seat.student.username }}</strong> · {% if c.field == 'status' %}status {{ c.old_value }} → {{ c.new_value }}{% if c.reason %} ({{ c.reason }}){% endif %}{% else %}question {{ c.field }}: “{{ c.old_value|default:'—' }}” → “{{ c.new_value|default:'—' }}”{% endif %} <span class="ex117-muted">· {{ c.changed_by.get_full_name|default:c.changed_by.username }}, {{ c.changed_at|date:"d.m H:i" }}</span></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+<script>
+(function () {
+  var form = document.querySelector('[data-sheet]');
+  if (!form) return;
+  var choice = {{ key_choice_json|safe }};
+  var wrap = document.querySelector('[data-sheet-wrap]');
+  var toggle = document.querySelector('[data-toggle-key]');
+  if (toggle) toggle.addEventListener('change', function () { wrap.classList.toggle('sh118-hidekey', !toggle.checked); });
+  var note = document.querySelector('[data-dirty-note]');
+  var dirty = false;
+  form.addEventListener('input', function (event) {
+    var cell = event.target;
+    if (!cell.classList.contains('sh118-cell')) return;
+    cell.classList.remove('ok', 'no'); cell.classList.add('dirty');
+    if (!dirty && note) { note.hidden = false; dirty = true; }
+    var number = parseInt(cell.name.split('_')[2], 10);
+    var value = cell.value.trim();
+    if (choice[number - 1] && /^[A-Da-d]$/.test(value)) {
+      cell.value = value.toUpperCase();
+      var cells = cell.closest('tr').querySelectorAll('.sh118-cell');
+      var next = cells[number];
+      if (next) { next.focus(); next.select(); }
+    }
+  });
+  form.addEventListener('keydown', function (event) {
+    var cell = event.target;
+    if (event.key !== 'Enter' || !cell.classList.contains('sh118-cell')) return;
+    event.preventDefault();
+    var row = cell.closest('tr').nextElementSibling;
+    var number = parseInt(cell.name.split('_')[2], 10);
+    if (row) { var below = row.querySelectorAll('.sh118-cell')[number - 1]; if (below) { below.focus(); below.select(); } }
+  });
+  form.addEventListener('submit', function () { dirty = false; });
+  window.addEventListener('beforeunload', function (event) { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
+})();
+</script>
+{% endblock %}

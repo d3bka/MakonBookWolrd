@@ -19,8 +19,23 @@
         <td><strong>{{ s.get_subject_display }}</strong>{% if s.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}{% if s.is_published %} <span class="ex117-tag ok">Published</span>{% endif %}</td>
         <td>{{ s.starts_at|date:"D d.m.Y H:i" }} · {{ s.duration_minutes }} min<br><small class="ex117-muted">{{ s.room|default:"Room not set" }}{% if s.teacher %} · {{ s.teacher.get_full_name|default:s.teacher.username }}{% endif %}</small></td>
         <td>{{ s.test.name }}</td>
-        <td>{{ r.total }}<br><small class="ex117-muted">{{ r.entered }} entered · {{ r.pending }} not checked</small></td>
+        <td>{{ r.total }}<br><small class="ex117-muted">{{ r.entered }} entered · {{ r.pending }} not checked</small>
+          <div class="ex117-pub">
+            {% if s.is_published %}<small class="ex117-muted">Published {{ s.published_at|date:"d.m H:i" }}{% if s.published_by %} by {{ s.published_by.get_full_name|default:s.published_by.username }}{% endif %}</small>
+            {% else %}
+              {% if r.ready %}<form method="post" onsubmit="return confirm('Publish the results now? Students get a notice and an e-mail at once.')">{% csrf_token %}<input type="hidden" name="action" value="publish_now"><input type="hidden" name="session" value="{{ s.pk }}"><button class="ex117-btn small primary"><i class="bi bi-send-check"></i> Publish now</button></form>
+              {% else %}<small class="ex117-muted">Cannot publish yet: {{ r.not_ready }}</small>{% endif %}
+              {% if s.publish_at %}<form method="post" class="ex117-row">{% csrf_token %}<input type="hidden" name="action" value="cancel_schedule"><input type="hidden" name="session" value="{{ s.pk }}"><small class="ex117-tag">Scheduled {{ s.publish_at|date:"d.m H:i" }}</small><button class="ex117-btn small">Cancel</button></form>
+              {% else %}<details class="ex117-fold"><summary class="ex117-btn small"><i class="bi bi-clock"></i> Publish at…</summary>
+                <form method="post" class="ex117-form">{% csrf_token %}<input type="hidden" name="action" value="schedule_publish"><input type="hidden" name="session" value="{{ s.pk }}">
+                  <label>Date<input type="date" name="date" required></label><label>Time<input type="time" name="time" value="18:00" required></label>
+                  <div><button class="ex117-btn small primary">Schedule</button></div>
+                  <small class="ex117-muted wide">Everybody gets the results at the same moment. If someone is still not checked then, the results go out as soon as they are.</small>
+                </form></details>{% endif %}
+            {% endif %}
+          </div></td>
         <td><div class="ex117-row">
+          <a class="ex117-btn small primary" href="{% url 'teacher_exam_sheet_root' s.pk %}"><i class="bi bi-pencil-square"></i> Answer sheet</a>
           {% if not s.is_retake %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="refresh_seats"><input type="hidden" name="session" value="{{ s.pk }}"><button class="ex117-btn small" title="Give seats to students who joined the classes later">Add new students</button></form>{% endif %}
           {% if not r.entered %}<form method="post" onsubmit="return confirm('Delete this session?')">{% csrf_token %}<input type="hidden" name="action" value="delete_session"><input type="hidden" name="session" value="{{ s.pk }}"><button class="ex117-btn small danger">Delete</button></form>{% endif %}
         </div>

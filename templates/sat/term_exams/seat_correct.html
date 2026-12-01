@@ -1,0 +1,40 @@
+{% extends 'sat/staff_workspace.html' %}
+{% block page_title %}Correct a result | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat/term_exams/_staff_style.html' %}
+<style>
+.cr119-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:12px}
+.cr119-grid label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--mb50-muted,#746c84)}
+.cr119-grid label.ok{color:#15803d}.cr119-grid label.no{color:#b91c1c}
+html[data-theme] .mb50-shell .cr119-grid input{text-align:center;font-weight:800;text-transform:uppercase}
+</style>
+{% endblock staff_workspace_style %}
+{% block content %}
+<div class="ex117">
+  <header>
+    <a class="ex117-btn small" href="{% url 'teacher_exam_sheet_root' session.pk %}"><i class="bi bi-arrow-left"></i> Answer sheet</a>
+    <span class="ex117-kicker" style="margin-top:12px"><i class="bi bi-pencil"></i> Correction after publication</span>
+    <h1>{{ seat.student.get_full_name|default:seat.student.username }}</h1>
+    <p class="ex117-sub">{{ session.exam.display_title }} · {{ session.get_subject_display }} · {{ seat.classroom.name }}. Now: {% if seat.percent is not None %}{{ seat.percent|floatformat:0 }}% ({{ seat.correct }}/{{ seat.total }}){% else %}no score{% endif %}, {{ seat.get_status_display|lower }}. The correction is saved with your name and the reason, the grade is updated and the student gets a notice and an e-mail.</p>
+  </header>
+  {% if appeal %}
+  <section class="ex117-panel" style="border-color:rgba(245,158,11,.5)">
+    <h2>Re-check request</h2>
+    <p class="ex117-sub">“{{ appeal.reason }}” — {{ appeal.created_at|date:"d.m H:i" }}. Saving the correction answers this request with your reason.</p>
+  </section>
+  {% endif %}
+  <form method="post" class="ex117-panel">{% csrf_token %}{% if appeal %}<input type="hidden" name="appeal" value="{{ appeal.pk }}">{% endif %}
+    <h2>Answers</h2>
+    <div class="cr119-grid">{% for number, given, right, ok in marks %}<label class="{% if given %}{% if ok %}ok{% else %}no{% endif %}{% endif %}">Q{{ number }} · key {{ right|truncatechars:6 }}<input name="a_{{ number }}" value="{{ given }}" maxlength="12" autocomplete="off"></label>{% endfor %}</div>
+    <div class="ex117-form">
+      <label>Status<select name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if value == seat.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label class="wide">Reason (required)<input name="reason" maxlength="300" required placeholder="e.g. Answer 12 was typed wrong from the paper; appeal of 28.11"></label>
+      <div><button class="ex117-btn primary"><i class="bi bi-check2"></i> Save the correction</button></div>
+    </div>
+  </form>
+  {% if changes %}
+  <section class="ex117-panel"><h2>History</h2>
+    <ul style="list-style:none;margin:8px 0 0;padding:0">{% for c in changes %}<li style="padding:6px 0;border-top:1px solid var(--mb50-border,#e8e4f0);font-size:13px">{% if c.field == 'status' %}status {{ c.old_value }} → {{ c.new_value }}{% else %}question {{ c.field }}: “{{ c.old_value|default:'—' }}” → “{{ c.new_value|default:'—' }}”{% endif %}{% if c.reason %} · {{ c.reason }}{% endif %} <span class="ex117-muted">· {{ c.changed_by.get_full_name|default:c.changed_by.username }}, {{ c.changed_at|date:"d.m H:i" }}</span></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

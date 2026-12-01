@@ -7,6 +7,7 @@
     <span class="ex117-kicker"><i class="bi bi-journal-check"></i> Exams</span>
     <h1>Mid-term and Final exams</h1>
     <p class="ex117-sub">Create the exam for the classes, then add a session for each subject: the test variant, date, time and room. Teachers enter the paper answers and check their groups; you publish the results.</p>
+    <a class="ex117-btn" style="margin-top:10px" href="{% url 'teacher_exam_appeals_root' %}"><i class="bi bi-chat-left-text"></i> Re-check requests{% if open_appeals %} <span class="ex117-tag warn">{{ open_appeals }}</span>{% endif %}</a>
   </header>
 
   <section class="ex117-panel" aria-labelledby="ex117-new">

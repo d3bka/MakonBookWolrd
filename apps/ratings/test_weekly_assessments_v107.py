@@ -155,7 +155,9 @@ class HomeworkCheckTests(Base):
         report = self.client.get(reverse("manager_assessment_report"))
         self.assertContains(report, "Homework at lessons")
         self.assertContains(report, "2,000 UZS")
-        self.assertEqual(report.context["homework_rows"][0]["misses"], 2)
+        # The report covers the current month: on the 1st and 2nd the earlier check is last month.
+        same_month = (self.today - timedelta(days=2)).month == self.today.month
+        self.assertEqual(report.context["homework_rows"][0]["misses"], 2 if same_month else 1)
 
         self.client.force_login(self.teacher)
         self.client.post(self.url, {})  # everyone did it after all

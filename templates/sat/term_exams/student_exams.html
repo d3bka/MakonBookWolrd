@@ -15,6 +15,8 @@
 .sx117-state.published{background:rgba(34,197,94,.15);color:#15803d}
 .sx117-state.retake{background:rgba(239,68,68,.13);color:#b91c1c}
 html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx117-state.waiting{color:#fcd34d}html[data-theme="dark"] .sx117-state.published{color:#86efac}html[data-theme="dark"] .sx117-state.retake{color:#fca5a5}
+.sx120-row{display:flex;flex-wrap:wrap;gap:8px}
+.sx120-row input{flex:1 1 220px;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--mb50-border);background:var(--mb50-panel);color:var(--mb50-text);font:inherit}
 @media(max-width:600px){.sx117-item{grid-template-columns:auto minmax(0,1fr)}.sx117-item>span:last-child{grid-column:2}}
 </style>
 {% endblock student_workspace_style %}
@@ -25,6 +27,23 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
     <h1>Mid-term and Final exams.</h1>
     <p>When and where you write each exam. Results appear here after your teacher checks the papers and the manager publishes them. Exams are also in your <a href="{% url 'student_calendar_root' %}">Calendar</a>.</p>
   </section>
+
+  {% if email_state != 'verified' %}
+  <section class="v523-card v523-reveal sx120-mail" style="--reveal-index:1;padding:18px">
+    <h2 style="margin:0 0 4px;font-size:19px"><i class="bi bi-envelope-check"></i> {% if email_state == 'missing' %}Add your e-mail to get exam results{% else %}Confirm your e-mail for exam results{% endif %}</h2>
+    <p style="margin:0 0 12px;color:var(--mb50-muted)">When results are published we send them to your e-mail. We send a 6-digit code to check the address is yours.</p>
+    <form method="post" class="sx120-row">{% csrf_token %}<input type="hidden" name="action" value="send_code">
+      <input type="email" name="email" value="{{ email_code_sent_to|default:email_value }}" required placeholder="you@example.com" aria-label="E-mail">
+      <button class="mb50-secondary-btn">{% if email_code_sent_to %}Send again{% else %}Send code{% endif %}</button>
+    </form>
+    {% if email_code_sent_to %}
+    <form method="post" class="sx120-row" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="action" value="confirm_code">
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6-digit code" aria-label="Code from the e-mail">
+      <button class="mb50-primary-btn">Confirm</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
 
   <section class="v523-card v523-reveal" style="--reveal-index:1;padding:18px">
     <h2 style="margin:0 0 12px;font-size:19px">Coming up</h2>
@@ -50,7 +69,7 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
         <div class="sx117-date"><b>{{ s.starts_at|date:"d" }}</b><small>{{ s.starts_at|date:"M" }}</small></div>
         <div><h3>{{ s.exam.get_kind_display }} · {{ s.get_subject_display }}{% if s.is_retake %} (retake){% endif %}</h3>
           <p>{{ s.exam.academic_year }}{% if s.room %} · {{ s.room }}{% endif %}</p></div>
-        <span class="sx117-state {{ seat.state }}">{% if seat.state == 'published' %}Results are out{% elif seat.state == 'retake' %}Retake: wait for your teacher{% else %}Waiting for results{% endif %}</span>
+        {% if seat.state == 'published' %}<a class="sx117-state published" href="{% url 'student_exam_result_root' seat.pk %}">{{ seat.percent|floatformat:0 }}% · see the result →</a>{% else %}<span class="sx117-state {{ seat.state }}">{% if seat.state == 'retake' %}Retake: wait for your teacher{% else %}Waiting for results{% endif %}</span>{% endif %}
       </article>
     {% endwith %}{% endfor %}</div>
   </section>
