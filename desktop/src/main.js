@@ -12,6 +12,8 @@ const { checkComputer } = require("./integrity");
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "config.json"), "utf8"));
 const SERVER = (process.env.MAKONBOOK_SERVER || CONFIG.server).replace(/\/$/, "");
 const CLIENT = `MakonBookExam/${app.getVersion()} (${process.platform} ${os.release()})`;
+// Developer mode (never in the installed app): a normal window, so the exam does not lock the screen.
+const DEV = !app.isPackaged && process.env.MAKONBOOK_DEV === "1";
 
 let win = null;
 let token = "";
@@ -89,10 +91,12 @@ function run(command, args) {
 function setExamMode(on) {
   examRunning = on;
   if (!win) return;
-  win.setKiosk(on);
-  win.setAlwaysOnTop(on, "screen-saver");
-  win.setContentProtection(true); // screenshots and screen recording show a black window
-  win.setClosable(!on);
+  if (!DEV) {
+    win.setKiosk(on);
+    win.setAlwaysOnTop(on, "screen-saver");
+    win.setContentProtection(true); // screenshots and screen recording show a black window
+    win.setClosable(!on);
+  }
   if (on) {
     clearInterval(watchTimer);
     watchTimer = setInterval(async () => {
@@ -115,9 +119,12 @@ function createWindow() {
     },
   });
   win.removeMenu();
-  win.setContentProtection(true);
+  if (!DEV) win.setContentProtection(true);
   win.loadFile(path.join(__dirname, "..", "renderer", "index.html"));
-  win.once("ready-to-show", () => win.show());
+  win.once("ready-to-show", () => {
+    win.show();
+    if (DEV && process.env.MAKONBOOK_DEV_SCRIPT) require(process.env.MAKONBOOK_DEV_SCRIPT)(win, app);
+  });
 
   // Nothing leaves the app: no new windows, no navigation away.
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -138,7 +145,7 @@ function createWindow() {
 
   win.on("blur", () => { if (examRunning) { report("focus_lost"); send("focus-lost", {}); } });
   win.on("close", (event) => {
-    if (examRunning) {
+    if (examRunning && !DEV) {
       event.preventDefault();
       report("quit_attempt");
       send("quit-blocked", {});
@@ -213,4 +220,4 @@ ipcMain.handle("app:time", async () => api("GET", "time/"));
 
 app.whenReady().then(createWindow);
 app.on("window-all-closed", () => app.quit());
-app.on("before-quit", (event) => { if (examRunning) event.preventDefault(); });
+app.on("before-quit", (event) => { if (examRunning && !DEV) event.preventDefault(); });
