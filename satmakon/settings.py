@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V124"
+MAKONBOOK_VERSION = "V125"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -902,6 +902,12 @@ CELERY_BEAT_SCHEDULE["world-events-settlement"] = {
 # V102: system health. Every part of MakonBook writes a heartbeat; the website and
 # the Telegram bot watch each other and alert by Telegram and e-mail when one goes quiet.
 # Alerts are on in production (DEBUG=False) and off for local development.
+# V125: new notices pushed to phones and browsers that turned notifications on.
+CELERY_BEAT_SCHEDULE["makonbook-web-push"] = {
+    "task": "apps.base.tasks.push_recent_notifications",
+    "schedule": 60.0,
+    "options": {"expires": 55},
+}
 CELERY_BEAT_SCHEDULE["makonbook-system-heartbeat"] = {
     "task": "apps.base.tasks.system_heartbeat",
     "schedule": 60.0,

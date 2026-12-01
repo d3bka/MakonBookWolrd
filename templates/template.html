@@ -14,6 +14,12 @@
   <!-- Favicons -->
   <link href="{% static 'assets/img/icons/original-icon-nobg.png' %}" rel="icon">
   <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+  <!-- V125: MakonBook as a phone app -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7438da">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MakonBook">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -194,6 +200,7 @@
   {% endblock base_runtime_scripts %}
 
   {% block scripts %}{% endblock scripts %}
+  {% if request.user.is_authenticated %}<script src="{% static 'assets/js/makon-pwa-v125.js' %}?v=12500" defer></script>{% endif %}
   {% block issue_report_widget %}{% include 'base/issue_report_widget.html' %}{% endblock issue_report_widget %}
 </body>
 

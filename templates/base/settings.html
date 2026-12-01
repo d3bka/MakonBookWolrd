@@ -42,6 +42,14 @@
     </article>
 
     <article class="v523-settings-card v523-reveal" style="--reveal-index:4">
+      <header><span class="v523-settings-icon"><i class="bi bi-phone"></i></span><div><h2>MakonBook on your phone</h2><p>Install it like an app and get notifications about homework, results and reminders.</p></div></header>
+      <div class="v523-setting-link" style="cursor:default"><span><strong>Notifications on this device</strong><small data-push-state>Checking…</small></span><button class="mb50-primary-btn" data-push-toggle data-on-label="Turn on" data-off-label="Turn off" hidden style="flex:0 0 auto">Turn on</button></div>
+      <div class="v523-setting-link" style="cursor:default" data-pwa-install hidden><span><strong>Install MakonBook</strong><small>An icon on your home screen, opens without the browser bar</small></span><button class="mb50-secondary-btn" data-pwa-install style="flex:0 0 auto">Install</button></div>
+      <div class="v523-setting-link" style="cursor:default" data-pwa-ios hidden><span><strong>Install on iPhone</strong><small>In Safari press Share <i class="bi bi-box-arrow-up"></i>, then “Add to Home Screen”. Open MakonBook from the icon and turn notifications on there.</small></span></div>
+      <div class="v523-setting-link" style="cursor:default" data-pwa-installed hidden><span><strong>Installed</strong><small>You are using the MakonBook app.</small></span><i class="bi bi-check2-circle"></i></div>
+    </article>
+
+    <article class="v523-settings-card v523-reveal" style="--reveal-index:5">
       <header><span class="v523-settings-icon"><i class="bi bi-person-gear"></i></span><div><h2>Account</h2><p>Identity and security actions.</p></div></header>
       <a class="v523-setting-link" href="{% url 'edit_profile' %}{% if settings_base_template == 'sat/staff_workspace.html' %}?workspace={{ staff_workspace_mode }}{% endif %}"><span><strong>Profile</strong><small>Name, email and account identity</small></span><i class="bi bi-arrow-right"></i></a>
       {% if settings_base_template != 'sat/staff_workspace.html' %}<a class="v523-setting-link" href="{% url 'rating_parent_share_code' %}"><span><strong>Family access code</strong><small>Share private practice, term grades and attendance with a parent</small></span><i class="bi bi-shield-lock"></i></a>{% endif %}

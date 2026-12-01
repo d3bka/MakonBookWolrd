@@ -377,3 +377,25 @@ class AccountDuplicateDismissal(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user_low", "user_high"], name="base_duplicate_dismissal_pair")]
+
+
+class WebPushKeys(models.Model):
+    """V125: the site's VAPID key pair for web push, made once on first use (no .env needed)."""
+    private_pem = models.TextField()
+    public_key = models.CharField(max_length=200, help_text="base64url, uncompressed P-256 point (applicationServerKey)")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PushSubscription(models.Model):
+    """V125: one browser / phone that agreed to receive MakonBook notifications."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="push_subscriptions")
+    endpoint = models.URLField(max_length=600, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    user_agent = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_success_at = models.DateTimeField(null=True, blank=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.user} · {self.user_agent[:40]}"

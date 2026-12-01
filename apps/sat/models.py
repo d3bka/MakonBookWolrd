@@ -3657,6 +3657,7 @@ class MakonNotification(models.Model):
     message = models.CharField(max_length=500, blank=True)
     url = models.CharField(max_length=500, blank=True)
     is_read = models.BooleanField(default=False, db_index=True)
+    pushed_at = models.DateTimeField(null=True, blank=True)  # V125: sent to the user's phones / browsers
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

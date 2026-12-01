@@ -16,6 +16,7 @@ from apps.ratings import views_parent_reports as parent_report_views
 from apps.sat import views_calendar as sat_calendar_views
 from apps.sat import views_term_exams as sat_term_exam_views
 from apps.sat import views_exam_app as sat_exam_app_views
+from apps.base import views_pwa as pwa_views
 from apps.sat import views_lesson_import as sat_lesson_import_views
 from apps.sat import views_account_duplicates as sat_duplicate_views
 from apps.sat import event_registration_views as event_registration_views
@@ -170,6 +171,14 @@ urlpatterns = [
     path('support-teacher/sessions/<int:session_id>/manage/', sat_views.manage_support_session, name='manage_support_session_root'),
     path('support-teacher/lessons/<int:booking_id>/manage/', sat_views.manage_support_lesson, name='manage_support_lesson_root'),
     path('dashboard/', sat_views.classroom_entry, name='student_dashboard_root'),
+    # V125: phone app (PWA) and push notifications
+    path('manifest.webmanifest', pwa_views.manifest, name='pwa_manifest'),
+    path('sw.js', pwa_views.service_worker, name='pwa_service_worker'),
+    path('offline/', pwa_views.offline, name='pwa_offline'),
+    path('push/key/', pwa_views.push_key, name='push_key'),
+    path('push/subscribe/', pwa_views.push_subscribe, name='push_subscribe'),
+    path('push/unsubscribe/', pwa_views.push_unsubscribe, name='push_unsubscribe'),
+    path('push/test/', pwa_views.push_test, name='push_test'),
     path('goals/', sat_views.student_goal_settings, name='student_goal_settings_root'),
     path('learn/', sat_mistakes_views.student_learn_redirect, name='student_learn_root'),  # V79: Learn became Mistakes
     path('student/mistakes/', sat_mistakes_views.student_mistakes, name='student_mistakes_root'),

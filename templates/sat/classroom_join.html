@@ -23,6 +23,13 @@
       <a class="mb66-btn mb66-btn-primary" href="{% url 'events' %}"><i class="bi bi-lightning-charge"></i> Register for an event</a>
     </div>
   </header>
+  <section class="pw125-card" data-push-card hidden>
+    <style>.pw125-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:0 0 16px;padding:14px 18px;border-radius:18px;border:1px solid var(--mb50-border);background:linear-gradient(120deg,rgba(124,58,237,.10),rgba(217,70,239,.08))}.pw125-card i.bi-bell{font-size:22px;color:var(--mb50-accent,#7c3aed)}.pw125-card div{flex:1 1 240px}.pw125-card strong{display:block}.pw125-card small{color:var(--mb50-muted)}</style>
+    <i class="bi bi-bell" aria-hidden="true"></i>
+    <div><strong>Get MakonBook notifications on this device</strong><small data-push-state>New homework, exam results and reminders, without Telegram.</small></div>
+    <button class="mb50-primary-btn" data-push-toggle data-on-label="Turn on" data-off-label="Turn off" hidden>Turn on</button>
+    <button class="mb50-secondary-btn" data-push-dismiss>Not now</button>
+  </section>
 
   <div class="v523-home-grid mb66-wgrid" aria-label="Dashboard widgets">
     <article class="v523-home-card mb66-w mb66-continue" data-dashboard-widget="continue" data-dashboard-label="Continue learning">
