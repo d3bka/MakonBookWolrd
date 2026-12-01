@@ -45,6 +45,14 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
   </section>
   {% endif %}
 
+  {% if exam_needs_app %}
+  <section class="v523-card v523-reveal" style="--reveal-index:1;padding:18px">
+    <h2 style="margin:0 0 4px;font-size:19px"><i class="bi bi-laptop"></i> Install the MakonBook Exam app before the exam</h2>
+    <p style="margin:0 0 12px;color:var(--mb50-muted)">You write this exam on your Windows laptop in the MakonBook Exam app. Install it at home and sign in once to check. Windows may say “Unknown publisher”: press “More info → Run anyway”. On the exam day close AnyDesk, TeamViewer, Zoom and similar programs, and do not connect a second screen.</p>
+    <a class="mb50-primary-btn" href="{{ exam_app_url }}" target="_blank" rel="noopener"><i class="bi bi-download"></i> Download for Windows</a>
+  </section>
+  {% endif %}
+
   <section class="v523-card v523-reveal" style="--reveal-index:1;padding:18px">
     <h2 style="margin:0 0 12px;font-size:19px">Coming up</h2>
     {% if exam_upcoming %}
@@ -52,7 +60,7 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
       <article class="sx117-item">
         <div class="sx117-date"><b>{{ s.starts_at|date:"d" }}</b><small>{{ s.starts_at|date:"M" }}</small></div>
         <div><h3>{{ s.exam.get_kind_display }} · {{ s.get_subject_display }}{% if s.is_retake %} (retake){% endif %}</h3>
-          <p>{{ s.starts_at|date:"l, H:i" }} · {{ s.duration_minutes }} min{% if s.room %} · {{ s.room }}{% endif %}</p></div>
+          <p>{{ s.starts_at|date:"l, H:i" }} · {{ s.duration_minutes }} min{% if s.room %} · {{ s.room }}{% endif %}{% if s.is_app %} · <strong>in the MakonBook app</strong>: bring your laptop with the app installed{% endif %}</p></div>
         <span class="sx117-state">{% if seat.state == 'in_progress' %}Now{% else %}Upcoming{% endif %}</span>
       </article>
     {% endwith %}{% endfor %}</div>

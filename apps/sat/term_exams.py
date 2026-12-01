@@ -101,7 +101,8 @@ def add_retake_students(session, student_ids):
 
 
 @transaction.atomic
-def create_session(exam, *, subject, test, starts_at, duration_minutes, room="", teacher=None, is_retake=False):
+def create_session(exam, *, subject, test, starts_at, duration_minutes, room="", teacher=None, is_retake=False,
+                   mode=ExamSession.MODE_PAPER):
     if subject not in QUESTION_MODELS:
         raise ExamError("Choose Math or Reading and Writing.")
     if test.test_type != Test.TYPE_EXAM:
@@ -122,6 +123,7 @@ def create_session(exam, *, subject, test, starts_at, duration_minutes, room="",
     session = ExamSession.objects.create(
         exam=exam, subject=subject, test=test, starts_at=starts_at, duration_minutes=duration_minutes,
         room=room.strip()[:120], teacher=teacher, is_retake=is_retake,
+        mode=mode if mode in dict(ExamSession.MODE_CHOICES) else ExamSession.MODE_PAPER,
     )
     fill_main_seats(session)
     return session

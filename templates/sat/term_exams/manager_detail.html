@@ -16,7 +16,7 @@
     <div class="ex117-scroll"><table class="ex117-table">
       <thead><tr><th>Subject</th><th>When and where</th><th>Variant</th><th>Students</th><th></th></tr></thead>
       <tbody>{% for r in session_rows %}{% with s=r.session %}<tr>
-        <td><strong>{{ s.get_subject_display }}</strong>{% if s.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}{% if s.is_published %} <span class="ex117-tag ok">Published</span>{% endif %}</td>
+        <td><strong>{{ s.get_subject_display }}</strong>{% if s.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}{% if s.is_app %} <span class="ex117-tag"><i class="bi bi-laptop"></i> App</span>{% endif %}{% if s.is_published %} <span class="ex117-tag ok">Published</span>{% endif %}</td>
         <td>{{ s.starts_at|date:"D d.m.Y H:i" }} · {{ s.duration_minutes }} min<br><small class="ex117-muted">{{ s.room|default:"Room not set" }}{% if s.teacher %} · {{ s.teacher.get_full_name|default:s.teacher.username }}{% endif %}</small></td>
         <td>{{ s.test.name }}</td>
         <td>{{ r.total }}<br><small class="ex117-muted">{{ r.entered }} entered · {{ r.pending }} not checked</small>
@@ -62,6 +62,7 @@
       <label>Subject<select name="subject" required>{% for value, label in subjects %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
       <label>Test variant<select name="test" required>{% for t in exam_tests %}<option value="{{ t.pk }}">{{ t.name }} — R&amp;W {{ t.english_count }}, Math {{ t.math_count }}</option>{% endfor %}</select></label>
       <label>Type<select name="is_retake"><option value="0">Main session</option><option value="1">Retake (different variant)</option></select></label>
+      <label>How students write<select name="mode"><option value="paper">On paper</option><option value="app">In the MakonBook app (Windows)</option></select></label>
       <label>Date<input type="date" name="date" value="{{ today|date:'Y-m-d' }}" required></label>
       <label>Time<input type="time" name="time" value="18:00" required></label>
       <label>Duration, minutes<input type="number" name="duration" min="10" max="300" value="70" required></label>

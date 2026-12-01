@@ -59,6 +59,14 @@ class ExamSession(models.Model):
     test = models.ForeignKey("sat.Test", on_delete=models.PROTECT, related_name="exam_sessions",
                              help_text="The exam variant (a test of type Exam).")
     is_retake = models.BooleanField(default=False)
+    # V121: "paper" (answers typed in by the teacher) or "app" (written in the MakonBook desktop app).
+    MODE_PAPER = "paper"
+    MODE_APP = "app"
+    MODE_CHOICES = [(MODE_PAPER, "On paper"), (MODE_APP, "In the MakonBook app")]
+    mode = models.CharField(max_length=8, choices=MODE_CHOICES, default=MODE_PAPER)
+    room_code = models.CharField(max_length=8, blank=True, help_text="Shown in the room; students type it in the app.")
+    opened_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
     starts_at = models.DateTimeField()
     duration_minutes = models.PositiveSmallIntegerField(default=70)
     room = models.CharField(max_length=120, blank=True)
@@ -84,6 +92,14 @@ class ExamSession(models.Model):
     @property
     def is_published(self):
         return self.published_at is not None
+
+    @property
+    def is_app(self):
+        return self.mode == self.MODE_APP
+
+    @property
+    def is_open(self):
+        return bool(self.opened_at and not self.closed_at)
 
     def __str__(self):
         return f"{self.exam} · {self.get_subject_display()}{' (retake)' if self.is_retake else ''}"
@@ -122,6 +138,12 @@ class ExamSeat(models.Model):
     # V120: reminders sent once: the day before and an hour before.
     reminded_day_at = models.DateTimeField(null=True, blank=True)
     reminded_hour_at = models.DateTimeField(null=True, blank=True)
+    # V121: the MakonBook desktop app.
+    app_started_at = models.DateTimeField(null=True, blank=True)
+    app_finished_at = models.DateTimeField(null=True, blank=True)
+    app_last_seen_at = models.DateTimeField(null=True, blank=True)
+    app_client = models.CharField(max_length=160, blank=True, help_text="App version and operating system.")
+    app_violations = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -162,3 +184,20 @@ class ExamAppeal(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class ExamAppEvent(models.Model):
+    """V121: what the desktop app reported during the exam (joins, saves, leaving the window …)."""
+    VIOLATIONS = {"focus_lost", "display_added", "remote_tool", "virtual_machine", "screen_capture", "devtools", "quit_attempt"}
+
+    seat = models.ForeignKey(ExamSeat, on_delete=models.CASCADE, related_name="app_events")
+    kind = models.CharField(max_length=30)
+    detail = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    @property
+    def is_violation(self):
+        return self.kind in self.VIOLATIONS

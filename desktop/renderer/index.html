@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'none'">
+  <title>MakonBook Exam</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="screen-login" class="screen center">
+    <section class="card narrow">
+      <div class="brand">MakonBook <span>Exam</span></div>
+      <h1>Sign in</h1>
+      <p class="muted">Use your MakonBook login and password.</p>
+      <form id="login-form" autocomplete="off">
+        <label>Login, e-mail or phone<input id="login-user" required autofocus></label>
+        <label>Password<input id="login-pass" type="password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="error" id="login-error" hidden></p>
+      </form>
+      <p class="tiny muted" id="app-version"></p>
+    </section>
+  </main>
+
+  <main id="screen-sessions" class="screen center" hidden>
+    <section class="card">
+      <div class="row between"><div class="brand">MakonBook <span>Exam</span></div><span class="muted" id="who"></span></div>
+      <h1>Your exam</h1>
+      <p class="muted">Wait until the teacher opens the session and shows the room code.</p>
+      <div id="session-list"></div>
+      <button id="refresh" class="ghost">Check again</button>
+      <p class="error" id="sessions-error" hidden></p>
+    </section>
+  </main>
+
+  <main id="screen-blocked" class="screen center" hidden>
+    <section class="card narrow">
+      <h1>This computer is not ready</h1>
+      <ul id="problems"></ul>
+      <button id="recheck" class="primary">Check again</button>
+      <button id="back-to-sessions" class="ghost">Back</button>
+    </section>
+  </main>
+
+  <main id="screen-exam" class="screen" hidden>
+    <header class="exam-head">
+      <div><strong id="exam-title"></strong><span class="muted" id="exam-progress"></span></div>
+      <div class="row">
+        <span id="net" class="pill ok">Saved</span>
+        <span id="timer" class="timer">--:--</span>
+        <button id="finish" class="danger">Finish</button>
+      </div>
+    </header>
+    <div id="warning" class="warning" hidden></div>
+    <div class="exam-body">
+      <nav id="nav" class="nav" aria-label="Questions"></nav>
+      <article class="question">
+        <div id="q-passage" class="passage"></div>
+        <img id="q-image" alt="" hidden>
+        <div id="q-text" class="q-text"></div>
+        <div id="q-choices" class="choices"></div>
+        <label id="q-written" class="written" hidden>Your answer<input id="q-input" maxlength="12" autocomplete="off"></label>
+        <div class="row between steps">
+          <button id="prev" class="ghost">← Back</button>
+          <span class="muted" id="q-number"></span>
+          <button id="next" class="primary">Next →</button>
+        </div>
+      </article>
+    </div>
+    <div id="watermark" class="watermark" aria-hidden="true"></div>
+  </main>
+
+  <main id="screen-done" class="screen center" hidden>
+    <section class="card narrow">
+      <h1 id="done-title">Done</h1>
+      <p class="muted" id="done-text">Your answers are saved. Your teacher checks them and the results appear in MakonBook.</p>
+      <button id="done-back" class="ghost">Back to exams</button>
+    </section>
+  </main>
+
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

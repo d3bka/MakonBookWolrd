@@ -2,6 +2,7 @@
 import json
 from datetime import datetime
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -98,6 +99,7 @@ def manager_exam_detail(request, exam_id):
                     exam, subject=request.POST.get("subject", ""), test=test, starts_at=_parse_start(request),
                     duration_minutes=duration, room=request.POST.get("room", ""), teacher=teacher,
                     is_retake=request.POST.get("is_retake") == "1",
+                    mode=request.POST.get("mode", ExamSession.MODE_PAPER),
                 )
                 messages.success(request, f"Session added: {session.get_subject_display()}"
                                           f"{' retake' if session.is_retake else ''}, {session.seats.count()} students.")
@@ -220,7 +222,9 @@ def student_exams(request):
     context = student_workspace_context(request.user, active="exams")
     state, email = svc.email_state(request.user)
     pending = request.session.get("exam_email_code") or {}
-    context.update({"exam_upcoming": upcoming, "exam_past": past, "email_state": state, "email_value": email,
+    context.update({"exam_app_url": settings.MAKONBOOK_EXAM_APP_URL,
+                    "exam_needs_app": any(seat.session.is_app for seat in upcoming),
+                    "exam_upcoming": upcoming, "exam_past": past, "email_state": state, "email_value": email,
                     "email_code_sent_to": pending.get("email", "")})
     return render(request, "sat/term_exams/student_exams.html", context)
 
@@ -285,6 +289,8 @@ def exam_sheet(request, session_id):
         "without_email": svc.seats_without_email(seats),
         "journal": journal,
         "started": timezone.now() >= session.starts_at,
+        "app_mode": session.is_app,
+        "exam_app_url": settings.MAKONBOOK_EXAM_APP_URL,
         "can_manage": _manager(request.user),
     })
 

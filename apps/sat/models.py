@@ -3740,4 +3740,4 @@ class StudentAttentionSnooze(models.Model):
 from .calendar_models import StudentCalendarFeed  # noqa: E402,F401
 
 # V117: Mid-term and Final exams.
-from .exam_models import ExamAnswerChange, ExamAppeal, ExamSeat, ExamSession, TermExam  # noqa: E402,F401
+from .exam_models import ExamAnswerChange, ExamAppEvent, ExamAppeal, ExamSeat, ExamSession, TermExam  # noqa: E402,F401

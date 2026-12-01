@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V120"
+MAKONBOOK_VERSION = "V121"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -913,6 +913,8 @@ MONITORING_TELEGRAM_CHAT_ID = env_str("MONITORING_TELEGRAM_CHAT_ID", "")
 # V103: Telegram user ids (comma-separated) of the bot's super admins. They give and take
 # away access to the MakonBook Telegram bot, in the bot ("👥 Access") and on the website.
 TELEGRAM_SUPERADMIN_IDS = env_str("TELEGRAM_SUPERADMIN_IDS", "")
+# V122: where students download the MakonBook Exam app (Windows installer from GitHub Releases).
+MAKONBOOK_EXAM_APP_URL = env_str("MAKONBOOK_EXAM_APP_URL", "https://github.com/d3bka/MakonBookWolrd/releases/latest")
 # V119: Mid/Final results published at the time the manager chose.
 CELERY_BEAT_SCHEDULE["makon-publish-exam-results"] = {
     "task": "apps.sat.tasks.publish_due_exam_sessions",

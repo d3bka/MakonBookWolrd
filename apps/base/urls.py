@@ -15,6 +15,7 @@ from apps.sat import views_weak_topics as sat_weak_topics_views
 from apps.ratings import views_parent_reports as parent_report_views
 from apps.sat import views_calendar as sat_calendar_views
 from apps.sat import views_term_exams as sat_term_exam_views
+from apps.sat import views_exam_app as sat_exam_app_views
 from apps.sat import views_lesson_import as sat_lesson_import_views
 from apps.sat import views_account_duplicates as sat_duplicate_views
 from apps.sat import event_registration_views as event_registration_views
@@ -190,6 +191,16 @@ urlpatterns = [
     path('student/exams/<int:seat_id>/', sat_term_exam_views.student_exam_result, name='student_exam_result_root'),
     path('teacher/exams/seats/<int:seat_id>/correct/', sat_term_exam_views.exam_seat_correct, name='exam_seat_correct_root'),
     path('teacher/exams/appeals/', sat_term_exam_views.exam_appeals, name='teacher_exam_appeals_root'),
+    # V121: the MakonBook desktop exam app
+    path('teacher/exams/sessions/<int:session_id>/app/', sat_exam_app_views.teacher_app_session_control, name='teacher_exam_app_control_root'),
+    path('teacher/exams/sessions/<int:session_id>/live/', sat_exam_app_views.teacher_app_session_live, name='teacher_exam_app_live_root'),
+    path('api/exam-app/v1/login/', sat_exam_app_views.api_login, name='exam_app_api_login'),
+    path('api/exam-app/v1/time/', sat_exam_app_views.api_time, name='exam_app_api_time'),
+    path('api/exam-app/v1/sessions/', sat_exam_app_views.api_sessions, name='exam_app_api_sessions'),
+    path('api/exam-app/v1/sessions/<int:session_id>/join/', sat_exam_app_views.api_join, name='exam_app_api_join'),
+    path('api/exam-app/v1/sessions/<int:session_id>/answers/', sat_exam_app_views.api_answers, name='exam_app_api_answers'),
+    path('api/exam-app/v1/sessions/<int:session_id>/event/', sat_exam_app_views.api_event, name='exam_app_api_event'),
+    path('api/exam-app/v1/sessions/<int:session_id>/finish/', sat_exam_app_views.api_finish, name='exam_app_api_finish'),
     path('teacher/exams/', sat_term_exam_views.teacher_exams, name='teacher_exams_root'),
     path('teacher/exams/sessions/<int:session_id>/', sat_term_exam_views.exam_sheet, name='teacher_exam_sheet_root'),
     path('manager/exams/', sat_term_exam_views.manager_exams, name='manager_exams_root'),

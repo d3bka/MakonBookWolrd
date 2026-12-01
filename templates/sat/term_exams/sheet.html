@@ -33,6 +33,11 @@
 .sh118-journal li{padding:6px 0;border-top:1px solid var(--mb50-border,#e8e4f0);font-size:13px}
 .sh118-journal ul{list-style:none;margin:8px 0 0;padding:0}
 html[data-theme="dark"] .sh118-key td{color:#86efac}
+.sh121-code{font-size:44px;font-weight:900;letter-spacing:.18em;padding:6px 18px;border-radius:16px;background:rgba(116,56,218,.1);color:var(--mb50-accent,#7438da);font-family:ui-monospace,monospace}
+.sh121-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.sh121-state{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.sh121-state.writing{background:rgba(34,197,94,.15);color:#15803d}.sh121-state.finished{background:rgba(116,56,218,.12);color:#6d28d9}
+.sh121-state.offline{background:rgba(239,68,68,.13);color:#b91c1c}.sh121-state.not_joined{background:rgba(148,163,184,.18);color:#475569}
 /* The workspace gives every input width:100% and its own background; the sheet needs fixed boxes. */
 html[data-theme] .mb50-shell .sh118 input.sh118-cell{width:38px!important;min-width:38px!important;height:32px!important;padding:0!important;border-radius:7px!important;text-align:center}
 html[data-theme] .mb50-shell .sh118 input.sh118-cell.wide{width:58px!important;min-width:58px!important}
@@ -60,6 +65,28 @@ html[data-theme] .mb50-shell .sh118 input.sh118-reason{width:150px!important;min
     <div class="sh118-stat"><span>Absent / late</span><strong>{{ summary.counts.absent|add:summary.counts.late }}</strong></div>
     <div class="sh118-stat"><span>Average (checked)</span><strong>{% if summary.average is not None %}{{ summary.average }}%{% else %}—{% endif %}</strong></div>
   </section>
+
+  {% if app_mode %}
+  <section class="ex117-panel sh121-app" aria-labelledby="sh121-title" data-live-url="{% url 'teacher_exam_app_live_root' session.pk %}">
+    <div class="ex117-row" style="justify-content:space-between">
+      <div>
+        <h2 id="sh121-title"><i class="bi bi-laptop"></i> MakonBook app</h2>
+        {% if session.closed_at %}<p class="ex117-sub">Closed {{ session.closed_at|date:"d.m H:i" }}. Every answer is in the sheet below: check the students as usual.</p>
+        {% elif session.opened_at %}<p class="ex117-sub">Students open the MakonBook app, sign in and type this code.</p>
+        {% else %}<p class="ex117-sub">When the students are seated, open the session: a room code appears here for them to type in the app. Students install the app from <a href="{{ exam_app_url }}" target="_blank" rel="noopener">this page</a> (Windows).</p>{% endif %}
+      </div>
+      {% if session.opened_at and not session.closed_at %}<div class="sh121-code" aria-label="Room code">{{ session.room_code }}</div>{% endif %}
+      <form method="post" action="{% url 'teacher_exam_app_control_root' session.pk %}">{% csrf_token %}
+        {% if not session.opened_at %}<input type="hidden" name="action" value="open"><button class="ex117-btn primary"><i class="bi bi-unlock"></i> Open the session</button>
+        {% elif not session.closed_at %}<input type="hidden" name="action" value="close"><button class="ex117-btn danger" onclick="return confirm('Close the session? Students who have not finished are stopped; their answers so far are kept.')"><i class="bi bi-lock"></i> Close the session</button>{% endif %}
+      </form>
+    </div>
+    {% if session.opened_at %}
+    <div class="sh121-counts" data-live-counts></div>
+    <div class="ex117-scroll"><table class="ex117-table"><thead><tr><th>Student</th><th>State</th><th>Answered</th><th>Warnings</th></tr></thead><tbody data-live-rows><tr><td colspan="4" class="ex117-muted">Loading…</td></tr></tbody></table></div>
+    {% endif %}
+  </section>
+  {% endif %}
 
   {% if session.is_published %}
   <div class="ex117-panel"><strong>The results are published.</strong> <span class="ex117-muted">The sheet is read-only. To fix a mistake, press “Correct” next to the student: a correction needs a reason, updates the grade and tells the student.</span></div>
@@ -127,6 +154,26 @@ html[data-theme] .mb50-shell .sh118 input.sh118-reason{width:150px!important;min
   {% endif %}
 </div>
 <script>
+(function () {
+  var panel = document.querySelector('[data-live-url]');
+  var body = document.querySelector('[data-live-rows]');
+  if (!panel || !body) return;
+  var labels = {writing: 'Writing', finished: 'Finished', offline: 'No connection', not_joined: 'Not in the app yet'};
+  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function load() {
+    fetch(panel.dataset.liveUrl, {credentials: 'same-origin'}).then(function (r) { return r.json(); }).then(function (data) {
+      body.innerHTML = data.rows.map(function (r) {
+        return '<tr><td>' + esc(r.name) + '</td><td><span class="sh121-state ' + r.state + '">' + labels[r.state] + '</span></td><td>' + r.answered + '</td><td>' + (r.violations ? '<strong style="color:#b91c1c">' + r.violations + '</strong>' : '0') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4">No students.</td></tr>';
+      var counts = document.querySelector('[data-live-counts]');
+      if (counts) counts.innerHTML = Object.keys(labels).filter(function (k) { return data.counts[k]; }).map(function (k) {
+        return '<span class="sh121-state ' + k + '">' + labels[k] + ': ' + data.counts[k] + '</span>';
+      }).join('');
+      if (data.open) setTimeout(load, 10000);
+    }).catch(function () { setTimeout(load, 20000); });
+  }
+  load();
+})();
 (function () {
   var form = document.querySelector('[data-sheet]');
   if (!form) return;
