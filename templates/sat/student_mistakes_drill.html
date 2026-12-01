@@ -9,7 +9,7 @@
     <section class="v523-drill-stage">
       {% for row in drill_rows %}{% with q=row.question %}
         <article class="v523-question-slide{% if forloop.first %} is-active{% endif %}" data-question-slide data-section="{{ row.section }}" data-question-id="{{ q.id }}" data-index="{{ forloop.counter0 }}" data-open="{% if row.section == 'english' and q.is_open_text %}1{% elif row.section == 'math' and q.written %}1{% else %}0{% endif %}">
-          <div class="v523-question-meta"><span>{{ q.test.name }}</span><span>{{ q.get_module_display }}</span><span>#{{ q.number }}</span><span>{% if row.status == 'fixed' %}<i class="bi bi-check-circle-fill"></i> Fixed once{% else %}To fix{% endif %}</span></div>
+          <div class="v523-question-meta"><span>{{ q.test.name }}</span><span>{{ q.get_module_display }}</span><span>#{{ q.number }}</span><span>{% if row.status == 'fixed' %}<i class="bi bi-check-circle-fill"></i> Last check{% elif row.right_streak %}1 of 2 right{% else %}To fix{% endif %}</span></div>
           {% if q.passage %}<div class="v523-question-passage mk-rich">{{ q|question_display:"passage" }}</div>{% endif %}
           {% if q.image %}<img class="v523-question-image" src="{{ q.image.url }}" alt="Question visual">{% endif %}
           <h2 class="mk-rich">{{ q|question_display:"question" }}</h2>
@@ -31,9 +31,9 @@
   {% else %}<div class="v523-card"><div class="v523-empty"><i class="bi bi-stars"></i><h3>Nothing to retry here.</h3><p>Your mistakes from practice tests appear in Mistakes.</p><a class="mb50-primary-btn" href="{% url 'student_mistakes_root' %}">Back to Mistakes</a></div></div>{% endif %}
 </div>
 {% endblock %}
-{% block student_workspace_scripts %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+{% block student_workspace_scripts %}<style>.v523-review-note{display:block;margin-top:6px;font-weight:800;opacity:.9}</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
 <link rel="stylesheet" href="{% static 'assets/css/makon-rich-text.css' %}?v=1">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
 <script>document.querySelectorAll('.v523-drill-stage').forEach(function (el) { try { window.renderMathInElement(el, { delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }], throwOnError: false }); } catch (error) {} });</script>
-<script src="{% static 'assets/js/student-topic-practice-v523.js' %}?v=7901"></script>{% endblock %}
+<script src="{% static 'assets/js/student-topic-practice-v523.js' %}?v=12301"></script>{% endblock %}

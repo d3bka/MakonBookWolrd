@@ -3,13 +3,15 @@ import json
 from collections import OrderedDict
 
 from django.contrib.auth.decorators import login_required
+from django.utils import timezone
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from .mistakes import (
-    correct_answer_text, load_questions, question_model, record_drill_answer, sync_student_mistakes,
+    correct_answer_text, due_mistakes, load_questions, question_model, record_drill_answer, review_message,
+    sync_student_mistakes,
 )
 from .models import StudentMistake
 from .rich_text import is_makon, question_display
@@ -60,6 +62,8 @@ def student_mistakes(request):
         'mistake_topics': sorted(topics.values(), key=lambda item: (-item['count'], item['name'])),
         'mistake_total': len(rows),
         'mistake_drill_size': DRILL_SIZE,
+        'mistake_due_count': due_mistakes(request.user).count(),
+        'now': timezone.now(),
     })
     return render(request, 'sat/student_mistakes.html', context)
 
@@ -68,6 +72,10 @@ def _drill_rows(user, params):
     qs = StudentMistake.objects.filter(user=user).select_related('test')
     mode = (params.get('mode') or 'all').lower()
     title, subtitle = 'Fix all mistakes', 'Open mistakes first, then ones you fixed once.'
+    if mode == 'due':
+        # V123: today's review — the questions whose day has come, oldest first.
+        rows = load_questions(list(due_mistakes(user).select_related('test').order_by('due_at', 'pk')))
+        return rows[:DRILL_SIZE], 'Review for today', 'Questions whose day has come. Two right answers in a row fix one.'
     if params.get('mistake', '').isdigit():
         qs = qs.filter(pk=int(params['mistake']))
         title, subtitle = 'Fix this mistake', ''
@@ -130,6 +138,7 @@ def student_mistake_check(request):
         'answer': correct_answer_text(section, question),
         'explanation': question.explained or '',
         'status': row.status if row else '',
+        'review': review_message(row, correct),
     }
     if is_makon(question):
         result['explanation_html'] = str(question_display(question, 'explained'))

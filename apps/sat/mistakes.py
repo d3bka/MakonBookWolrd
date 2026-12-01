@@ -7,6 +7,7 @@
 Attempts are scanned once (StudentMistakeScan), lazily when the student opens Mistakes.
 """
 import json
+from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
@@ -56,31 +57,69 @@ def _module_answers(module_row):
     return answers
 
 
+# V123: spaced review. Wrong → back in 1 day; first right → back in 3 days; a second right in a row
+# (on or after that day) fixes it, and a fixed mistake comes back once more after 7 days.
+AFTER_WRONG = timedelta(days=1)
+AFTER_FIRST_RIGHT = timedelta(days=3)
+FINAL_CHECK = timedelta(days=7)
+
+
 def _record(user, section, question, *, correct, response, review=None, when=None):
     """Apply one answer to the mistake log. Returns the StudentMistake row or None."""
     when = when or timezone.now()
     row = StudentMistake.objects.filter(user=user, section=section, question_id=question.pk).first()
     if correct:
-        if row and row.status == StudentMistake.STATUS_OPEN:
-            row.status = StudentMistake.STATUS_FIXED
-            row.fixed_at = when
-            row.save(update_fields=["status", "fixed_at"])
+        if row is None:
+            return None
+        if row.status == StudentMistake.STATUS_OPEN:
+            if row.right_streak == 0:
+                row.right_streak, row.due_at = 1, when + AFTER_FIRST_RIGHT
+            elif row.due_at is None or when >= row.due_at:
+                row.status, row.fixed_at = StudentMistake.STATUS_FIXED, when
+                row.right_streak, row.due_at = 2, when + FINAL_CHECK
+            # Right again before the day: keep the date, two quick answers in a row do not fix it.
+        elif row.due_at is not None and when >= row.due_at:
+            row.due_at = None  # the 7-day check passed: done for good
+        row.save(update_fields=["status", "fixed_at", "right_streak", "due_at"])
         return row
     answer_text = "" if response is None else str(response)[:255]
     if row is None:
         return StudentMistake.objects.create(
             user=user, section=section, question_id=question.pk, test_id=question.test_id,
-            review=review, last_answer=answer_text, last_wrong_at=when,
+            review=review, last_answer=answer_text, last_wrong_at=when, due_at=when + AFTER_WRONG,
         )
     row.status = StudentMistake.STATUS_OPEN
     row.fixed_at = None
     row.wrong_count += 1
     row.last_answer = answer_text
     row.last_wrong_at = when
+    row.right_streak, row.due_at = 0, when + AFTER_WRONG
     if review is not None:
         row.review = review
-    row.save(update_fields=["status", "fixed_at", "wrong_count", "last_answer", "last_wrong_at", "review"])
+    row.save(update_fields=["status", "fixed_at", "wrong_count", "last_answer", "last_wrong_at", "review",
+                            "right_streak", "due_at"])
     return row
+
+
+def due_mistakes(user, now=None):
+    """Mistakes to review today: open ones whose day has come and fixed ones due for the 7-day check."""
+    now = now or timezone.now()
+    return StudentMistake.objects.filter(user=user, due_at__isnull=False, due_at__lte=now)
+
+
+def review_message(row, correct, now=None):
+    """One line for the drill: what happens next with this question."""
+    if row is None:
+        return ""
+    now = now or timezone.now()
+    when = timezone.localtime(row.due_at).strftime("%d %b") if row.due_at else ""
+    if not correct:
+        return f"It comes back tomorrow ({when})."
+    if row.status == StudentMistake.STATUS_OPEN:
+        return f"One more right answer on {when} or later fixes it."
+    if row.due_at:
+        return f"Fixed! A last check on {when}."
+    return "Fixed for good."
 
 
 def _scan_review(user, review):

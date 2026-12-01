@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
@@ -14,6 +15,21 @@ from .models import (
     VocabularyWord,
     VocabularyWordProgress,
 )
+
+
+# V123: spaced review for words (same rhythm as Mistakes).
+WORD_AFTER_MISS = timedelta(days=1)
+WORD_AFTER_FIRST_RIGHT = timedelta(days=3)
+WORD_FINAL_CHECK = timedelta(days=7)
+
+
+def due_words(user, classroom=None, now=None):
+    """Progress rows of active words whose review day has come."""
+    now = now or timezone.now()
+    return VocabularyWordProgress.objects.filter(
+        **_scope_filter(user, classroom), due_at__isnull=False, due_at__lte=now,
+        word__is_active=True, word__unit__is_active=True,
+    ).select_related('word', 'word__unit').order_by('due_at', 'pk')
 
 
 def _scope_filter(user, classroom=None):
@@ -88,6 +104,17 @@ def record_word_review(*, user, word, classroom=None, outcome: str, expected_tim
     elif progress.status == VocabularyWordProgress.STATUS_MASTERED:
         # A later miss moves the word back into active learning.
         progress.mastered_at = None
+
+    # V123: when the word comes back for review.
+    if outcome not in {'known', 'correct'}:
+        progress.due_at = now_value + WORD_AFTER_MISS
+    elif next_status == VocabularyWordProgress.STATUS_MASTERED:
+        if previous_status != VocabularyWordProgress.STATUS_MASTERED:
+            progress.due_at = now_value + WORD_FINAL_CHECK
+        elif progress.due_at and now_value >= progress.due_at:
+            progress.due_at = None  # the last check passed
+    else:
+        progress.due_at = now_value + WORD_AFTER_FIRST_RIGHT
 
     progress.status = next_status
     progress.save()

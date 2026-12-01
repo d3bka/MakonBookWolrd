@@ -5281,9 +5281,16 @@ def vocabulary(request):
         'deck_due_total': sum(deck.due_count for deck in personal_decks),
         'featured_units': featured_units,
         'vocab_activity': _personal_vocabulary_dashboard_stats(request.user),
+        'unit_words_due': _due_unit_words_count(request.user),
     }
     context.update(student_workspace_context(request.user, active='vocabulary'))
     return render(request, 'sat/vocabulary.html', context)
+
+
+def _due_unit_words_count(user):
+    from .vocabulary_progress import due_words
+
+    return due_words(user).count()
 
 
 
@@ -5826,6 +5833,23 @@ def _get_vocabulary_flashcards_context(request, classroom=None):
     progress_by_unit = {row['unit'].id: row for row in progress_rows}
     selected_row = progress_by_unit.get(selected_unit.id) if selected_unit else None
     flashcard_words = selected_row['words'] if selected_row else []
+    review_mode = request.GET.get('review') == '1'
+    if review_mode:
+        # V123: words from every unit whose review day has come.
+        from types import SimpleNamespace
+
+        from .vocabulary_progress import due_words
+
+        flashcard_words = [{
+            'word': progress.word, 'status': progress.status, 'times_seen': progress.times_seen,
+            'accuracy_percent': progress.accuracy_percent, 'correct_count': progress.correct_count,
+            'incorrect_count': progress.incorrect_count,
+        } for progress in due_words(request.user, tracking_classroom)[:50]]
+        selected_unit = SimpleNamespace(id=0, title='Review for today')
+        selected_row = {
+            'word_count': len(flashcard_words), 'learning_words': len(flashcard_words), 'mastered_words': 0,
+            'words': flashcard_words,
+        }
 
     if classroom:
         mark_url = reverse('classroom_vocabulary_flashcard_mark', args=[classroom.id])
@@ -5838,6 +5862,7 @@ def _get_vocabulary_flashcards_context(request, classroom=None):
         'selected_unit': selected_unit,
         'selected_unit_progress': selected_row,
         'flashcard_words': flashcard_words,
+        'review_mode': review_mode,
         'summary': get_vocabulary_summary(request.user, classroom=tracking_classroom),
         'mark_url': mark_url,
         'classroom': classroom,

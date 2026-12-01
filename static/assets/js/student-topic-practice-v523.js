@@ -48,6 +48,12 @@
       answer.textContent = 'Correct answer: ' + String(payload.answer || '');
       box.appendChild(answer);
     }
+    if (payload.review) {  // V123: when the question comes back
+      var review = document.createElement('small');
+      review.className = 'v523-review-note';
+      review.textContent = String(payload.review);
+      box.appendChild(review);
+    }
     if (payload.explanation_html) {
       // Rendered and escaped by the server (apps/sat/rich_text.py).
       var richExplanation = document.createElement('div');

@@ -115,5 +115,13 @@ def student_workspace_context(user, *, active=None, enabled=None, approved_membe
             pending_count = 0
         user._makon_pending_homework_count = pending_count
     context["student_homework_pending_count"] = int(pending_count or 0)
+    # V123: mistakes whose review day has come (badge on Mistakes).
+    due = getattr(user, "_makon_due_mistakes_count", None)
+    if due is None:
+        from .models import StudentMistake
+
+        due = StudentMistake.objects.filter(user=user, due_at__isnull=False, due_at__lte=timezone.now()).count()
+        user._makon_due_mistakes_count = due
+    context["student_mistakes_due_count"] = int(due or 0)
     context.update(gamification_shell_context(user))
     return context

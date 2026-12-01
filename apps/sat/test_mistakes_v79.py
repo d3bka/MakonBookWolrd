@@ -5,6 +5,7 @@ import uuid
 from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.sat.models import English_Question, Math_Question, StudentMistake, Test, TestModule, TestReview
 
@@ -65,11 +66,13 @@ class MistakesTests(TestCase):
         self.open_page()
         self.assertFalse(StudentMistake.objects.filter(user=self.kid).exists())
 
-    def test_one_correct_retry_fixes_and_a_wrong_one_reopens(self):
+    def test_one_correct_retry_counts_and_a_wrong_one_resets(self):
+        # V123: one right answer is 1 of 2; two in a row (on separate days) fix a mistake.
         self.attempt({self.e1: "A", self.e2: "D", self.e3: "C", self.m1: "B", self.m2: "2.5"})
         self.open_page()
         response = self.check(self.e2, "english", "B").json()
-        self.assertEqual((response["correct"], response["status"]), (True, "fixed"))
+        self.assertEqual((response["correct"], response["status"]), (True, "open"))
+        self.assertEqual(self.mistake(self.e2, "english").right_streak, 1)
         response = self.check(self.e2, "english", "A").json()
         self.assertEqual((response["correct"], response["status"]), (False, "open"))
         self.assertEqual(self.mistake(self.e2, "english").wrong_count, 2)
@@ -78,14 +81,14 @@ class MistakesTests(TestCase):
         self.attempt({self.m2: "3"})
         self.open_page()
         self.assertTrue(self.check(self.m2, "math", "5/2").json()["correct"])
-        self.assertEqual(self.mistake(self.m2, "math").status, StudentMistake.STATUS_FIXED)
+        self.assertEqual(self.mistake(self.m2, "math").right_streak, 1)
 
     def test_a_later_attempt_fixes_or_reopens(self):
         self.attempt({self.e2: "D"})
         self.open_page()
-        self.attempt({self.e2: "B"})          # right this time
+        self.attempt({self.e2: "B"})          # right this time: 1 of 2
         self.open_page()
-        self.assertEqual(self.mistake(self.e2, "english").status, StudentMistake.STATUS_FIXED)
+        self.assertEqual(self.mistake(self.e2, "english").right_streak, 1)
         self.attempt({self.e2: "C"})          # wrong again
         self.open_page()
         row = self.mistake(self.e2, "english")
@@ -94,7 +97,9 @@ class MistakesTests(TestCase):
     def test_fix_all_includes_fixed_ones_and_open_mode_does_not(self):
         self.attempt({self.e1: "B", self.e2: "D", self.e3: "A", self.m1: "B", self.m2: "2.5"})
         self.open_page()
-        self.check(self.e1, "english", "A")   # fixed once
+        self.check(self.e1, "english", "A")   # 1 of 2 ...
+        StudentMistake.objects.filter(user=self.kid, question_id=self.e1.pk).update(due_at=timezone.now())
+        self.check(self.e1, "english", "A")   # ... 2 of 2 on its day: fixed
         drill = reverse("student_mistakes_drill_root")
         all_ids = [row.question_id for row in self.client.get(drill, {"mode": "all"}).context["drill_rows"]]
         self.assertEqual(all_ids, [self.e2.pk, self.e3.pk, self.e1.pk])  # open first, then fixed once

@@ -1250,6 +1250,9 @@ class VocabularyWordProgress(models.Model):
     consecutive_correct = models.PositiveIntegerField(default=0)
     last_reviewed_at = models.DateTimeField(blank=True, null=True)
     mastered_at = models.DateTimeField(blank=True, null=True)
+    # V123: spaced review — back in 1 day after a miss, 3 days after the first right answer,
+    # and a mastered word gets a last check after 7 days.
+    due_at = models.DateTimeField(blank=True, null=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -3687,6 +3690,10 @@ class StudentMistake(models.Model):
     first_wrong_at = models.DateTimeField(auto_now_add=True)
     last_wrong_at = models.DateTimeField(default=timezone.now)
     fixed_at = models.DateTimeField(null=True, blank=True)
+    # V123: spaced review. A mistake comes back 1 day after a wrong answer and 3 days after the
+    # first right one; two right answers in a row fix it, and a fixed one has a last check in 7 days.
+    due_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    right_streak = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         ordering = ['status', 'first_wrong_at']

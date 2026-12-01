@@ -12,6 +12,12 @@
         <div><strong>{{ deck_due_total }}</strong><span>cards waiting for you today</span><small>{% if vocab_activity.learning_total %}{{ vocab_activity.learning_total }} learning{% else %}Start a deck to build your queue{% endif %}</small></div>
         {% if focus_deck and focus_deck.word_count %}<a class="vh506-primary" href="{% url 'vocabulary_deck_study_root' focus_deck.id %}"><i class="bi bi-play-fill"></i> Start studying</a>{% else %}<a class="vh506-primary" href="{% url 'vocabulary_deck_library_root' %}"><i class="bi bi-plus-lg"></i> Choose a deck</a>{% endif %}
       </section>
+      {% if unit_words_due %}
+      <section class="vh506-queue vh123-review">
+        <div><strong>{{ unit_words_due }}</strong><span>word{{ unit_words_due|pluralize }} from units to review today</span><small>Back the next day after a miss, three days after the first right answer, and a week after you master it.</small></div>
+        <a class="vh506-primary" href="{% url 'vocabulary_section_root' 'flashcards' %}?review=1"><i class="bi bi-arrow-repeat"></i> Review words</a>
+      </section>
+      {% endif %}
 
       <section class="vh506-feature-row">
         <article class="vh506-feature vh511-deck-carousel" data-deck-carousel>

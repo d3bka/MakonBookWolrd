@@ -5,10 +5,11 @@
   <section class="v523-hero v523-reveal">
     <span class="v523-kicker"><i class="bi bi-arrow-repeat"></i> Mistakes</span>
     <h1>Fix what you got wrong.</h1>
-    <p>Every question you missed or skipped in a practice test lands here. Solve it again: one correct answer marks it fixed. "Fix all" also re-checks the ones you fixed once.</p>
+    <p>Every question you missed or skipped in a practice test lands here and comes back on its own: the next day after a wrong answer, three days after the first right one. Two right answers in a row fix it, and a fixed question gets one last check a week later.</p>
     {% if mistake_total %}
       <div class="mk79-hero-actions">
-        <a class="mb50-primary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=all"><i class="bi bi-lightning-charge"></i> Fix all mistakes</a>
+        {% if mistake_due_count %}<a class="mb50-primary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=due"><i class="bi bi-calendar-check"></i> Review for today ({{ mistake_due_count }})</a>{% endif %}
+        <a class="{% if mistake_due_count %}mb50-secondary-btn{% else %}mb50-primary-btn{% endif %}" href="{% url 'student_mistakes_drill_root' %}?mode=all"><i class="bi bi-lightning-charge"></i> Fix all mistakes</a>
         {% if mistake_open_count %}<a class="mb50-secondary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=open">Only the {{ mistake_open_count }} to fix</a>{% endif %}
       </div>
     {% endif %}
@@ -50,7 +51,7 @@
               <span class="v523-row-icon"><i class="bi {% if row.section == 'math' %}bi-calculator{% else %}bi-book{% endif %}"></i></span>
               <span class="v523-row-copy">
                 <strong>{{ row.question.test.name|default:"Practice test" }} · Q{{ row.question.number }}</strong>
-                <small>{{ row.question.type.name|default:row.get_section_display }} · {% if row.last_answer %}your answer {{ row.last_answer|truncatechars:24 }}{% else %}skipped{% endif %}{% if row.wrong_count > 1 %} · missed {{ row.wrong_count }}×{% endif %}</small>
+                <small>{{ row.question.type.name|default:row.get_section_display }} · {% if row.last_answer %}your answer {{ row.last_answer|truncatechars:24 }}{% else %}skipped{% endif %}{% if row.wrong_count > 1 %} · missed {{ row.wrong_count }}×{% endif %}{% if row.due_at %} · {% if row.due_at <= now %}<b>review today</b>{% else %}next review {{ row.due_at|date:"j M" }}{% endif %}{% endif %}{% if row.right_streak %} · 1 of 2 right{% endif %}</small>
               </span>
               <span class="v523-chip">Fix <i class="bi bi-arrow-right"></i></span>
             </a>
