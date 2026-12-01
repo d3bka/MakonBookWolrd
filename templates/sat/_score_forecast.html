@@ -1,0 +1,45 @@
+{# V124: SAT score forecast card (Progress page). Expects f = score_forecast. #}
+<article class="v523-card v523-span-12 v523-reveal sf124" style="--reveal-index:2" aria-labelledby="sf124-title">
+  <style>
+    .sf124-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+    .sf124-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+    .sf124-nums div{padding:14px;border-radius:16px;background:var(--mb50-panel-soft,#f6f4fa)}
+    .sf124-nums span{display:block;font-size:12px;font-weight:750;color:var(--mb50-muted)}
+    .sf124-nums strong{display:block;margin-top:4px;font-size:28px;line-height:1.05}
+    .sf124-nums small{display:block;margin-top:4px;color:var(--mb50-muted);font-size:12px}
+    .sf124-bar{position:relative;height:12px;margin:22px 0 8px;border-radius:99px;background:var(--mb50-panel-strong,#ece8f4)}
+    .sf124-bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#d946ef);opacity:.35}
+    .sf124-bar b{position:absolute;top:-4px;width:4px;height:20px;border-radius:4px;background:#7c3aed}
+    .sf124-bar em{position:absolute;top:-6px;width:3px;height:24px;background:#16a34a;border-radius:3px}
+    .sf124-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--mb50-muted)}
+    .sf124-msg{margin:12px 0 0;font-weight:700}
+    .sf124-msg.ok{color:#15803d}.sf124-msg.warn{color:#b45309}
+    html[data-theme="dark"] .sf124-nums div{background:rgba(255,255,255,.05)}
+    html[data-theme="dark"] .sf124-msg.ok{color:#86efac}html[data-theme="dark"] .sf124-msg.warn{color:#fcd34d}
+  </style>
+  <div class="sf124-top">
+    <div><span class="v523-card-label">Forecast</span><h2 id="sf124-title">{% if f.ready %}Where your SAT score is heading{% else %}Your SAT forecast{% endif %}</h2></div>
+    {% if f.ready %}<span class="v523-chip">{{ f.confidence|capfirst }} confidence · {{ f.tests_used }} test{{ f.tests_used|pluralize }}</span>{% endif %}
+  </div>
+  {% if f.ready %}
+    <div class="sf124-nums">
+      <div><span>Now</span><strong>~{{ f.current }}</strong><small>R&amp;W {{ f.sections.english.now }} · Math {{ f.sections.math.now }}</small></div>
+      <div><span>{% if f.exam_date %}By your SAT, {{ f.exam_date|date:"j M" }}{% else %}In 8 weeks{% endif %}</span><strong>~{{ f.forecast }}</strong><small>likely {{ f.low }}–{{ f.high }}</small></div>
+      <div><span>Your pace</span><strong>{% if f.pace_per_week > 0 %}+{% endif %}{{ f.pace_per_week }}</strong><small>points a week</small></div>
+      {% if f.target %}<div><span>Target</span><strong>{{ f.target }}</strong><small>{% if f.on_track %}within reach{% else %}{{ f.gap }} points to go{% endif %}</small></div>{% endif %}
+    </div>
+    {% if f.target %}
+    <div class="sf124-bar" aria-hidden="true">
+      <i style="left:calc(({{ f.low }} - 400) / 12 * 1%);width:calc(({{ f.high }} - {{ f.low }}) / 12 * 1%)"></i>
+      <b style="left:calc(({{ f.current }} - 400) / 12 * 1%)" title="Now"></b>
+      <em style="left:calc(({{ f.target }} - 400) / 12 * 1%)" title="Target"></em>
+    </div>
+    <div class="sf124-scale"><span>400</span><span>now · forecast range · <b style="color:#16a34a">target</b></span><span>1600</span></div>
+    {% if f.on_track %}<p class="sf124-msg ok">At this pace you reach your target. Keep the rhythm.</p>
+    {% else %}<p class="sf124-msg warn">To reach {{ f.target }} you need about +{{ f.needed_per_week }} points a week; now you {% if f.pace_per_week > 0 %}gain +{{ f.pace_per_week }}{% else %}are not moving up yet{% endif %}. Fix your mistakes and take a full test every week.</p>{% endif %}
+    {% else %}<p class="sf124-msg">Set a target score in your goal to see how far you are.</p>{% endif %}
+    <p style="margin:10px 0 0;color:var(--mb50-muted);font-size:12.5px">An estimate from your last practice tests, not an official score. It gets more accurate with every test.</p>
+  {% else %}
+    <p style="margin:6px 0 0;color:var(--mb50-muted)">{% if f.sections.english or f.sections.math %}You have scores in only one section. Finish a {% if f.sections.english %}Math{% else %}Reading &amp; Writing{% endif %} test (or a full test) and the forecast appears here.{% else %}Finish two or three practice tests and your forecast appears here: where your score is heading by your SAT date.{% endif %}</p>
+  {% endif %}
+</article>

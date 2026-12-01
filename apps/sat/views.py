@@ -14335,6 +14335,8 @@ def student_progress(request):
     context['vocabulary_summary'] = get_vocabulary_summary(request.user)
     context['classroom_progress_rows'] = StudentProgress.objects.filter(student=request.user, classroom__is_active=True).select_related('classroom').order_by('classroom__name', 'section')
     context['recent_reviews'] = TestReview.objects.filter(user=request.user, score__isnull=False).select_related('test').order_by('-created_at')[:8]
+    from .score_forecast import forecast  # V124
+    context['score_forecast'] = forecast(request.user)
     return render(request, 'sat/student_progress.html', context)
 
 
@@ -14886,6 +14888,8 @@ def classroom_entry(request):
         goal=context.get('goal'),
         has_classroom=bool(primary),
     )
+    from .score_forecast import forecast  # V124
+    context['score_forecast'] = forecast(request.user)
     return render(request, 'sat/classroom_join.html', context)
 
 
