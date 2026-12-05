@@ -40,6 +40,7 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
   <nav style="display:flex;gap:8px;flex-wrap:wrap" aria-label="SAT results">
     <a class="sr130-btn" href="{% url 'manager_sat_results' %}">All results</a>
     <a class="sr130-btn primary" href="{% url 'manager_sat_results_fix' %}" aria-current="page">To fix ({{ to_fix }})</a>
+    <a class="sr130-btn" href="{% url 'manager_sat_results_import' %}">Import old posts</a>
   </nav>
 
   {% if not results and not posts %}

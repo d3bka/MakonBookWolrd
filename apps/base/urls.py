@@ -114,6 +114,7 @@ urlpatterns = [
     path('manager/sat-results/', sat_results_views.manager_sat_results, name='manager_sat_results'),
     path('manager/sat-results/fix/', sat_results_views.manager_sat_results_fix, name='manager_sat_results_fix'),
     path('manager/sat-results/student/', sat_results_views.manager_sat_results_student, name='manager_sat_results_student'),
+    path('manager/sat-results/import/', sat_results_views.manager_sat_results_import, name='manager_sat_results_import'),
     path('manager/duplicates/', sat_duplicate_views.manager_account_duplicates, name='manager_account_duplicates_root'),
     path('manager/duplicates/merge/<int:keep_id>/<int:remove_id>/', sat_duplicate_views.manager_account_merge, name='manager_account_merge_root'),
     path('manager/assessment-schedules/', rating_manager_views.manager_assessment_schedules, name='manager_assessment_schedules'),

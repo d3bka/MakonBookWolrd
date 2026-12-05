@@ -50,3 +50,42 @@ def refresh_incomplete_sat_results():
     from .pipeline import refresh_incomplete
 
     return {"rechecked": refresh_incomplete()}
+
+
+@shared_task(name="apps.sat_results.tasks.import_sat_results_export", soft_time_limit=3300, time_limit=3600)
+def import_sat_results_export(import_id):
+    """V132: unpack an uploaded Telegram export and queue every new photo (spread out for DeepSeek)."""
+    import os
+    import tempfile
+
+    from django.utils import timezone
+
+    from .importer import ExportError, run_import
+    from .models import SatResultImport
+
+    job = SatResultImport.objects.filter(pk=import_id).first()
+    if job is None or job.status in (SatResultImport.STATUS_RUNNING, SatResultImport.STATUS_DONE):
+        return {"status": "skipped"}
+    job.status = SatResultImport.STATUS_RUNNING
+    job.save(update_fields=["status"])
+
+    def progress(counts):
+        SatResultImport.objects.filter(pk=job.pk).update(counts=dict(counts))
+
+    handle, path = tempfile.mkstemp(suffix=".zip")
+    try:
+        with os.fdopen(handle, "wb") as out, job.file.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                out.write(chunk)
+        job.counts = run_import(path, on_progress=progress)
+        job.status = SatResultImport.STATUS_DONE
+    except ExportError as exc:
+        job.status, job.error = SatResultImport.STATUS_FAILED, str(exc)[:300]
+    except Exception as exc:  # noqa: BLE001 - shown to the manager, details in the log
+        logger.exception("SAT results import %s failed", import_id)
+        job.status, job.error = SatResultImport.STATUS_FAILED, f"{type(exc).__name__}"[:300]
+    finally:
+        os.unlink(path)
+    job.finished_at = timezone.now()
+    job.save(update_fields=["status", "counts", "error", "finished_at"])
+    return {"status": job.status, **(job.counts or {})}

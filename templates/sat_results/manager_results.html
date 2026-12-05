@@ -13,6 +13,7 @@
   <nav class="sr131-tabs" aria-label="SAT results">
     <a class="sr131-tab is-active" href="{% url 'manager_sat_results' %}">All results</a>
     <a class="sr131-tab" href="{% url 'manager_sat_results_fix' %}">To fix {% if to_fix %}<b>{{ to_fix }}</b>{% endif %}</a>
+    <a class="sr131-tab" href="{% url 'manager_sat_results_import' %}">Import old posts</a>
   </nav>
 
   <form class="sr131-panel sr131-filters" method="get" role="search">

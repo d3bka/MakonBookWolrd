@@ -1,0 +1,53 @@
+{% extends 'sat/staff_workspace.html' %}
+{% block page_title %}Import old SAT results | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>Import old posts</h1>
+    <p class="sr131-sub">Score reports that were posted in the Telegram results chat before the bot joined it. Each photo is read like a new post; a photo that is already in MakonBook is skipped, so the same days can be uploaded twice without duplicates.</p>
+  </header>
+
+  <nav class="sr131-tabs" aria-label="SAT results">
+    <a class="sr131-tab" href="{% url 'manager_sat_results' %}">All results</a>
+    <a class="sr131-tab" href="{% url 'manager_sat_results_fix' %}">To fix {% if to_fix %}<b>{{ to_fix }}</b>{% endif %}</a>
+    <a class="sr131-tab is-active" href="{% url 'manager_sat_results_import' %}" aria-current="page">Import old posts</a>
+  </nav>
+
+  <section class="sr131-panel">
+    <h2>1. Export the chat in Telegram Desktop</h2>
+    <ol class="sr131-muted" style="margin:0;padding-left:20px;display:grid;gap:4px">
+      <li>Open the results chat → ⋮ → <b>Export chat history</b>.</li>
+      <li>Tick <b>Photos</b> only (no videos, stickers or files), choose the dates, format <b>Machine-readable JSON</b>.</li>
+      <li>Zip the exported folder (it holds <code>result.json</code> and <code>photos</code>). Up to 100 MB per file — for a longer history export a few date ranges.</li>
+    </ol>
+  </section>
+
+  <form class="sr131-panel sr131-filters" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <label>2. The ZIP<input type="file" name="export" accept=".zip,application/zip" required></label>
+    <button class="sr131-btn"><i class="bi bi-upload"></i> Upload and import</button>
+  </form>
+
+  <section class="sr131-panel">
+    <h2>Imports</h2>
+    {% if imports %}
+    <div class="sr131-scroll"><table class="sr131-table">
+      <thead><tr><th>Uploaded</th><th>File</th><th>Status</th><th>Photos</th><th>New</th><th>Already in MakonBook</th><th>Missing in the export</th></tr></thead>
+      <tbody>{% for job in imports %}<tr>
+        <td class="sr131-num">{{ job.created_at|date:"d.m.Y H:i" }}<br><small class="sr131-muted">{{ job.uploaded_by.get_full_name|default:job.uploaded_by.username|default:"—" }}</small></td>
+        <td>{{ job.original_name }}{% if job.counts.chat_name %}<br><small class="sr131-muted">{{ job.counts.chat_name }}</small>{% endif %}</td>
+        <td>{{ job.get_status_display }}{% if job.error %}<br><small class="sr131-muted">{{ job.error }}</small>{% endif %}</td>
+        <td class="sr131-num">{{ job.counts.photos|default_if_none:"—" }}</td>
+        <td class="sr131-num">{{ job.counts.new|default_if_none:"—" }}</td>
+        <td class="sr131-num">{{ job.counts.already|default_if_none:"—" }}</td>
+        <td class="sr131-num">{{ job.counts.missing|default_if_none:"—" }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="sr131-muted" style="margin-top:10px">New photos are read one every 2 seconds. Finished results appear in <a href="{% url 'manager_sat_results' %}">All results</a>; the rest waits in <a href="{% url 'manager_sat_results_fix' %}">To fix</a>.</p>
+    {% else %}
+    <p class="sr131-muted">Nothing imported yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock content %}

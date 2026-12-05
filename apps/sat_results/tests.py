@@ -381,3 +381,110 @@ class ResultsReportTests(TestCase):
         student = User.objects.create_user("kid3")
         self.client.force_login(student)
         self.assertEqual(self.client.get(url).status_code, 403)
+
+
+# ---------------------------------------------------------------------------
+# V132: old posts from a Telegram Desktop export
+# ---------------------------------------------------------------------------
+import tempfile  # noqa: E402
+import zipfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
+from django.core.management import call_command  # noqa: E402
+
+from .importer import ExportError, run_import  # noqa: E402
+from .models import SatResultImport  # noqa: E402
+from .tasks import import_sat_results_export  # noqa: E402
+
+
+def make_export(folder, messages, *, chat_type="private_supergroup", chat_id=1987654321):
+    folder = Path(folder)
+    (folder / "photos").mkdir(parents=True, exist_ok=True)
+    for message in messages:
+        if message.get("photo", "").startswith("photos/"):
+            (folder / message["photo"]).write_bytes(PNG)
+    (folder / "result.json").write_text(json.dumps({"name": "SAT results", "type": chat_type, "id": chat_id,
+                                                    "messages": messages}), encoding="utf-8")
+    return folder
+
+
+EXPORT = [
+    {"id": 10, "type": "service", "action": "create_channel", "date": "2025-01-01T10:00:00"},
+    {"id": 11, "type": "message", "date": "2025-04-01T10:00:00", "date_unixtime": "1743490800",
+     "photo": "photos/photo_1@01-04-2025_10-00-00.jpg", "text": ["Bekzod Olimov ", {"type": "hashtag", "text": "#1400"}]},
+    {"id": 12, "type": "message", "date": "2025-04-01T10:05:00", "text": "Congratulations!"},
+    {"id": 13, "type": "message", "date": "2025-04-02T10:00:00", "photo": "(File not included. Change data exporting settings to download.)"},
+    {"id": 14, "type": "message", "date": "2025-04-03T10:00:00", "file": "photos/scan.png", "mime_type": "image/png", "text": ""},
+]
+
+
+class ImportTests(TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = make_export(Path(self.tmp.name) / "ChatExport_2026-12-06", EXPORT)
+        (self.folder / "photos" / "scan.png").write_bytes(PNG)
+
+    def zipped(self):
+        path = Path(self.tmp.name) / "export.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            for file in self.folder.rglob("*"):
+                if file.is_file():
+                    archive.write(file, Path("ChatExport_2026-12-06") / file.relative_to(self.folder))
+        return path
+
+    def test_dry_run_counts_and_real_import_is_idempotent(self):
+        counts = run_import(self.folder, dry_run=True)
+        self.assertEqual((counts["chat_id"], counts["photos"], counts["new"], counts["missing"], counts["other"]),
+                         (-1001987654321, 3, 2, 1, 1))
+        self.assertEqual(SatResultPost.objects.count(), 0)
+        with mock.patch.object(process_sat_result_post, "apply_async") as queue:
+            counts = run_import(self.zipped(), interval=3)
+        self.assertEqual(counts["new"], 2)
+        self.assertEqual([c.kwargs["countdown"] for c in queue.call_args_list], [0, 3])  # spread out for DeepSeek
+        post = SatResultPost.objects.get(message_id=11)
+        self.assertEqual((post.chat_id, post.source, post.caption), (-1001987654321, "export", "Bekzod Olimov #1400"))
+        self.assertEqual(post.posted_at.year, 2025)
+        # The same export again (or a post the bot already got): nothing new.
+        with mock.patch.object(process_sat_result_post, "apply_async") as queue:
+            counts = run_import(self.folder)
+        self.assertEqual((counts["new"], counts["already"]), (0, 2))
+        queue.assert_not_called()
+
+    def test_bad_exports_are_refused(self):
+        with self.assertRaises(ExportError):
+            run_import(Path(self.tmp.name) / "nothing-here")
+        bad = Path(self.tmp.name) / "bad.zip"
+        with zipfile.ZipFile(bad, "w") as archive:
+            archive.writestr("readme.txt", "hi")
+        with self.assertRaises(ExportError):
+            run_import(bad)
+
+    def test_command(self):
+        out = __import__("io").StringIO()
+        call_command("import_sat_results_export", str(self.folder), "--dry-run", stdout=out)
+        self.assertIn("Would import 2 photo(s)", out.getvalue())
+
+    def test_manager_uploads_a_zip_and_the_task_imports_it(self):
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        manager = User.objects.create_user("man3", password="x")
+        manager.groups.add(manager_group)
+        self.client.force_login(manager)
+        url = reverse("manager_sat_results_import")
+        page = self.client.post(url, {"export": SimpleUploadedFile("notes.zip", b"not a zip")}, follow=True)
+        self.assertContains(page, "it must contain result.json")
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            self.client.post(url, {"export": SimpleUploadedFile("export.zip", self.zipped().read_bytes(), "application/zip")})
+        job = SatResultImport.objects.get()
+        self.assertEqual(len(callbacks), 1)
+        with mock.patch.object(process_sat_result_post, "apply_async"):
+            result = import_sat_results_export(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.counts["new"], result["new"]), ("done", 2, 2))
+        self.assertEqual(import_sat_results_export(job.pk), {"status": "skipped"})  # never twice
+        self.assertContains(self.client.get(url), "SAT results")
+        # Imported photos never notify managers one by one.
+        with mock.patch("apps.sat_results.pipeline.read_score_report", return_value={"is_score_report": False}):
+            process_post(SatResultPost.objects.get(message_id=11))
+        self.assertFalse(MakonNotification.objects.filter(user=manager).exists())

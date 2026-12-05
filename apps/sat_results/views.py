@@ -141,3 +141,43 @@ def manager_sat_results_student(request):
     if not data["rows"]:
         return redirect("manager_sat_results")
     return render(request, "sat_results/manager_student.html", {**data, "staff_workspace_active": "sat-results"})
+
+
+def _zip_has_export(upload):
+    import posixpath
+    import zipfile
+
+    try:
+        upload.seek(0)
+        with zipfile.ZipFile(upload) as archive:
+            return any(posixpath.basename(name) == "result.json" for name in archive.namelist())
+    except zipfile.BadZipFile:
+        return False
+    finally:
+        upload.seek(0)
+
+
+@login_required(login_url="/login/")
+def manager_sat_results_import(request):
+    """V132: upload a ZIP of a Telegram Desktop export; the photos are read in the background."""
+    from django.db import transaction
+
+    from .models import SatResultImport
+    from .tasks import import_sat_results_export
+
+    if not _allowed(request.user):
+        return HttpResponseForbidden("Manager access required.")
+    if request.method == "POST":
+        upload = request.FILES.get("export")
+        if upload is None or not upload.name.lower().endswith(".zip") or not _zip_has_export(upload):
+            messages.error(request, "Upload a ZIP of the exported chat folder (it must contain result.json).")
+            return redirect("manager_sat_results_import")
+        job = SatResultImport.objects.create(file=upload, original_name=upload.name[:255], uploaded_by=request.user)
+        transaction.on_commit(lambda: import_sat_results_export.delay(job.pk))
+        messages.success(request, "Uploaded. The photos are being read; results appear in a few minutes.")
+        return redirect("manager_sat_results_import")
+    return render(request, "sat_results/manager_import.html", {
+        "imports": SatResultImport.objects.select_related("uploaded_by")[:20],
+        "to_fix": outstanding_count(),
+        "staff_workspace_active": "sat-results",
+    })

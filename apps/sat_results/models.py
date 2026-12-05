@@ -95,3 +95,25 @@ class SatResult(models.Model):
     @property
     def is_complete(self):
         return self.status == self.STATUS_COMPLETE
+
+
+class SatResultImport(models.Model):
+    """V132: a ZIP of a Telegram Desktop export of the results chat, uploaded by a manager."""
+
+    STATUS_UPLOADED = "uploaded"
+    STATUS_RUNNING = "running"
+    STATUS_DONE = "done"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [(STATUS_UPLOADED, "Waiting"), (STATUS_RUNNING, "Importing"), (STATUS_DONE, "Done"), (STATUS_FAILED, "Failed")]
+
+    file = models.FileField(upload_to=RandomUploadPath("sat_results/imports"), storage=PrivateStorage())
+    original_name = models.CharField(max_length=255, blank=True)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_UPLOADED)
+    counts = models.JSONField(default=dict, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
