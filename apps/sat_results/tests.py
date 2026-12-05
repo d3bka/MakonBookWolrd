@@ -58,8 +58,9 @@ class ScoreCheckTests(TestCase):
         self.assertFalse(check_scores(reading(math=None))[3])
 
 
-@override_settings(DEEPSEEK_API_KEY="test-key")
-class PipelineTests(TestCase):
+class Fixtures:
+    """A student in a Hollihop Math group (teacher Bekzod), an English teacher without a group."""
+
     def setUp(self):
         OfficialSatDate.objects.get_or_create(date=date(2026, 3, 14))
         teacher_group, _ = Group.objects.get_or_create(name="Teacher")
@@ -84,6 +85,10 @@ class PipelineTests(TestCase):
     def run_post(self, post, data):
         with mock.patch("apps.sat_results.pipeline.read_score_report", return_value=data):
             return process_post(post)
+
+
+@override_settings(DEEPSEEK_API_KEY="test-key")
+class PipelineTests(Fixtures, TestCase):
 
     def test_complete_result_with_teachers_from_hollihop_and_caption(self):
         post = self.run_post(self.post(caption="Dilnoza Yusupova"), reading())
@@ -201,3 +206,109 @@ class ExtractionTests(TestCase):
             extraction.read_score_report(PNG)
         self.assertEqual(urlopen.call_count, 2)
         self.assertNotIn("response_format", json.loads(urlopen.call_args.args[0].data))
+
+
+# ---------------------------------------------------------------------------
+# V130: managers are told, reminded at 12:00 and can fix
+# ---------------------------------------------------------------------------
+from django.urls import reverse  # noqa: E402
+
+from apps.base.i18n import localize_notice  # noqa: E402
+from apps.sat.models import MakonNotification  # noqa: E402
+
+from .notify import outstanding_count  # noqa: E402
+from .tasks import send_sat_results_reminder  # noqa: E402
+
+
+@override_settings(DEEPSEEK_API_KEY="test-key")
+class ManagerFixTests(Fixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.manager = User.objects.create_user("man", password="x")
+        self.manager.groups.add(manager_group)
+        self.client.force_login(self.manager)
+        self.url = reverse("manager_sat_results_fix")
+
+    def notices(self):
+        return list(MakonNotification.objects.filter(user=self.manager).values_list("title", flat=True))
+
+    def test_manager_is_told_at_once_and_reminded_at_noon(self):
+        self.run_post(self.post(1), reading())  # complete: nobody is bothered
+        self.assertEqual(self.notices(), [])
+        self.run_post(self.post(2), reading(name="Jasur Rustamov"))
+        self.assertEqual(self.notices(), ["SAT result to check: Jasur Rustamov"])
+        self.run_post(self.post(3), {"is_score_report": False})
+        self.assertIn("SAT result to check: photo #3", self.notices())
+        refresh_incomplete()  # the nightly re-check does not notify again
+        self.assertEqual(len(self.notices()), 2)
+        self.assertEqual(outstanding_count(), 2)
+        self.assertEqual(send_sat_results_reminder(), {"outstanding": 2})
+        self.assertIn("2 SAT results are not finished", self.notices())
+        self.assertEqual(localize_notice("2 SAT results are not finished", "ru"), "Незаконченных результатов SAT: 2")
+        self.assertEqual(localize_notice("Please finish or correct them.", "uz"), "Iltimos, ularni yakunlang yoki tuzating.")
+
+    def test_no_reminder_when_everything_is_complete_and_no_notice_for_an_import(self):
+        self.assertEqual(send_sat_results_reminder(), {"outstanding": 0})
+        post, _ = receive_post(chat_id=-100, message_id=9, image_bytes=PNG, filename="r.png", source="export")
+        self.run_post(post, reading(name="Jasur Rustamov"))
+        self.assertEqual(self.notices(), [])
+
+    def test_only_managers_open_the_page(self):
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_login(self.manager)
+        self.run_post(self.post(1), reading(name="Jasur Rustamov", day="2025-11-08"))
+        page = self.client.get(self.url)
+        self.assertContains(page, "Jasur Rustamov")
+        self.assertContains(page, "Was there an SAT on 08.11.2025?")
+        self.assertContains(page, "Not in Hollihop")
+
+    def test_manager_fixes_a_result_step_by_step(self):
+        self.run_post(self.post(1), reading(name="Aziza Karimovna", day="2025-11-08", total=1340))
+        result = SatResult.objects.get()
+        self.assertIn("date_unverified", result.issues)
+        self.assertIn("scores_invalid", result.issues)
+        self.client.post(self.url, {"result": result.pk, "action": "confirm_date"})
+        self.client.post(self.url, {"result": result.pk, "action": "scores", "reading_writing": "650", "math": "690"})
+        self.client.post(self.url, {"result": result.pk, "action": "student", "student": "c:5001"})
+        self.client.post(self.url, {"result": result.pk, "action": "teachers", "math_teacher": str(self.math_teacher.pk),
+                                    "english_teacher": str(self.english_teacher.pk)})
+        result = SatResult.objects.get()
+        self.assertEqual((result.status, result.issues, result.total), ("complete", [], 1340))
+        self.assertEqual((result.student, result.identity_key, result.manually_edited), (self.student, "c:5001", True))
+        self.assertEqual(result.english_teacher, self.english_teacher)
+        self.assertTrue(OfficialSatDate.objects.filter(date=date(2025, 11, 8)).exists())
+
+    def test_bad_scores_are_refused_and_linking_merges_into_an_existing_sitting(self):
+        self.run_post(self.post(1), reading())                          # Aziza, 14 March, found
+        self.run_post(self.post(2), reading(name="A. Karimova"))       # same sitting, name not found
+        stray = SatResult.objects.get(identity_key__startswith="n:")
+        page = self.client.post(self.url, {"result": stray.pk, "action": "scores", "reading_writing": "655", "math": "700"}, follow=True)
+        self.assertContains(page, "200-800")
+        self.client.post(self.url, {"result": stray.pk, "action": "student", "student": "c:5001"})
+        self.assertEqual(SatResult.objects.count(), 1)
+        self.assertEqual(SatResult.objects.get().posts.count(), 2)
+
+    def test_unreadable_photo_entered_by_hand_or_set_aside(self):
+        bad = self.run_post(self.post(1), {"is_score_report": False})
+        self.client.post(self.url, {"post": bad.pk, "action": "post_enter", "student_name": "Aziza Karimova",
+                                    "test_date": "2026-03-14", "reading_writing": "650", "math": "700"})
+        bad.refresh_from_db()
+        self.assertEqual((bad.status, bad.result.total, bad.result.manually_edited), ("done", 1350, True))
+        other = self.run_post(self.post(2), {"is_score_report": False})
+        self.client.post(self.url, {"post": other.pk, "action": "post_ignore"})
+        other.refresh_from_db()
+        self.assertEqual(other.status, "ignored")
+        self.assertEqual(outstanding_count(), 0)
+
+    def test_accept_and_discard(self):
+        self.run_post(self.post(1, caption="Nodira Saidova"), reading())
+        result = SatResult.objects.get()
+        self.client.post(self.url, {"result": result.pk, "action": "accept"})
+        self.assertEqual(SatResult.objects.get().status, "complete")
+        self.run_post(self.post(2), reading(name="Jasur Rustamov"))
+        stray = SatResult.objects.get(identity_key__startswith="n:")
+        self.client.post(self.url, {"result": stray.pk, "action": "discard"})
+        self.assertFalse(SatResult.objects.filter(pk=stray.pk).exists())
+        self.assertEqual(SatResultPost.objects.get(message_id=2).status, "ignored")

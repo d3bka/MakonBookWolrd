@@ -75,6 +75,12 @@ NOTICE_PATTERNS = [
     (r"^Re-check answered: (.+)$", {"ru": r"Ответ на перепроверку: \1", "uz": r"Qayta tekshiruv javobi: \1"}),
     (r"^Your score was changed\. (.*)$", {"ru": r"Ваш балл изменён. \1", "uz": r"Ballingiz oʻzgartirildi. \1"}),
     (r"^Your score stays the same\. (.*)$", {"ru": r"Балл остаётся прежним. \1", "uz": r"Ball oʻzgarmadi. \1"}),
+    # SAT results for managers (V130)
+    (r"^SAT result to check: photo #(\d+)$", {"ru": r"Проверьте результат SAT: фото №\1", "uz": r"SAT natijasini tekshiring: \1-rasm"}),
+    (r"^SAT result to check: (.+)$", {"ru": r"Проверьте результат SAT: \1", "uz": r"SAT natijasini tekshiring: \1"}),
+    (r"^(\d+) SAT results are not finished$", {"ru": r"Незаконченных результатов SAT: \1", "uz": r"Tugallanmagan SAT natijalari: \1"}),
+    (r"^Please finish or correct it\.$", {"ru": "Пожалуйста, закончите или исправьте.", "uz": "Iltimos, yakunlang yoki tuzating."}),
+    (r"^Please finish or correct them\.$", {"ru": "Пожалуйста, закончите или исправьте их.", "uz": "Iltimos, ularni yakunlang yoki tuzating."}),
 ]
 _COMPILED = [(re.compile(pattern), targets) for pattern, targets in NOTICE_PATTERNS]
 

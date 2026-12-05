@@ -184,11 +184,15 @@ def resolve_teachers(*, test_date, client_id=None, user=None, caption=""):
 # ---------------------------------------------------------------------------
 # Processing
 # ---------------------------------------------------------------------------
-def _unreadable(post, error):
+def _unreadable(post, error, *, notify=True):
     post.status = SatResultPost.STATUS_UNREADABLE
     post.error = error[:300]
     post.processed_at = timezone.now()
     post.save(update_fields=["status", "error", "processed_at", "extraction", "attempts", "updated_at"])
+    if notify:
+        from .notify import notify_needs_manager
+
+        notify_needs_manager(post)
     return post
 
 
@@ -199,6 +203,7 @@ def process_post(post, *, reuse_extraction=False):
         post.save(update_fields=["status", "updated_at"])
         return post
     data = post.extraction if (reuse_extraction and post.extraction) else None
+    notify = data is None  # a fresh reading; nightly re-checks and manual entries do not notify again
     if data is None:
         post.attempts += 1
         try:
@@ -206,17 +211,17 @@ def process_post(post, *, reuse_extraction=False):
                 data = read_score_report(handle.read())
         except ExtractorBadAnswer as exc:
             post.extraction = {}
-            return _unreadable(post, f"bad_answer: {exc}")
+            return _unreadable(post, f"bad_answer: {exc}", notify=notify)
         post.extraction = data
 
     if data.get("is_score_report") is False:
-        return _unreadable(post, "not_a_score_report")
+        return _unreadable(post, "not_a_score_report", notify=notify)
     if str(data.get("test") or "SAT").strip().upper() != "SAT":
-        return _unreadable(post, f"not_sat: {data.get('test')}")
+        return _unreadable(post, f"not_sat: {data.get('test')}", notify=notify)
     test_date = _date(data.get("test_date"))
     name = " ".join(str(data.get("student_name") or "").split())
     if test_date is None or not name:
-        return _unreadable(post, "no_date_or_name")
+        return _unreadable(post, "no_date_or_name", notify=notify)
 
     rw, math, total, scores_ok = check_scores(data)
     student = find_student(name)
@@ -255,6 +260,10 @@ def process_post(post, *, reuse_extraction=False):
         # drop the old row if nothing else points at it.
         if previous and previous.pk != result.pk and not previous.manually_edited and not previous.posts.exists():
             previous.delete()
+    if notify and result.status == SatResult.STATUS_INCOMPLETE:
+        from .notify import notify_needs_manager
+
+        notify_needs_manager(post)
     return post
 
 

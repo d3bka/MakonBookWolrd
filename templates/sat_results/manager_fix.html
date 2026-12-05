@@ -1,0 +1,109 @@
+{% extends 'sat/staff_workspace.html' %}
+{% block page_title %}SAT results to fix | MakonBook{% endblock %}
+{% block staff_workspace_style %}
+<style>
+/* V130: SAT results that need a manager */
+.sr130{display:grid;gap:18px;max-width:1180px;margin:0 auto;color:var(--mb50-text,#1c1926)}
+.sr130>*{min-width:0}
+.sr130-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mb50-accent,#7438da)}
+.sr130 h1{margin:4px 0;font-size:clamp(24px,3vw,32px);line-height:1.15}
+.sr130 h2{margin:0 0 6px;font-size:19px}
+.sr130-sub,.sr130-muted{margin:0;color:var(--mb50-muted,#746c84);line-height:1.5}
+.sr130-card{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;padding:16px 18px;border-radius:18px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff)}
+.sr130-photo img{width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid var(--mb50-border,#e8e4f0);background:#fff}
+.sr130-photo .none{display:grid;place-items:center;height:140px;border-radius:12px;border:1px dashed var(--mb50-border,#e8e4f0);color:var(--mb50-muted,#746c84);font-size:13px}
+.sr130-facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 10px}
+.sr130-facts span{font-size:14px}.sr130-facts b{font-weight:800}
+.sr130-issues{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.1);color:#92400e;list-style:none;display:grid;gap:4px;font-size:14px}
+html[data-theme="dark"] .sr130-issues{color:#fcd34d}
+.sr130-forms{display:grid;gap:10px}
+.sr130-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--mb50-panel-soft,#f6f4fa)}
+html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
+.sr130-form label{font-size:13px;font-weight:700}
+.sr130 .sr130-form input,.sr130 .sr130-form select{width:auto!important;min-width:0;max-width:100%;padding:7px 10px!important;border-radius:10px!important;font-size:14px}
+.sr130 .sr130-form input[type=number]{width:96px!important}
+.sr130-choice{display:flex;align-items:center;gap:6px;font-size:14px}
+.sr130-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:11px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff);color:var(--mb50-text,#1c1926);font-weight:750;font-size:14px;cursor:pointer}
+.sr130-btn.primary{background:var(--mb50-accent,#7438da);border-color:var(--mb50-accent,#7438da);color:#fff}
+.sr130-btn.danger{color:#b91c1c}
+.sr130-empty{padding:28px;text-align:center;border-radius:18px;border:1px dashed var(--mb50-border,#e8e4f0)}
+@media(max-width:760px){.sr130-card{grid-template-columns:minmax(0,1fr)}.sr130-photo img{max-height:200px}}
+</style>
+{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr130">
+  <header>
+    <span class="sr130-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>To fix</h1>
+    <p class="sr130-sub">Results from the Telegram results chat that could not be finished automatically. A result is complete as soon as nothing below is left; managers get a reminder at 12:00 every day while something is.</p>
+  </header>
+
+  {% if not results and not posts %}
+    <div class="sr130-empty"><h2>Nothing to fix</h2><p class="sr130-muted">Every SAT result is complete.</p></div>
+  {% endif %}
+
+  {% for r in results %}
+  <article class="sr130-card" id="result-{{ r.pk }}">
+    <div class="sr130-photo">{% if r.photo %}<a href="{{ r.photo.image.url }}" target="_blank" rel="noopener"><img src="{{ r.photo.image.url }}" alt="Score report of {{ r.student_name }}" loading="lazy"></a>{% else %}<div class="none">No photo</div>{% endif %}</div>
+    <div>
+      <h2>{{ r.student_name }}</h2>
+      <div class="sr130-facts">
+        <span>SAT <b>{{ r.test_date|date:"d.m.Y" }}</b></span>
+        <span>R&amp;W <b>{{ r.reading_writing|default:"—" }}</b></span>
+        <span>Math <b>{{ r.math|default:"—" }}</b></span>
+        <span>Total <b>{{ r.total|default:"—" }}</b></span>
+        <span>Math teacher <b>{{ r.math_teacher_name|default:"—" }}</b></span>
+        <span>English teacher <b>{{ r.english_teacher_name|default:"—" }}</b></span>
+        {% if r.student %}<span>Account <b>{{ r.student.get_full_name|default:r.student.username }}</b></span>{% endif %}
+      </div>
+      <ul class="sr130-issues">{% for text in r.issue_text %}<li><i class="bi bi-exclamation-triangle"></i> {{ text }}</li>{% endfor %}</ul>
+      <div class="sr130-forms">
+        {% if 'date_unverified' in r.issues %}
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="confirm_date">
+          <span>Was there an SAT on {{ r.test_date|date:"d.m.Y" }}?</span><button class="sr130-btn primary">Yes, confirm this date</button></form>
+        {% endif %}
+        {% if r.suggestions is not None %}
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="student">
+          <label>Who is it?</label>
+          {% for s in r.suggestions %}<label class="sr130-choice"><input type="radio" name="student" value="{{ s.key }}" required> {{ s.name }}{% if s.client_id %} <small class="sr130-muted">Hollihop {{ s.client_id }}</small>{% endif %}</label>{% endfor %}
+          <label class="sr130-choice"><input type="radio" name="student" value="keep_name" required> Not in Hollihop — keep by name</label>
+          <button class="sr130-btn primary">Save</button></form>
+        {% endif %}
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="scores">
+          <label>R&amp;W <input type="number" name="reading_writing" min="200" max="800" step="10" value="{{ r.reading_writing|default:'' }}" required></label>
+          <label>Math <input type="number" name="math" min="200" max="800" step="10" value="{{ r.math|default:'' }}" required></label>
+          <button class="sr130-btn">Save scores</button></form>
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="teachers">
+          <label>Math <select name="math_teacher"><option value="">—</option>{% for t in teachers %}<option value="{{ t.pk }}"{% if r.math_teacher_id == t.pk %} selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select></label>
+          <label>English <select name="english_teacher"><option value="">—</option>{% for t in teachers %}<option value="{{ t.pk }}"{% if r.english_teacher_id == t.pk %} selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select></label>
+          <button class="sr130-btn">Save teachers</button></form>
+        <div class="sr130-form">
+          <form method="post">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="accept"><button class="sr130-btn">Everything is right — mark complete</button></form>
+          <form method="post" onsubmit="return confirm('Remove this result? The photo is kept, set aside.')">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="discard"><button class="sr130-btn danger">Not a real result — remove</button></form>
+        </div>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+
+  {% for p in posts %}
+  <article class="sr130-card" id="post-{{ p.pk }}">
+    <div class="sr130-photo">{% if p.image %}<a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Photo from the results chat" loading="lazy"></a>{% else %}<div class="none">No photo</div>{% endif %}</div>
+    <div>
+      <h2>Photo could not be read</h2>
+      <p class="sr130-muted">Posted {{ p.posted_at|date:"d.m.Y H:i" }}{% if p.caption %} · “{{ p.caption }}”{% endif %} · {{ p.get_status_display }}{% if p.error %} ({{ p.error }}){% endif %}</p>
+      <div class="sr130-forms" style="margin-top:10px">
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="post" value="{{ p.pk }}"><input type="hidden" name="action" value="post_enter">
+          <label>Name <input name="student_name" required placeholder="As on the report"></label>
+          <label>SAT date <input type="date" name="test_date" required></label>
+          <label>R&amp;W <input type="number" name="reading_writing" min="200" max="800" step="10" required></label>
+          <label>Math <input type="number" name="math" min="200" max="800" step="10" required></label>
+          <button class="sr130-btn primary">Save</button></form>
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="post" value="{{ p.pk }}"><input type="hidden" name="action" value="post_ignore">
+          <span>Not a score report?</span><button class="sr130-btn">Set aside</button></form>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock content %}

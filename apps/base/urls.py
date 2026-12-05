@@ -13,6 +13,7 @@ from apps.sat import views_attempts as sat_attempt_views
 from apps.sat import views_attention as sat_attention_views
 from apps.sat import views_weak_topics as sat_weak_topics_views
 from apps.ratings import views_parent_reports as parent_report_views
+from apps.sat_results import views as sat_results_views
 from apps.sat import views_calendar as sat_calendar_views
 from apps.sat import views_term_exams as sat_term_exam_views
 from apps.sat import views_exam_app as sat_exam_app_views
@@ -110,6 +111,7 @@ urlpatterns = [
     path('manager/attention/', sat_attention_views.manager_attention, name='manager_attention_root'),
     path('manager/weak-topics/', sat_weak_topics_views.manager_weak_topics, name='manager_weak_topics_root'),
     path('manager/parent-reports/', parent_report_views.manager_parent_reports, name='manager_parent_reports_root'),
+    path('manager/sat-results/fix/', sat_results_views.manager_sat_results_fix, name='manager_sat_results_fix'),
     path('manager/duplicates/', sat_duplicate_views.manager_account_duplicates, name='manager_account_duplicates_root'),
     path('manager/duplicates/merge/<int:keep_id>/<int:remove_id>/', sat_duplicate_views.manager_account_merge, name='manager_account_merge_root'),
     path('manager/assessment-schedules/', rating_manager_views.manager_assessment_schedules, name='manager_assessment_schedules'),

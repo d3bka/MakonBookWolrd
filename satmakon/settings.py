@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V129"
+MAKONBOOK_VERSION = "V130"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -844,6 +844,11 @@ SAT_RESULTS_DEEPSEEK_MODEL = env_str("SAT_RESULTS_DEEPSEEK_MODEL", "deepseek-fla
 CELERY_BEAT_SCHEDULE["makon-sat-results-refresh"] = {
     "task": "apps.sat_results.tasks.refresh_incomplete_sat_results",
     "schedule": crontab(hour=5, minute=20),
+}
+# V130: 12:00 Tashkent, while anything is left: "N SAT results are not finished" to managers.
+CELERY_BEAT_SCHEDULE["makon-sat-results-reminder-1200"] = {
+    "task": "apps.sat_results.tasks.send_sat_results_reminder",
+    "schedule": crontab(hour=12, minute=0),
 }
 
 # makonbook-api content: new published tests and vocabulary (apps.content_sync).
