@@ -56,7 +56,11 @@ class BotRoutes:
     @staticmethod
     def register_handlers():
         """Register all bot handlers with the dispatcher"""
-        
+
+        # V129: the private SAT results chat. Registered first, and only for that one chat.
+        from .sat_results_chat import register as register_sat_results_chat
+        register_sat_results_chat(dp)
+
         # Command handlers
         dp.message.register(
             StartHandler.start_command,

@@ -1,0 +1,203 @@
+"""V129: SAT results from the Telegram results chat."""
+import json
+from datetime import date
+from unittest import mock
+
+from django.contrib.auth.models import Group, User
+from django.test import TestCase, override_settings
+
+from apps.base.models import UserProfile
+from apps.integrations.models import HollihopGroupHistory, HollihopStudyPeriod, HollihopTeacherPeriod
+from apps.sat.models import OfficialSatDate
+
+from . import extraction
+from .extraction import ExtractorUnavailable
+from .models import SatResult, SatResultPost
+from .names import best_match, similarity, split_caption_names, tokens
+from .pipeline import check_scores, confirm_official_date, process_post, receive_post, refresh_incomplete
+from .tasks import process_sat_result_post
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+
+
+def reading(name="Aziza Karimova", day="2026-03-14", rw=650, math=700, total=1350, test="SAT"):
+    return {"is_score_report": True, "test": test, "student_name": name, "test_date": day,
+            "reading_writing": rw, "math": math, "total": total}
+
+
+class NameTests(TestCase):
+    def test_names_match_across_scripts_order_and_spelling(self):
+        self.assertEqual(tokens("Каримова Азиза"), {"karimova", "aziza"})
+        self.assertGreaterEqual(similarity("Aziza Karimova", "Каримова Азиза"), 0.99)
+        self.assertGreaterEqual(similarity("Jasur Rustamov", "Rustamov Jasur Ulug'bek o'g'li"), 0.99)
+        self.assertGreaterEqual(similarity("Azizakhon Karimova", "Karimova Aziza"), 0.9)
+        self.assertGreaterEqual(similarity("Khurshid Tursunov", "Xurshid Tursunov"), 0.99)
+
+    def test_brother_and_sister_are_different_people(self):
+        self.assertLess(similarity("Aziz Karimov", "Aziza Karimova"), 0.86)
+
+    def test_one_matching_word_is_not_enough_and_ties_are_ambiguous(self):
+        self.assertLess(similarity("Aziza Karimova", "Aziza Yusupova"), 0.6)
+        key, _score, ambiguous = best_match("Aziza Karimova", [(1, "Karimova Aziza"), (2, "Aziza Karimova")])
+        self.assertTrue(ambiguous)
+        self.assertIsNone(key)
+
+    def test_caption_names(self):
+        self.assertEqual(split_caption_names("Aziz Karimov, Dilnoza Yusupova #1400"), ["Aziz Karimov", "Dilnoza Yusupova"])
+        self.assertEqual(split_caption_names("Aziz Karimov va Dilnoza Yusupova"), ["Aziz Karimov", "Dilnoza Yusupova"])
+        self.assertEqual(split_caption_names("Congrats!"), [])
+
+
+class ScoreCheckTests(TestCase):
+    def test_scores(self):
+        self.assertEqual(check_scores(reading()), (650, 700, 1350, True))
+        self.assertEqual(check_scores(reading(total=None))[2:], (1350, True))
+        self.assertFalse(check_scores(reading(total=1340))[3])   # does not add up
+        self.assertFalse(check_scores(reading(math=705))[3])     # not a step of 10
+        self.assertFalse(check_scores(reading(rw=180))[3])       # below 200
+        self.assertFalse(check_scores(reading(math=None))[3])
+
+
+@override_settings(DEEPSEEK_API_KEY="test-key")
+class PipelineTests(TestCase):
+    def setUp(self):
+        OfficialSatDate.objects.get_or_create(date=date(2026, 3, 14))
+        teacher_group, _ = Group.objects.get_or_create(name="Teacher")
+        self.math_teacher = User.objects.create_user("bek", first_name="Bekzod", last_name="Olimov")
+        self.math_teacher.groups.add(teacher_group)
+        UserProfile.objects.filter(user=self.math_teacher).update(hollihop_teacher_id=12)
+        self.english_teacher = User.objects.create_user("dil", first_name="Dilnoza", last_name="Yusupova")
+        self.english_teacher.groups.add(teacher_group)
+        self.student = User.objects.create_user("aziza", first_name="Азиза", last_name="Каримова")
+        UserProfile.objects.filter(user=self.student).update(hollihop_client_id=5001)
+        math = HollihopGroupHistory.objects.create(edunit_id=100, name="SAT Math 5", discipline="SAT Math", subject="math", is_sat=True)
+        HollihopTeacherPeriod.objects.create(group=math, hollihop_teacher_id=12, teacher=self.math_teacher,
+                                             teacher_name="Olimov Bekzod", begin=date(2025, 9, 1))
+        HollihopStudyPeriod.objects.create(group=math, student_client_id=5001, student_name="Каримова Азиза",
+                                           user=self.student, begin=date(2025, 9, 10))
+
+    def post(self, message_id=1, caption=""):
+        post, needs = receive_post(chat_id=-100, message_id=message_id, image_bytes=PNG, filename="r.png", caption=caption)
+        self.assertTrue(needs)
+        return post
+
+    def run_post(self, post, data):
+        with mock.patch("apps.sat_results.pipeline.read_score_report", return_value=data):
+            return process_post(post)
+
+    def test_complete_result_with_teachers_from_hollihop_and_caption(self):
+        post = self.run_post(self.post(caption="Dilnoza Yusupova"), reading())
+        result = post.result
+        self.assertEqual(post.status, "done")
+        self.assertEqual((result.reading_writing, result.math, result.total), (650, 700, 1350))
+        self.assertEqual(result.student, self.student)
+        self.assertEqual(result.hollihop_client_id, 5001)
+        self.assertEqual(result.math_teacher, self.math_teacher)        # Hollihop, on that date
+        self.assertEqual(result.english_teacher, self.english_teacher)  # from the caption: no English group
+        self.assertEqual(result.status, "complete")
+        self.assertEqual(result.issues, [])
+
+    def test_same_message_twice_and_a_second_photo_of_the_same_sitting(self):
+        self.run_post(self.post(1), reading())
+        again, needs = receive_post(chat_id=-100, message_id=1, image_bytes=PNG, filename="r.png")
+        self.assertFalse(needs)  # the same message: nothing new to read
+        self.run_post(self.post(2), reading(rw=660, math=700, total=1360))
+        self.assertEqual(SatResult.objects.count(), 1)
+        self.assertEqual(SatResult.objects.get().total, 1360)
+        self.assertEqual(SatResultPost.objects.count(), 2)
+        # A second sitting is a separate row.
+        OfficialSatDate.objects.get_or_create(date=date(2026, 5, 2))
+        self.run_post(self.post(3), reading(day="2026-05-02", rw=700, math=740, total=1440))
+        self.assertEqual(SatResult.objects.filter(student=self.student).count(), 2)
+
+    def test_unknown_date_waits_for_one_manager_confirmation(self):
+        self.run_post(self.post(1), reading(day="2025-11-08"))
+        result = SatResult.objects.get()
+        self.assertEqual((result.status, result.issues), ("incomplete", ["date_unverified"]))
+        self.assertEqual(confirm_official_date(date(2025, 11, 8)), 1)
+        result.refresh_from_db()
+        self.assertEqual(result.status, "complete")
+
+    def test_student_found_later_moves_the_result_without_a_duplicate(self):
+        self.run_post(self.post(1), reading(name="Jasur Rustamov"))
+        result = SatResult.objects.get()
+        self.assertEqual(result.issues, ["student_not_found"])
+        self.assertTrue(result.identity_key.startswith("n:"))
+        # The nightly Hollihop history brings him in: the stored reading is checked again, no DeepSeek call.
+        group = HollihopGroupHistory.objects.get(edunit_id=100)
+        HollihopStudyPeriod.objects.create(group=group, student_client_id=5002, student_name="Rustamov Jasur",
+                                           begin=date(2025, 9, 1), end=date(2026, 2, 28))
+        with mock.patch("apps.sat_results.pipeline.read_score_report") as reader:
+            self.assertEqual(refresh_incomplete(), 1)
+            reader.assert_not_called()
+        result = SatResult.objects.get()
+        self.assertEqual((result.identity_key, result.status), ("c:5002", "complete"))
+        self.assertEqual(result.math_teacher, self.math_teacher)  # course ended two weeks before the SAT
+
+    def test_wrong_numbers_psat_and_other_pictures(self):
+        self.run_post(self.post(1), reading(total=1340))
+        self.assertEqual(SatResult.objects.get().issues, ["scores_invalid"])
+        psat = self.run_post(self.post(2), reading(test="PSAT 10"))
+        self.assertEqual((psat.status, psat.result), ("unreadable", None))
+        photo = self.run_post(self.post(3), {"is_score_report": False})
+        self.assertEqual(photo.status, "unreadable")
+        self.assertEqual(SatResult.objects.count(), 1)
+
+    def test_manager_corrections_are_kept(self):
+        self.run_post(self.post(1), reading())
+        SatResult.objects.update(manually_edited=True, math=710, total=1360)
+        self.run_post(self.post(2), reading())
+        self.assertEqual(SatResult.objects.get().math, 710)
+
+    def test_reader_outage_is_retried_later(self):
+        post = self.post(1)
+        with mock.patch("apps.sat_results.pipeline.read_score_report", side_effect=ExtractorUnavailable("down")), \
+                mock.patch.object(process_sat_result_post, "apply_async") as again:
+            self.assertEqual(process_sat_result_post(post.pk)["status"], "retry")
+        post.refresh_from_db()
+        self.assertEqual((post.status, post.attempts), ("retry", 1))
+        again.assert_called_once()
+
+    def test_unknown_caption_teacher_is_flagged(self):
+        self.run_post(self.post(1, caption="Nodira Saidova"), reading())
+        self.assertEqual(SatResult.objects.get().issues, ["caption_teacher_unknown"])
+
+
+@override_settings(DEEPSEEK_API_KEY="test-key")
+class ExtractionTests(TestCase):
+    class Response:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def read(self):
+            return json.dumps(self.payload).encode()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def test_only_the_image_goes_out_and_json_comes_back(self):
+        answer = {"choices": [{"message": {"content": "```json\n" + json.dumps(reading()) + "\n```"}}]}
+        with mock.patch("urllib.request.urlopen", return_value=self.Response(answer)) as urlopen:
+            data = extraction.read_score_report(PNG)
+        self.assertEqual(data["total"], 1350)
+        body = json.loads(urlopen.call_args.args[0].data)
+        self.assertEqual(body["model"], "deepseek-flash")
+        image = body["messages"][0]["content"][0]["image_url"]["url"]
+        self.assertTrue(image.startswith("data:image/png;base64,"))
+
+    @override_settings(DEEPSEEK_API_KEY="")
+    def test_no_key_means_try_later(self):
+        with mock.patch("urllib.request.urlopen") as urlopen, self.assertRaises(ExtractorUnavailable):
+            extraction.read_score_report(PNG)
+        urlopen.assert_not_called()
+
+    def test_a_rejected_request_is_asked_again_plainly_once(self):
+        def fake(request, timeout):
+            raise extraction.urllib.error.HTTPError(request.full_url, 400, "bad", {}, __import__("io").BytesIO(b"no"))
+        with mock.patch("urllib.request.urlopen", side_effect=fake) as urlopen, self.assertRaises(extraction.ExtractorBadAnswer):
+            extraction.read_score_report(PNG)
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertNotIn("response_format", json.loads(urlopen.call_args.args[0].data))

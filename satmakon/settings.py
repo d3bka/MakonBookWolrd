@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V128"
+MAKONBOOK_VERSION = "V129"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -108,6 +108,7 @@ INSTALLED_APPS = [
     "apps.world.apps.WorldConfig",
     "apps.integrations.apps.IntegrationsConfig",
     "apps.content_sync.apps.ContentSyncConfig",
+    "apps.sat_results.apps.SatResultsConfig",
     "apps.telegram_bot",
 ]
 
@@ -834,6 +835,15 @@ from celery.schedules import crontab  # noqa: E402
 CELERY_BEAT_SCHEDULE["makon-hollihop-sat-history"] = {
     "task": "apps.integrations.hollihop.tasks.sync_hollihop_history",
     "schedule": crontab(hour=4, minute=40),
+}
+
+# V129: real SAT results from the private Telegram results chat (the bot must be its admin).
+SAT_RESULTS_TELEGRAM_CHAT_ID = env_str("SAT_RESULTS_TELEGRAM_CHAT_ID", "")
+SAT_RESULTS_DEEPSEEK_MODEL = env_str("SAT_RESULTS_DEEPSEEK_MODEL", "deepseek-flash")
+# After the Hollihop history (04:40): incomplete results are checked again.
+CELERY_BEAT_SCHEDULE["makon-sat-results-refresh"] = {
+    "task": "apps.sat_results.tasks.refresh_incomplete_sat_results",
+    "schedule": crontab(hour=5, minute=20),
 }
 
 # makonbook-api content: new published tests and vocabulary (apps.content_sync).
