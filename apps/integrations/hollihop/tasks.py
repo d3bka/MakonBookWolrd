@@ -272,6 +272,21 @@ def run_credential_campaign_batch(campaign_id):
         run_credential_campaign_batch.apply_async(args=[campaign_id], countdown=BATCH_PAUSE_SECONDS)
 
 
+@shared_task(name="apps.integrations.hollihop.tasks.sync_hollihop_history", soft_time_limit=1500, time_limit=1800)
+def sync_hollihop_history():
+    """V128: once a day, the Hollihop archive used to find a student's SAT teachers on a date."""
+    if not _integration_enabled():
+        return {"status": "disabled"}
+    if not cache.add("hollihop:sat-history-running", "1", timeout=1800):
+        return {"status": "already_running"}
+    try:
+        from .history import sync_history
+
+        return sync_history()
+    finally:
+        cache.delete("hollihop:sat-history-running")
+
+
 @worker_shutting_down.connect
 def _release_hollihop_lock_on_shutdown(**kwargs):
     """V109: a restart must not leave Hollihop "busy" for half an hour."""

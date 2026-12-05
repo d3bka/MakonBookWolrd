@@ -228,3 +228,82 @@ class CredentialCampaign(models.Model):
     @property
     def is_active(self):
         return self.status in {self.STATUS_DRAFT, self.STATUS_RUNNING, self.STATUS_PAUSED}
+
+
+# ---------------------------------------------------------------------------
+# V128: Hollihop history for SAT results.
+#
+# The regular sync keeps only *current* groups and students in MakonBook. To say
+# which teacher taught a student Math or English on the day of an SAT, we also need
+# past groups and the students who already left. This archive stores just that:
+# groups with their discipline, who taught each group when (schedule items) and
+# when each student was in each group. It never creates classrooms or accounts.
+# ---------------------------------------------------------------------------
+class HollihopGroupHistory(models.Model):
+    SUBJECT_MATH = "math"
+    SUBJECT_ENGLISH = "english"
+    SUBJECT_BOTH = "both"
+    SUBJECT_NONE = "none"
+    SUBJECT_CHOICES = [
+        (SUBJECT_MATH, "Math"),
+        (SUBJECT_ENGLISH, "English"),
+        (SUBJECT_BOTH, "Math and English"),
+        (SUBJECT_NONE, "Not SAT / ignore"),
+    ]
+
+    edunit_id = models.BigIntegerField(unique=True)
+    name = models.CharField(max_length=255, blank=True)
+    discipline = models.CharField(max_length=255, blank=True)
+    status = models.CharField(max_length=40, blank=True)
+    # Worked out from the discipline (and the name when the discipline is empty).
+    subject = models.CharField(max_length=10, choices=SUBJECT_CHOICES, blank=True)
+    # A manager's correction wins over the guess.
+    subject_override = models.CharField(max_length=10, choices=SUBJECT_CHOICES, blank=True)
+    is_sat = models.BooleanField(default=False, help_text="The discipline or the name mentions SAT.")
+    classroom = models.ForeignKey("sat.Classroom", null=True, blank=True, on_delete=models.SET_NULL, related_name="hollihop_history")
+    synced_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Hollihop group (history)"
+        verbose_name_plural = "Hollihop groups (history)"
+
+    def __str__(self):
+        return f"{self.name or self.edunit_id} · {self.discipline or '—'}"
+
+    @property
+    def effective_subject(self):
+        return self.subject_override or self.subject
+
+
+class HollihopTeacherPeriod(models.Model):
+    """Who taught a Hollihop group and when (one row per schedule item and teacher)."""
+
+    group = models.ForeignKey(HollihopGroupHistory, on_delete=models.CASCADE, related_name="teacher_periods")
+    hollihop_teacher_id = models.BigIntegerField(db_index=True)
+    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    teacher_name = models.CharField(max_length=255, blank=True)
+    begin = models.DateField(null=True, blank=True)
+    end = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["group_id", "begin"]
+
+
+class HollihopStudyPeriod(models.Model):
+    """When a student was in a Hollihop group (also kept after the student left)."""
+
+    group = models.ForeignKey(HollihopGroupHistory, on_delete=models.CASCADE, related_name="study_periods")
+    student_client_id = models.BigIntegerField(db_index=True)
+    student_name = models.CharField(max_length=255, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="hollihop_study_periods")
+    status = models.CharField(max_length=40, blank=True)
+    begin = models.DateField(null=True, blank=True)
+    end = models.DateField(null=True, blank=True)
+    synced_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["group_id", "student_client_id"]
+        constraints = [
+            models.UniqueConstraint(fields=["group", "student_client_id"], name="uniq_hollihop_study_period"),
+        ]

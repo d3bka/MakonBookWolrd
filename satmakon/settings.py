@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V127"
+MAKONBOOK_VERSION = "V128"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -827,6 +827,14 @@ CELERY_BEAT_SCHEDULE["hollihop-smart-reconciliation"] = {
     "schedule": HOLLIHOP_SYNC_INTERVAL_MINUTES * 60.0,
 }
 # END MAKONBOOK HOLLIHOP SMART BEAT
+
+# V128: the Hollihop archive (past groups, teachers by period, students with dates) for SAT results.
+# The key does not start with "hollihop-", so the block above never removes it.
+from celery.schedules import crontab  # noqa: E402
+CELERY_BEAT_SCHEDULE["makon-hollihop-sat-history"] = {
+    "task": "apps.integrations.hollihop.tasks.sync_hollihop_history",
+    "schedule": crontab(hour=4, minute=40),
+}
 
 # makonbook-api content: new published tests and vocabulary (apps.content_sync).
 CELERY_BEAT_SCHEDULE["makonbook-api-content-sync"] = {
