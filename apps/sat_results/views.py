@@ -6,14 +6,16 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.sat.roles import is_manager, is_platform_admin
 
 from . import manager as actions
+from . import reports
 from .models import SatResult, SatResultPost
-from .notify import outstanding
+from .notify import outstanding, outstanding_count
 
 
 def _allowed(user):
@@ -91,6 +93,51 @@ def manager_sat_results_fix(request):
     return render(request, "sat_results/manager_fix.html", {
         "results": results,
         "posts": list(posts[:100]),
+        "to_fix": outstanding_count(),
         "teachers": _teachers(),
         "staff_workspace_active": "sat-results",
     })
+
+
+@login_required(login_url="/login/")
+def manager_sat_results(request):
+    """V131: all SAT results, searchable by student or teacher, with the change from the previous sitting."""
+    if not _allowed(request.user):
+        return HttpResponseForbidden("Manager access required.")
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "complete")
+    min_total = request.GET.get("min_total", "")
+    filters = {
+        "query": query,
+        "date_from": reports.parse_date(request.GET.get("from")),
+        "date_to": reports.parse_date(request.GET.get("to")),
+        "min_total": int(min_total) if min_total.isdigit() else None,
+        "status": status,
+    }
+    rows, mode, teachers = reports.search(**filters)
+    page = Paginator(rows, 50).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    return render(request, "sat_results/manager_results.html", {
+        "page": page,
+        "mode": mode,
+        "teachers": teachers,
+        "summary": reports.summary(rows, mode),
+        "filters": filters,
+        "min_total": min_total,
+        "query_string": params.urlencode(),
+        "to_fix": outstanding_count(),
+        "staff_workspace_active": "sat-results",
+    })
+
+
+@login_required(login_url="/login/")
+def manager_sat_results_student(request):
+    """V131: one student's SAT sittings, the change between them and the superscore."""
+    if not _allowed(request.user):
+        return HttpResponseForbidden("Manager access required.")
+    key = request.GET.get("key", "")
+    data = reports.history(key)
+    if not data["rows"]:
+        return redirect("manager_sat_results")
+    return render(request, "sat_results/manager_student.html", {**data, "staff_workspace_active": "sat-results"})

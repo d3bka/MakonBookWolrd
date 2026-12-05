@@ -1,0 +1,89 @@
+{% extends 'sat/staff_workspace.html' %}
+{% load sat_results_tags %}
+{% block page_title %}SAT results | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>Real SAT results</h1>
+    <p class="sr131-sub">Read from the score reports posted in the Telegram results chat. Type a student's name, or a teacher's name to see only that teacher's subject: Math teachers get the Math score, English teachers get Reading &amp; Writing.</p>
+  </header>
+
+  <nav class="sr131-tabs" aria-label="SAT results">
+    <a class="sr131-tab is-active" href="{% url 'manager_sat_results' %}">All results</a>
+    <a class="sr131-tab" href="{% url 'manager_sat_results_fix' %}">To fix {% if to_fix %}<b>{{ to_fix }}</b>{% endif %}</a>
+  </nav>
+
+  <form class="sr131-panel sr131-filters" method="get" role="search">
+    <label>Student or teacher<input type="search" name="q" value="{{ filters.query }}" placeholder="e.g. Karimova or Bekzod Olimov"></label>
+    <label>SAT from<input type="date" name="from" value="{{ filters.date_from|date:'Y-m-d' }}"></label>
+    <label>to<input type="date" name="to" value="{{ filters.date_to|date:'Y-m-d' }}"></label>
+    <label>Total at least<input type="number" name="min_total" min="400" max="1600" step="10" value="{{ min_total }}"></label>
+    <label>Status<select name="status">
+      <option value="complete"{% if filters.status == 'complete' %} selected{% endif %}>Complete</option>
+      <option value="all"{% if filters.status == 'all' %} selected{% endif %}>All</option>
+      <option value="incomplete"{% if filters.status == 'incomplete' %} selected{% endif %}>To fix</option>
+    </select></label>
+    <button class="sr131-btn"><i class="bi bi-search"></i> Show</button>
+    {% if filters.query or filters.date_from or filters.date_to or min_total or filters.status != 'complete' %}<a class="sr131-btn ghost" href="{% url 'manager_sat_results' %}">Clear</a>{% endif %}
+  </form>
+
+  {% if mode == 'teacher' %}
+  <p class="sr131-muted"><i class="bi bi-person-badge"></i> Teacher{{ teachers|length|pluralize }}: <b>{{ teachers|join:", " }}</b> — each row shows the subject this teacher taught the student.</p>
+  {% endif %}
+
+  <section class="sr131-stats" aria-label="Summary">
+    <div class="sr131-stat"><span>Results</span><strong>{{ summary.results }}</strong></div>
+    <div class="sr131-stat"><span>Students</span><strong>{{ summary.students }}</strong></div>
+    {% if mode == 'teacher' %}
+    <div class="sr131-stat"><span>Average in the subject</span><strong>{{ summary.average_section|default:"—" }}</strong></div>
+    <div class="sr131-stat"><span>Average gain on a retake</span><strong>{% if summary.average_gain is not None %}{{ summary.average_gain|signed }}{% else %}—{% endif %}</strong>{% if summary.retakes %}<span>{{ summary.retakes }} retake{{ summary.retakes|pluralize }}</span>{% endif %}</div>
+    {% else %}
+    <div class="sr131-stat"><span>Average total</span><strong>{{ summary.average_total|default:"—" }}</strong></div>
+    <div class="sr131-stat"><span>Best total</span><strong>{{ summary.best_total|default:"—" }}</strong></div>
+    {% endif %}
+  </section>
+
+  <section class="sr131-panel">
+    {% if page.object_list %}
+    <div class="sr131-scroll"><table class="sr131-table">
+      <thead><tr>
+        <th>Student</th><th>SAT date</th><th>Sitting</th>
+        {% if mode == 'teacher' %}<th>Subject</th><th>Score</th><th>Total</th>
+        {% else %}<th>R&amp;W</th><th>Math</th><th>Total</th><th>Math teacher</th><th>English teacher</th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for row in page.object_list %}{% with r=row.result %}
+        <tr>
+          <td><a href="{% url 'manager_sat_results_student' %}?key={{ r.identity_key|urlencode }}">{{ r.student_name }}</a>{% if not r.is_complete %} <span class="sr131-pill warn">to fix</span>{% endif %}</td>
+          <td class="sr131-num">{{ r.test_date|date:"d.m.Y" }}</td>
+          <td class="sr131-num">{% if row.sitting == 1 %}1st{% else %}{{ row.sitting }}{% if row.sitting == 2 %}nd{% elif row.sitting == 3 %}rd{% else %}th{% endif %}{% endif %}</td>
+          {% if mode == 'teacher' %}
+          <td><span class="sr131-pill {{ row.subject }}">{% if row.subject == 'math' %}Math{% else %}Reading &amp; Writing{% endif %}</span></td>
+          <td class="sr131-num"><b>{{ row.subject_score|default:"—" }}</b>{% if row.subject_delta is not None %}<span class="sr131-delta {{ row.subject_delta|trend }}">{{ row.subject_delta|signed }}</span>{% endif %}</td>
+          <td class="sr131-num">{{ r.total|default:"—" }}</td>
+          {% else %}
+          <td class="sr131-num">{{ r.reading_writing|default:"—" }}{% if row.deltas.reading_writing is not None %}<span class="sr131-delta {{ row.deltas.reading_writing|trend }}">{{ row.deltas.reading_writing|signed }}</span>{% endif %}</td>
+          <td class="sr131-num">{{ r.math|default:"—" }}{% if row.deltas.math is not None %}<span class="sr131-delta {{ row.deltas.math|trend }}">{{ row.deltas.math|signed }}</span>{% endif %}</td>
+          <td class="sr131-num"><b>{{ r.total|default:"—" }}</b>{% if row.deltas.total is not None %}<span class="sr131-delta {{ row.deltas.total|trend }}">{{ row.deltas.total|signed }}</span>{% endif %}</td>
+          <td>{{ r.math_teacher_name|default:"—" }}</td>
+          <td>{{ r.english_teacher_name|default:"—" }}</td>
+          {% endif %}
+        </tr>
+      {% endwith %}{% endfor %}
+      </tbody>
+    </table></div>
+    {% if page.has_other_pages %}
+    <nav class="sr131-pages" aria-label="Pages">
+      {% if page.has_previous %}<a class="sr131-btn ghost" href="?{{ query_string }}&amp;page={{ page.previous_page_number }}"><i class="bi bi-chevron-left"></i></a>{% endif %}
+      <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="sr131-btn ghost" href="?{{ query_string }}&amp;page={{ page.next_page_number }}"><i class="bi bi-chevron-right"></i></a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="sr131-empty"><h2>No results</h2><p class="sr131-muted">{% if filters.query %}Nothing matches “{{ filters.query }}”.{% else %}Results appear here once score reports are posted in the Telegram results chat.{% endif %}</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock content %}

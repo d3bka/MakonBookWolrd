@@ -37,6 +37,10 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
     <h1>To fix</h1>
     <p class="sr130-sub">Results from the Telegram results chat that could not be finished automatically. A result is complete as soon as nothing below is left; managers get a reminder at 12:00 every day while something is.</p>
   </header>
+  <nav style="display:flex;gap:8px;flex-wrap:wrap" aria-label="SAT results">
+    <a class="sr130-btn" href="{% url 'manager_sat_results' %}">All results</a>
+    <a class="sr130-btn primary" href="{% url 'manager_sat_results_fix' %}" aria-current="page">To fix ({{ to_fix }})</a>
+  </nav>
 
   {% if not results and not posts %}
     <div class="sr130-empty"><h2>Nothing to fix</h2><p class="sr130-muted">Every SAT result is complete.</p></div>

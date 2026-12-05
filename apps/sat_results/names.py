@@ -91,3 +91,12 @@ def split_caption_names(caption):
     text = re.sub(r"#\w+", " ", text)  # hashtags are not names
     parts = re.split(r"[,;\n/|+]|\s(?:и|va|and|&)\s", text)
     return [" ".join(p.split()) for p in parts if len(tokens(p)) >= 2]
+
+
+def name_matches(query, name):
+    """Search: every word of the query starts a word of the name, in any script ("bek oli" ~ "Олимов Бекзод")."""
+    wanted = [w for w in re.findall(r"[a-z]+", _latin(query)) if w]
+    if not wanted:
+        return False
+    have = re.findall(r"[a-z]+", _latin(name))
+    return all(any(token.startswith(word) for token in have) for word in wanted)

@@ -1,0 +1,41 @@
+<style>
+/* V131: SAT results pages (list and student history) */
+.sr131{display:grid;gap:16px;max-width:1240px;margin:0 auto;color:var(--mb50-text,#1c1926)}
+.sr131>*{min-width:0}
+.sr131-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mb50-accent,#7438da)}
+.sr131 h1{margin:4px 0;font-size:clamp(24px,3vw,32px);line-height:1.15}
+.sr131 h2{margin:0 0 8px;font-size:18px}
+.sr131-sub,.sr131-muted{margin:0;color:var(--mb50-muted,#746c84);line-height:1.5}
+.sr131-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.sr131-tab{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff);color:inherit;text-decoration:none;font-weight:750;font-size:14px}
+.sr131-tab.is-active{background:var(--mb50-accent,#7438da);border-color:var(--mb50-accent,#7438da);color:#fff}
+.sr131-tab b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#f59e0b;color:#fff;font-size:12px}
+.sr131-panel{padding:14px 16px;border-radius:18px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff)}
+.sr131-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.sr131-filters label{display:grid;gap:4px;font-size:12px;font-weight:750;color:var(--mb50-muted,#746c84)}
+.sr131 .sr131-filters input,.sr131 .sr131-filters select{width:auto!important;min-width:0;padding:8px 10px!important;border-radius:10px!important;font-size:14px}
+.sr131 .sr131-filters input[name=q]{width:min(320px,100%)!important}
+.sr131 .sr131-filters input[type=number]{width:110px!important}
+.sr131-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:11px;border:1px solid var(--mb50-accent,#7438da);background:var(--mb50-accent,#7438da);color:#fff;font-weight:750;font-size:14px;text-decoration:none;cursor:pointer}
+.sr131-btn.ghost{background:var(--mb50-panel,#fff);color:var(--mb50-text,#1c1926);border-color:var(--mb50-border,#e8e4f0)}
+.sr131-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sr131-stat{padding:12px 14px;border-radius:16px;border:1px solid var(--mb50-border,#e8e4f0);background:var(--mb50-panel,#fff)}
+.sr131-stat span{display:block;font-size:12px;font-weight:750;color:var(--mb50-muted,#746c84)}
+.sr131-stat strong{display:block;margin-top:4px;font-size:22px;line-height:1.1}
+.sr131-scroll{overflow-x:auto}
+.sr131-table{width:100%;border-collapse:collapse;font-size:14px}
+.sr131-table th{text-align:left;font-size:12px;font-weight:800;color:var(--mb50-muted,#746c84);padding:8px 10px;border-bottom:1px solid var(--mb50-border,#e8e4f0);white-space:nowrap}
+.sr131-table td{padding:10px;border-bottom:1px solid var(--mb50-border,#e8e4f0);vertical-align:top}
+.sr131-table tr:last-child td{border-bottom:0}
+.sr131-table a{color:inherit;font-weight:750}
+.sr131-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sr131-delta{display:inline-block;margin-left:6px;font-size:12px;font-weight:800}
+.sr131-delta.up{color:#15803d}.sr131-delta.down{color:#b91c1c}.sr131-delta.flat{color:var(--mb50-muted,#746c84)}
+html[data-theme="dark"] .sr131-delta.up{color:#86efac}html[data-theme="dark"] .sr131-delta.down{color:#fca5a5}
+.sr131-pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:var(--mb50-panel-soft,#f1eef6)}
+.sr131-pill.math{background:rgba(59,130,246,.14);color:#1d4ed8}.sr131-pill.english{background:rgba(236,72,153,.14);color:#be185d}
+html[data-theme="dark"] .sr131-pill.math{color:#93c5fd}html[data-theme="dark"] .sr131-pill.english{color:#f9a8d4}
+.sr131-pill.warn{background:rgba(245,158,11,.16);color:#b45309}
+.sr131-pages{display:flex;gap:8px;align-items:center;justify-content:center}
+.sr131-empty{padding:26px;text-align:center}
+</style>

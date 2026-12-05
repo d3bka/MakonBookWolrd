@@ -312,3 +312,72 @@ class ManagerFixTests(Fixtures, TestCase):
         self.client.post(self.url, {"result": stray.pk, "action": "discard"})
         self.assertFalse(SatResult.objects.filter(pk=stray.pk).exists())
         self.assertEqual(SatResultPost.objects.get(message_id=2).status, "ignored")
+
+
+# ---------------------------------------------------------------------------
+# V131: search by student or teacher, history with changes and superscore
+# ---------------------------------------------------------------------------
+from .reports import history, search  # noqa: E402
+
+
+class ResultsReportTests(TestCase):
+    def setUp(self):
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.manager = User.objects.create_user("man2", password="x")
+        self.manager.groups.add(manager_group)
+        self.client.force_login(self.manager)
+
+        def add(key, name, day, rw, math, math_t, eng_t, status="complete"):
+            return SatResult.objects.create(identity_key=key, student_name=name, test_date=day, reading_writing=rw,
+                                            math=math, total=rw + math, math_teacher_name=math_t,
+                                            english_teacher_name=eng_t, status=status)
+
+        # Aziza: Math with Bekzod, English with Dilnoza; two sittings.
+        add("c:1", "Aziza Karimova", date(2025, 11, 8), 590, 620, "Bekzod Olimov", "Dilnoza Yusupova")
+        add("c:1", "Aziza Karimova", date(2026, 3, 14), 640, 690, "Bekzod Olimov", "Dilnoza Yusupova")
+        add("c:1", "Aziza Karimova", date(2026, 5, 2), 660, 680, "Bekzod Olimov", "Dilnoza Yusupova")
+        # Jasur: only Math with Bekzod.
+        add("c:2", "Jasur Rustamov", date(2026, 3, 14), 600, 750, "Bekzod Olimov", "")
+        add("n:x", "Unknown Person", date(2026, 3, 14), 500, 500, "", "", status="incomplete")
+
+    def test_history_has_changes_progress_and_superscore(self):
+        data = history("c:1")
+        self.assertEqual([row.sitting for row in data["rows"]], [1, 2, 3])
+        self.assertEqual(data["rows"][1].deltas, {"reading_writing": 50, "math": 70, "total": 120})
+        self.assertEqual(data["rows"][2].deltas["math"], -10)
+        self.assertEqual((data["progress"]["total"], data["progress"]["reading_writing"], data["progress"]["math"]), (130, 70, 60))
+        self.assertEqual(data["superscore"]["total"], 660 + 690)  # best R&W in May + best Math in March
+
+    def test_teacher_search_shows_only_their_subject(self):
+        rows, mode, teachers = search(query="bekzod")
+        self.assertEqual((mode, teachers), ("teacher", ["Bekzod Olimov"]))
+        self.assertEqual({row.subject for row in rows}, {"math"})
+        self.assertEqual(sorted(row.subject_score for row in rows), [620, 680, 690, 750])
+        SatResult.objects.filter(english_teacher_name="Dilnoza Yusupova").update(english_teacher_name="Юсупова Дилноза")
+        rows, mode, _ = search(query="Dilnoza")
+        self.assertEqual({(row.subject, row.subject_score) for row in rows}, {("english", 590), ("english", 640), ("english", 660)})
+        self.assertEqual(sorted(row.subject_delta for row in rows if row.subject_delta is not None), [20, 50])
+
+    def test_student_search_filters_and_status(self):
+        self.assertEqual(len(search(query="Каримова Азиза")[0]), 3)  # a Cyrillic query finds the Latin report name
+        rows, mode, _ = search(query="karimova")
+        self.assertEqual((mode, len(rows)), ("student", 3))
+        self.assertEqual(len(search(query="karimova", date_from=date(2026, 1, 1))[0]), 2)
+        self.assertEqual(len(search(min_total=1350)[0]), 1)  # Jasur 1350
+        self.assertEqual(len(search()[0]), 4)                # complete only by default
+        self.assertEqual(len(search(status="all")[0]), 5)
+
+    def test_pages(self):
+        url = reverse("manager_sat_results")
+        page = self.client.get(url, {"q": "Bekzod"})
+        self.assertContains(page, "each row shows the subject this teacher taught the student")
+        self.assertContains(page, "+70")
+        self.assertNotContains(page, "Unknown Person")
+        page = self.client.get(reverse("manager_sat_results_student"), {"key": "c:1"})
+        self.assertContains(page, "Superscore")
+        self.assertContains(page, "1350")
+        self.assertContains(page, "+130")
+        self.assertRedirects(self.client.get(reverse("manager_sat_results_student"), {"key": "c:404"}), url)
+        student = User.objects.create_user("kid3")
+        self.client.force_login(student)
+        self.assertEqual(self.client.get(url).status_code, 403)
