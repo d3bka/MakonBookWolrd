@@ -405,9 +405,15 @@ def notify_result(seat, *, corrected=False):
     MakonNotification.objects.create(user=seat.student, type=MakonNotification.TYPE_ASSESSMENT, title=title[:180],
                                      message=message, url=result_url(seat))
     if email_is_valid(seat.student.email):
+        from django.utils.translation import gettext
+
+        from apps.base.i18n import localize_notice, override_for
+
         name = seat.student.first_name or seat.student.username
-        body = (f"Hello, {name}!\n\n{title}.\n{message}\n\n"
-                f"See which questions you got right: {settings.SITE_URL}{result_url(seat)}\n\nMakonBook")
+        with override_for(seat.student):  # V126: the e-mail in the student's language
+            title, message = localize_notice(title), localize_notice(message)
+            body = (gettext("Hello, %(name)s!") % {"name": name} + f"\n\n{title}.\n{message}\n\n"
+                    + gettext("See which questions you got right:") + f" {settings.SITE_URL}{result_url(seat)}\n\nMakonBook")
         try:
             send_mail(f"MakonBook: {title}", body, None, [seat.student.email], fail_silently=False)
         except Exception:  # noqa: BLE001 - the notice in the cabinet is already there
@@ -667,10 +673,17 @@ def _remind(seat, when_text):
     text = f"{what} {when_text}: {start:%d.%m at %H:%M}{room}, {session.duration_minutes} min."
     _notify(seat.student, f"Exam {when_text}: {what}", text, reverse("student_exams_root"))
     if email_is_valid(seat.student.email):
+        from django.utils.translation import gettext
+
+        from apps.base.i18n import localize_notice, override_for
+
         name = seat.student.first_name or seat.student.username
+        with override_for(seat.student):  # V126: the e-mail in the student's language
+            subject = localize_notice(f"Exam {when_text}: {what}")
+            body = gettext("Hello, %(name)s!") % {"name": name} + f"\n\n{localize_notice(text)}\n\n"
         try:
-            send_mail(f"MakonBook: exam {when_text}",
-                      f"Hello, {name}!\n\n{text}\n\n{settings.SITE_URL}{reverse('student_exams_root')}\n\nMakonBook",
+            send_mail(f"MakonBook: {subject}",
+                      body + f"{settings.SITE_URL}{reverse('student_exams_root')}\n\nMakonBook",
                       None, [seat.student.email])
         except Exception:  # noqa: BLE001 - the notice in the cabinet is there
             pass

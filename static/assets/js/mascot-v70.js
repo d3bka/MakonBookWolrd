@@ -142,6 +142,8 @@
   }
 
   // ------------------------------------------------------------------ lines
+  // V127: every line is shown through t(), so it follows the interface language (window.mbT).
+  const t = (s, args) => { let out = window.mbT ? window.mbT(s) : s; for (const k in (args || {})) out = out.split('{' + k + '}').join(String(args[k])); return out; };
   const LINES = {
     poke: [
       'Hehe, that tickles!', 'Ready for a quick practice set?', 'Small steps, big score.',
@@ -172,13 +174,13 @@
   };
 
   function greeting(name, holiday) {
-    if (holiday) return `${holiday} ${name ? `${name}, ` : ''}let’s make it a great day.`;
+    if (holiday) return t('{holiday} {who}let’s make it a great day.', { holiday, who: name ? `${name}, ` : '' });
     const h = new Date().getHours();
     const who = name ? `, ${name}` : '';
-    if (h >= 23 || h < 5) return `Late study session${who}? Don’t forget to sleep — rest helps memory.`;
-    if (h < 11) return `Xayrli tong${who}! Fresh mind, fresh start.`;
-    if (h < 17) return `Assalomu alaykum${who}! Ready to learn something new?`;
-    return `Xayrli kech${who}! A short session still counts.`;
+    if (h >= 23 || h < 5) return t('Late study session{who}? Don’t forget to sleep — rest helps memory.', { who });
+    if (h < 11) return t('Xayrli tong{who}! Fresh mind, fresh start.', { who });
+    if (h < 17) return t('Assalomu alaykum{who}! Ready to learn something new?', { who });
+    return t('Xayrli kech{who}! A short session still counts.', { who });
   }
 
   // ------------------------------------------------------------------ Home widget
@@ -234,7 +236,7 @@
 
   function say(message, ms = 3600) {
     if (companion.classList.contains('is-tucked')) return;
-    text.textContent = message;
+    text.textContent = t(message);
     bubble.classList.add('is-open');
     panda.talk(Math.min(1600, 40 * message.length));
     clearTimeout(bubbleTimer);
@@ -244,7 +246,7 @@
   function setTucked(on) {
     companion.classList.toggle('is-tucked', on);
     store.set('localStorage', TUCK_KEY, on ? '1' : '0');
-    pokeBtn.setAttribute('aria-label', on ? 'Show Mako the panda' : 'Mako the panda. Press to say hi.');
+    pokeBtn.setAttribute('aria-label', t(on ? 'Show Mako the panda' : 'Mako the panda. Press to say hi.'));
     if (on) bubble.classList.remove('is-open');
   }
 

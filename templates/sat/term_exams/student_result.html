@@ -1,5 +1,6 @@
 {% extends 'sat/student_workspace.html' %}
-{% block page_title %}Exam result · MakonBook{% endblock %}
+{% load i18n makon_i18n %}
+{% block page_title %}{% translate "Exam result" %} · MakonBook{% endblock %}
 {% block student_workspace_style %}
 <style>
 /* V119: the student's Mid/Final result */
@@ -24,37 +25,37 @@ html[data-theme="dark"] .rs119-cell.right{color:#86efac}html[data-theme="dark"] 
 {% block content %}
 <div class="v523-page">
   <section class="v523-hero v523-reveal">
-    <span class="v523-kicker"><i class="bi bi-journal-check"></i> <a href="{% url 'student_exams_root' %}">Exams</a></span>
-    <h1>{{ seat.session.exam.get_kind_display }} · {{ seat.session.get_subject_display }}</h1>
-    <p>{{ seat.session.exam.academic_year }} · {{ seat.session.starts_at|date:"j F Y" }}{% if seat.session.is_retake %} · retake{% endif %}. Published {{ seat.session.published_at|date:"j F, H:i" }}.</p>
+    <span class="v523-kicker"><i class="bi bi-journal-check"></i> <a href="{% url 'student_exams_root' %}">{% translate "Exams" %}</a></span>
+    <h1>{{ seat.session.exam.get_kind_display|tr }} · {{ seat.session.get_subject_display|tr }}</h1>
+    <p>{{ seat.session.exam.academic_year }} · {{ seat.session.starts_at|date:"j E Y" }}{% if seat.session.is_retake %} · {% translate "retake" %}{% endif %}. {% blocktranslate with d=seat.session.published_at|date:"j E, H:i" %}Published {{ d }}.{% endblocktranslate %}</p>
   </section>
 
-  <section class="rs119-score v523-reveal" style="--reveal-index:1" aria-label="Score">
-    <article><span>Your score</span><strong>{{ seat.percent|floatformat:0 }}%</strong><small>{{ seat.correct }} of {{ seat.total }} correct</small></article>
-    <article><span>SAT scale (approximate)</span><strong>~{{ seat.sat_score }}</strong><small>of 800 for this subject</small></article>
-    <article><span>Right · wrong · skipped</span><strong style="font-size:26px">{{ grid_counts.right }} · {{ grid_counts.wrong }} · {{ grid_counts.skipped }}</strong></article>
+  <section class="rs119-score v523-reveal" style="--reveal-index:1" aria-label="{% translate "Score" %}">
+    <article><span>{% translate "Your score" %}</span><strong>{{ seat.percent|floatformat:0 }}%</strong><small>{% blocktranslate with a=seat.correct b=seat.total %}{{ a }} of {{ b }} correct{% endblocktranslate %}</small></article>
+    <article><span>{% translate "SAT scale (approximate)" %}</span><strong>~{{ seat.sat_score }}</strong><small>{% translate "of 800 for this subject" %}</small></article>
+    <article><span>{% translate "Right · wrong · skipped" %}</span><strong style="font-size:26px">{{ grid_counts.right }} · {{ grid_counts.wrong }} · {{ grid_counts.skipped }}</strong></article>
   </section>
 
   <section class="v523-card rs119-card v523-reveal" style="--reveal-index:2">
-    <h2>Question by question</h2>
-    <p>Which question numbers you got right. The exam questions stay with your teacher; ask them to go through the ones you missed.</p>
-    <div class="rs119-grid" role="list">{% for number, kind in grid %}<div class="rs119-cell {{ kind }}" role="listitem" aria-label="Question {{ number }}: {{ kind }}">{{ number }}<i class="bi {% if kind == 'right' %}bi-check-lg{% elif kind == 'wrong' %}bi-x-lg{% else %}bi-dash{% endif %}" aria-hidden="true"></i></div>{% endfor %}</div>
-    <div class="rs119-legend"><span>✓ right</span><span>✗ wrong</span><span>– skipped</span></div>
+    <h2>{% translate "Question by question" %}</h2>
+    <p>{% translate "Which question numbers you got right. The exam questions stay with your teacher; ask them to go through the ones you missed." %}</p>
+    <div class="rs119-grid" role="list">{% for number, kind in grid %}<div class="rs119-cell {{ kind }}" role="listitem" aria-label="{% blocktranslate with n=number k=kind|tr %}Question {{ n }}: {{ k }}{% endblocktranslate %}">{{ number }}<i class="bi {% if kind == 'right' %}bi-check-lg{% elif kind == 'wrong' %}bi-x-lg{% else %}bi-dash{% endif %}" aria-hidden="true"></i></div>{% endfor %}</div>
+    <div class="rs119-legend"><span>✓ {% translate "right" %}</span><span>✗ {% translate "wrong" %}</span><span>– {% translate "skipped" %}</span></div>
   </section>
   <section class="v523-card rs119-card v523-reveal" style="--reveal-index:3" aria-labelledby="rs120-appeal">
-    <h2 id="rs120-appeal">Think something was checked wrong?</h2>
+    <h2 id="rs120-appeal">{% translate "Think something was checked wrong?" %}</h2>
     {% if appeal %}
-      {% if appeal.status == 'open' %}<p>You asked for a re-check on {{ appeal.created_at|date:"j F" }}. Your teacher will answer here.</p>
-      {% else %}<p><strong>{% if appeal.status == 'accepted' %}Your score was changed.{% else %}Your score stays the same.{% endif %}</strong> {{ appeal.response }}</p>{% endif %}
-      <p style="margin-top:8px"><small>Your request: “{{ appeal.reason }}”</small></p>
+      {% if appeal.status == 'open' %}<p>{% blocktranslate with d=appeal.created_at|date:"j E" %}You asked for a re-check on {{ d }}. Your teacher will answer here.{% endblocktranslate %}</p>
+      {% else %}<p><strong>{% if appeal.status == 'accepted' %}{% translate "Your score was changed." %}{% else %}{% translate "Your score stays the same." %}{% endif %}</strong> {{ appeal.response }}</p>{% endif %}
+      <p style="margin-top:8px"><small>{% blocktranslate with r=appeal.reason %}Your request: “{{ r }}”{% endblocktranslate %}</small></p>
     {% elif can_appeal %}
-      <p>You can ask your teacher to check your paper again once, until {{ appeal_deadline|date:"j F, H:i" }}. Write which question numbers and why.</p>
+      <p>{% blocktranslate with d=appeal_deadline|date:"j E, H:i" %}You can ask your teacher to check your paper again once, until {{ d }}. Write which question numbers and why.{% endblocktranslate %}</p>
       <form method="post" style="display:grid;gap:10px;margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="appeal">
-        <textarea name="reason" rows="3" maxlength="1000" required placeholder="e.g. Question 12: I wrote C on the paper, not B." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--mb50-border);background:var(--mb50-panel);color:var(--mb50-text);font:inherit"></textarea>
-        <div><button class="mb50-primary-btn">Request a re-check</button></div>
+        <textarea name="reason" rows="3" maxlength="1000" required placeholder="{% translate "e.g. Question 12: I wrote C on the paper, not B." %}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--mb50-border);background:var(--mb50-panel);color:var(--mb50-text);font:inherit"></textarea>
+        <div><button class="mb50-primary-btn">{% translate "Request a re-check" %}</button></div>
       </form>
     {% else %}
-      <p>Re-checks could be requested until {{ appeal_deadline|date:"j F, H:i" }}.</p>
+      <p>{% blocktranslate with d=appeal_deadline|date:"j E, H:i" %}Re-checks could be requested until {{ d }}.{% endblocktranslate %}</p>
     {% endif %}
   </section>
 </div>

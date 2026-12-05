@@ -8,7 +8,7 @@
  var num=dashboard.querySelector('[data-mb66-countdown]');
  if(date&&num&&!isNaN(date.getTime())){
    var days=Math.max(0,Math.ceil((date.getTime()-Date.now())/86400000));
-   num.textContent=days.toLocaleString('en-US');
+   num.textContent=String(days);
  }
  var calendar=dashboard.querySelector('[data-mb66-calendar]');
  var monthLabel=dashboard.querySelector('[data-mb66-month]');
@@ -16,7 +16,7 @@
    var now=new Date(),year=now.getFullYear(),month=now.getMonth();
    function paintCalendar(){
      calendar.textContent='';
-     monthLabel.textContent=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(new Date(year,month,1));
+     monthLabel.textContent=new Intl.DateTimeFormat(document.documentElement.lang||'en-US',{month:'long',year:'numeric'}).format(new Date(year,month,1));
      var first=(new Date(year,month,1).getDay()+6)%7;
      for(var i=0;i<42;i++){
        var day=new Date(year,month,i-first+1);
@@ -27,7 +27,7 @@
          cell.classList.add('is-today');cell.setAttribute('aria-current','date');
        }
        if(date&&day.getFullYear()===date.getFullYear()&&day.getMonth()===date.getMonth()&&day.getDate()===date.getDate()){
-         cell.classList.add('is-exam');cell.title='Your SAT exam date';
+         cell.classList.add('is-exam');cell.title=window.mbT?window.mbT('Your SAT exam date'):'Your SAT exam date';
        }
        calendar.appendChild(cell);
      }

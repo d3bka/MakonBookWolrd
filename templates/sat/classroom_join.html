@@ -1,6 +1,7 @@
 {% extends 'sat/student_workspace.html' %}
+{% load i18n makon_i18n %}
 {% load static %}
-{% block page_title %}Dashboard · MakonBook{% endblock page_title %}
+{% block page_title %}{% translate "Dashboard" %} · MakonBook{% endblock page_title %}
 {% block student_workspace_style %}
 <link rel="stylesheet" href="{% static 'assets/css/student-goal-dashboard-v30.css' %}?v=37">
 {# The goal modal below is the V65 onboarding; without its stylesheet it renders unstyled on Home. #}
@@ -11,162 +12,162 @@
 <div class="v523-home mb66-dashboard" id="studentDashboardV523" data-exam-date="{{ goal.exam_date|date:'Y-m-d' }}" data-real-target="{{ target_score|default:'' }}">
   <header class="mb66-d-head">
     <div class="mk70-greet-row"{% if mako %} data-mako data-mako-state="{{ mako.state }}" data-mako-event="{{ mako.event }}"{% endif %}>
-    {% if mako %}<button type="button" class="mk70-hello-panda" data-mako-hello-panda aria-label="Mako the panda. Press for another next step.">{% include 'base/mascot/_panda.html' with pid='h' %}</button>{% endif %}
+    {% if mako %}<button type="button" class="mk70-hello-panda" data-mako-hello-panda aria-label="{% translate "Mako the panda. Press for another next step." %}">{% include 'base/mascot/_panda.html' with pid='h' %}</button>{% endif %}
     <div class="mb66-d-greet">
-      <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
-      <p>{% if goal.exam_date %}SAT on <strong>{{ goal.exam_date|date:"j M Y" }}</strong>.{% else %}Set your SAT date.{% endif %} {% if target_score %}Target <strong>{{ target_score }}</strong>.{% endif %} {% if goal.university_name %}Dream university <strong>{{ goal.university_name }}</strong>.{% endif %}</p>
+      <h1>{% blocktranslate with name=request.user.first_name|default:request.user.username %}Welcome back, {{ name }}{% endblocktranslate %}</h1>
+      <p>{% if goal.exam_date %}{% blocktranslate with d=goal.exam_date|date:"j M Y" %}SAT on <strong>{{ d }}</strong>.{% endblocktranslate %}{% else %}{% translate "Set your SAT date." %}{% endif %} {% if target_score %}{% blocktranslate with t=target_score %}Target <strong>{{ t }}</strong>.{% endblocktranslate %}{% endif %} {% if goal.university_name %}{% blocktranslate with u=goal.university_name %}Dream university <strong>{{ u }}</strong>.{% endblocktranslate %}{% endif %}</p>
       {% if mako %}{% include 'sat/_mako_hello.html' %}{% endif %}
     </div>
     </div>
     <div class="mb66-head-actions">
-      <button type="button" class="mb66-btn mb66-btn-outline" data-dashboard-customize-open><i class="bi bi-grid-3x3-gap"></i> Edit widgets</button>
-      <a class="mb66-btn mb66-btn-primary" href="{% url 'events' %}"><i class="bi bi-lightning-charge"></i> Register for an event</a>
+      <button type="button" class="mb66-btn mb66-btn-outline" data-dashboard-customize-open><i class="bi bi-grid-3x3-gap"></i> {% translate "Edit widgets" %}</button>
+      <a class="mb66-btn mb66-btn-primary" href="{% url 'events' %}"><i class="bi bi-lightning-charge"></i> {% translate "Register for an event" %}</a>
     </div>
   </header>
   <section class="pw125-card" data-push-card hidden>
     <style>.pw125-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:0 0 16px;padding:14px 18px;border-radius:18px;border:1px solid var(--mb50-border);background:linear-gradient(120deg,rgba(124,58,237,.10),rgba(217,70,239,.08))}.pw125-card i.bi-bell{font-size:22px;color:var(--mb50-accent,#7c3aed)}.pw125-card div{flex:1 1 240px}.pw125-card strong{display:block}.pw125-card small{color:var(--mb50-muted)}</style>
     <i class="bi bi-bell" aria-hidden="true"></i>
-    <div><strong>Get MakonBook notifications on this device</strong><small data-push-state>New homework, exam results and reminders, without Telegram.</small></div>
-    <button class="mb50-primary-btn" data-push-toggle data-on-label="Turn on" data-off-label="Turn off" hidden>Turn on</button>
-    <button class="mb50-secondary-btn" data-push-dismiss>Not now</button>
+    <div><strong>{% translate "Get MakonBook notifications on this device" %}</strong><small data-push-state>{% translate "New homework, exam results and reminders, without Telegram." %}</small></div>
+    <button class="mb50-primary-btn" data-push-toggle data-on-label="{% translate "Turn on" %}" data-off-label="{% translate "Turn off" %}" hidden>{% translate "Turn on" %}</button>
+    <button class="mb50-secondary-btn" data-push-dismiss>{% translate "Not now" %}</button>
   </section>
 
-  <div class="v523-home-grid mb66-wgrid" aria-label="Dashboard widgets">
-    <article class="v523-home-card mb66-w mb66-continue" data-dashboard-widget="continue" data-dashboard-label="Continue learning">
-      <div class="mb66-kicker">{{ dashboard_continue.kind|default:'Continue learning' }}</div>
+  <div class="v523-home-grid mb66-wgrid" aria-label="{% translate "Dashboard widgets" %}">
+    <article class="v523-home-card mb66-w mb66-continue" data-dashboard-widget="continue" data-dashboard-label="{% translate "Continue learning" %}">
+      <div class="mb66-kicker">{{ dashboard_continue.kind|default:'Continue learning'|tr }}</div>
       <h2>{{ dashboard_continue.title }}</h2>
       <p class="mb66-continue-meta">{{ dashboard_continue.meta }}</p>
-      <div class="mb66-continue-meter"><div class="mb66-track"><i style="width:{% if gamification.daily_total %}{% widthratio gamification.daily_completed gamification.daily_total 100 %}{% else %}0{% endif %}%"></i></div><strong>{% if gamification %}{{ gamification.daily_completed }}/{{ gamification.daily_total }} today{% else %}Ready to begin{% endif %}</strong></div>
-      <a class="mb66-btn mb66-btn-white" href="{{ dashboard_continue.url }}">Continue learning <i class="bi bi-arrow-right"></i></a>
+      <div class="mb66-continue-meter"><div class="mb66-track"><i style="width:{% if gamification.daily_total %}{% widthratio gamification.daily_completed gamification.daily_total 100 %}{% else %}0{% endif %}%"></i></div><strong>{% if gamification %}{% blocktranslate with a=gamification.daily_completed b=gamification.daily_total %}{{ a }}/{{ b }} today{% endblocktranslate %}{% else %}{% translate "Ready to begin" %}{% endif %}</strong></div>
+      <a class="mb66-btn mb66-btn-white" href="{{ dashboard_continue.url }}">{% translate "Continue learning" %} <i class="bi bi-arrow-right"></i></a>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-countdown" data-dashboard-widget="countdown" data-dashboard-label="SAT exam countdown">
-      <div class="mb66-widget-label"><i class="bi bi-clock"></i> SAT exam</div>
+    <article class="v523-home-card mb66-w mb66-countdown" data-dashboard-widget="countdown" data-dashboard-label="{% translate "SAT exam countdown" %}">
+      <div class="mb66-widget-label"><i class="bi bi-clock"></i> {% translate "SAT exam" %}</div>
       <strong class="mb66-big-num" data-mb66-countdown>{% if goal.exam_date %}—{% else %}—{% endif %}</strong>
-      <span class="mb66-countdown-caption">{% if goal.exam_date %}days left{% else %}Date not set{% endif %}</span>
-      {% if goal.exam_date %}<small>{{ goal.exam_date|date:'j F Y' }} · <button class="mb66-inline-link mb69-inline-edit" type="button" data-goal-modal-open data-goal-edit="date">Change date</button></small>{% else %}<button class="mb66-inline-link" type="button" data-goal-modal-open data-goal-edit="date">Choose exam date</button>{% endif %}
+      <span class="mb66-countdown-caption">{% if goal.exam_date %}{% translate "days left" %}{% else %}{% translate "Date not set" %}{% endif %}</span>
+      {% if goal.exam_date %}<small>{{ goal.exam_date|date:'j F Y' }} · <button class="mb66-inline-link mb69-inline-edit" type="button" data-goal-modal-open data-goal-edit="date">{% translate "Change date" %}</button></small>{% else %}<button class="mb66-inline-link" type="button" data-goal-modal-open data-goal-edit="date">{% translate "Choose exam date" %}</button>{% endif %}
     </article>
 
-    <article class="v523-home-card mb66-w mb66-streak" data-dashboard-widget="activity" data-dashboard-label="Study streak">
-      <div class="mb66-widget-label"><i class="bi bi-fire"></i> Streak</div>
-      <div class="mb66-streak-stat"><strong>{% if gamification %}{{ gamification.current_streak }}{% else %}0{% endif %}</strong><span>day{% if not gamification or gamification.current_streak != 1 %}s{% endif %} in a row</span></div>
+    <article class="v523-home-card mb66-w mb66-streak" data-dashboard-widget="activity" data-dashboard-label="{% translate "Study streak" %}">
+      <div class="mb66-widget-label"><i class="bi bi-fire"></i> {% translate "Streak" %}</div>
+      <div class="mb66-streak-stat"><strong>{% if gamification %}{{ gamification.current_streak }}{% else %}0{% endif %}</strong><span>{% blocktranslate count n=gamification.current_streak|default:0 %}day in a row{% plural %}days in a row{% endblocktranslate %}</span></div>
       <div class="mb66-streak-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="mb66-weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      {% if gamification %}<button type="button" class="mb66-streak-link" data-gamification-open>Level {{ gamification.level }} · {{ gamification.xp_total }} XP <i class="bi bi-arrow-up-right"></i></button>{% endif %}
+      <div class="mb66-weekdays" aria-hidden="true"><span>{% translate "M" context "Monday" %}</span><span>{% translate "T" context "Tuesday" %}</span><span>{% translate "W" context "Wednesday" %}</span><span>{% translate "T" context "Thursday" %}</span><span>{% translate "F" context "Friday" %}</span><span>{% translate "S" context "Saturday" %}</span><span>{% translate "S" context "Sunday" %}</span></div>
+      {% if gamification %}<button type="button" class="mb66-streak-link" data-gamification-open>{% blocktranslate with l=gamification.level x=gamification.xp_total %}Level {{ l }} · {{ x }} XP{% endblocktranslate %} <i class="bi bi-arrow-up-right"></i></button>{% endif %}
     </article>
 
-    <article class="v523-home-card mb66-w mb66-calendar" data-dashboard-widget="calendar" data-dashboard-label="Calendar">
-      <div class="mb66-cal-head"><h2 data-mb66-month>Calendar</h2><div class="mb66-cal-controls"><button type="button" data-mb66-prev-month aria-label="Previous month"><i class="bi bi-chevron-left"></i></button><button type="button" data-mb66-next-month aria-label="Next month"><i class="bi bi-chevron-right"></i></button></div></div>
-      <div class="mb66-cal-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-      <div class="mb66-cal-days" data-mb66-calendar aria-label="Calendar days"></div>
-      <div class="mb66-cal-legend"><span><i class="mb66-dot-today"></i> Today</span><span><i class="mb66-dot-exam"></i> SAT exam</span></div>
+    <article class="v523-home-card mb66-w mb66-calendar" data-dashboard-widget="calendar" data-dashboard-label="{% translate "Calendar" %}">
+      <div class="mb66-cal-head"><h2 data-mb66-month>{% translate "Calendar" %}</h2><div class="mb66-cal-controls"><button type="button" data-mb66-prev-month aria-label="{% translate "Previous month" %}"><i class="bi bi-chevron-left"></i></button><button type="button" data-mb66-next-month aria-label="{% translate "Next month" %}"><i class="bi bi-chevron-right"></i></button></div></div>
+      <div class="mb66-cal-dow" aria-hidden="true"><span>{% translate "Mon" %}</span><span>{% translate "Tue" %}</span><span>{% translate "Wed" %}</span><span>{% translate "Thu" %}</span><span>{% translate "Fri" %}</span><span>{% translate "Sat" %}</span><span>{% translate "Sun" %}</span></div>
+      <div class="mb66-cal-days" data-mb66-calendar aria-label="{% translate "Calendar days" %}"></div>
+      <div class="mb66-cal-legend"><span><i class="mb66-dot-today"></i> {% translate "Today" %}</span><span><i class="mb66-dot-exam"></i> {% translate "SAT exam" %}</span></div>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-events" data-dashboard-widget="events" data-dashboard-label="Events & tests">
-      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-lightning-charge"></i> Event registration</span><a href="{% url 'events' %}">All events</a></div>
-      <div class="mb66-event-row"><span class="mb66-event-copy"><b>Live & upcoming events</b><small>Check current SatMakon events</small></span><a class="mb66-event-action" href="{% url 'events' %}">Browse</a></div>
-      <div class="mb66-event-row"><span class="mb66-event-copy"><b>Mock exams</b><small>Open your available tests</small></span><a class="mb66-event-action" href="{% url 'practice_tests_root' %}">Open</a></div>
-      <div class="mb66-event-row"><span class="mb66-event-copy"><b>Check your level</b><small>Public placement tests</small></span><a class="mb66-event-action mb66-event-soft" href="{% url 'public_placement_list' %}">Explore</a></div>
-      <div class="mb66-event-note">Live schedules and registration statuses are shown on the Events page.</div>
+    <article class="v523-home-card mb66-w mb66-events" data-dashboard-widget="events" data-dashboard-label="{% translate "Events & tests" %}">
+      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-lightning-charge"></i> {% translate "Event registration" %}</span><a href="{% url 'events' %}">{% translate "All events" %}</a></div>
+      <div class="mb66-event-row"><span class="mb66-event-copy"><b>{% translate "Live & upcoming events" %}</b><small>{% translate "Check current SatMakon events" %}</small></span><a class="mb66-event-action" href="{% url 'events' %}">{% translate "Browse" %}</a></div>
+      <div class="mb66-event-row"><span class="mb66-event-copy"><b>{% translate "Mock exams" %}</b><small>{% translate "Open your available tests" %}</small></span><a class="mb66-event-action" href="{% url 'practice_tests_root' %}">{% translate "Open" %}</a></div>
+      <div class="mb66-event-row"><span class="mb66-event-copy"><b>{% translate "Check your level" %}</b><small>{% translate "Public placement tests" %}</small></span><a class="mb66-event-action mb66-event-soft" href="{% url 'public_placement_list' %}">{% translate "Explore" context "placement tests" %}</a></div>
+      <div class="mb66-event-note">{% translate "Live schedules and registration statuses are shown on the Events page." %}</div>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-courses" data-dashboard-widget="courses" data-dashboard-label="My courses">
-      <div class="mb66-widget-label"><i class="bi bi-journal-text"></i> My courses</div>
+    <article class="v523-home-card mb66-w mb66-courses" data-dashboard-widget="courses" data-dashboard-label="{% translate "My courses" %}">
+      <div class="mb66-widget-label"><i class="bi bi-journal-text"></i> {% translate "My courses" %}</div>
       <div class="mb66-courses-grid">
-        <a href="{% url 'student_mistakes_root' %}" class="mb66-course"><i class="bi bi-arrow-repeat"></i><span><b>Mistakes</b><small>Retry what you missed</small></span></a>
-        <a href="{% url 'student_practice_root' %}" class="mb66-course"><i class="bi bi-fonts"></i><span><b>SAT Practice</b><small>{% if current_score %}Best {{ current_score }}{% else %}Start practicing{% endif %}</small></span></a>
-        <a href="{% url 'vocabulary_root' %}" class="mb66-course"><i class="bi bi-collection"></i><span><b>Vocabulary</b><small>{{ dashboard_vocabulary.mastered|default:0 }} mastered</small></span></a>
-        <a href="{% url 'student_classrooms_root' %}" class="mb66-course"><i class="bi bi-people"></i><span><b>Classrooms</b><small>{{ approved_memberships|length }} joined</small></span></a>
+        <a href="{% url 'student_mistakes_root' %}" class="mb66-course"><i class="bi bi-arrow-repeat"></i><span><b>{% translate "Mistakes" %}</b><small>{% translate "Retry what you missed" %}</small></span></a>
+        <a href="{% url 'student_practice_root' %}" class="mb66-course"><i class="bi bi-fonts"></i><span><b>{% translate "SAT Practice" %}</b><small>{% if current_score %}{% blocktranslate with s=current_score %}Best {{ s }}{% endblocktranslate %}{% else %}{% translate "Start practicing" %}{% endif %}</small></span></a>
+        <a href="{% url 'vocabulary_root' %}" class="mb66-course"><i class="bi bi-collection"></i><span><b>{% translate "Vocabulary" %}</b><small>{% blocktranslate with n=dashboard_vocabulary.mastered|default:0 %}{{ n }} mastered{% endblocktranslate %}</small></span></a>
+        <a href="{% url 'student_classrooms_root' %}" class="mb66-course"><i class="bi bi-people"></i><span><b>{% translate "Classrooms" %}</b><small>{% blocktranslate with n=approved_memberships|length %}{{ n }} joined{% endblocktranslate %}</small></span></a>
       </div>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-deadlines" data-dashboard-widget="due" data-dashboard-label="Deadlines">
-      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-flag"></i> Deadlines</span><a href="{% url 'student_homework_root' %}">Homework</a></div>
+    <article class="v523-home-card mb66-w mb66-deadlines" data-dashboard-widget="due" data-dashboard-label="{% translate "Deadlines" %}">
+      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-flag"></i> {% translate "Deadlines" %}</span><a href="{% url 'student_homework_root' %}">{% translate "Homework" %}</a></div>
       <div class="mb66-deadline-list">
       {% for item in dashboard_due_items|slice:':3' %}
-        <a class="mb66-deadline" href="{{ item.url }}"><i class="bi {{ item.icon }}"></i><span><b>{{ item.title }}</b><small>{{ item.kind }} · {{ item.meta }}</small></span><i class="bi bi-chevron-right mb66-chevron"></i></a>
+        <a class="mb66-deadline" href="{{ item.url }}"><i class="bi {{ item.icon }}"></i><span><b>{{ item.title }}</b><small>{{ item.kind|tr }} · {{ item.meta }}</small></span><i class="bi bi-chevron-right mb66-chevron"></i></a>
       {% empty %}
-        <div class="mb66-deadline-empty"><i class="bi bi-check2-circle"></i><span><b>Nothing urgent</b><small>Your assignment queue is clear.</small></span></div>
+        <div class="mb66-deadline-empty"><i class="bi bi-check2-circle"></i><span><b>{% translate "Nothing urgent" %}</b><small>{% translate "Your assignment queue is clear." %}</small></span></div>
       {% endfor %}
       </div>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-target" data-dashboard-widget="target" data-dashboard-label="Dream university">
-      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-mortarboard"></i> Dream university</span><button class="mb66-inline-link" type="button" data-goal-modal-open data-goal-edit="uni">Edit</button></div>
-      <h2>{% if goal.university_name %}{{ goal.university_name }}{% else %}Choose your dream university{% endif %}</h2>
-      <p>{% if target_score %}<button class="mb69-inline-edit mb69-target-edit" type="button" data-goal-modal-open data-goal-edit="target" aria-label="Change SAT target score">SAT target {{ target_score }} <i class="bi bi-pencil" aria-hidden="true"></i></button>{% else %}Set a goal to begin tracking progress{% endif %}</p>
+    <article class="v523-home-card mb66-w mb66-target" data-dashboard-widget="target" data-dashboard-label="{% translate "Dream university" %}">
+      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-mortarboard"></i> {% translate "Dream university" %}</span><button class="mb66-inline-link" type="button" data-goal-modal-open data-goal-edit="uni">{% translate "Edit" %}</button></div>
+      <h2>{% if goal.university_name %}{{ goal.university_name }}{% else %}{% translate "Choose your dream university" %}{% endif %}</h2>
+      <p>{% if target_score %}<button class="mb69-inline-edit mb69-target-edit" type="button" data-goal-modal-open data-goal-edit="target" aria-label="{% translate "Change SAT target score" %}">{% blocktranslate with t=target_score %}SAT target {{ t }}{% endblocktranslate %} <i class="bi bi-pencil" aria-hidden="true"></i></button>{% else %}{% translate "Set a goal to begin tracking progress" %}{% endif %}</p>
       <div class="mb66-progress"><i style="width:{{ goal_progress_percent|default:0 }}%"></i></div>
-      <small>{% if current_score %}Current score {{ current_score }}{% else %}Your score appears after a graded test{% endif %}</small>
+      <small>{% if current_score %}{% blocktranslate with s=current_score %}Current score {{ s }}{% endblocktranslate %}{% else %}{% translate "Your score appears after a graded test" %}{% endif %}</small>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-roadmap" data-dashboard-widget="roadmap" data-dashboard-label="Roadmap">
-      <div class="mb66-widget-label"><i class="bi bi-signpost-split"></i> Roadmap</div>
-      <h2>{{ dashboard_roadmap.title }}</h2>
-      <p>{{ dashboard_roadmap.completed }} of {{ dashboard_roadmap.total }} completed</p>
+    <article class="v523-home-card mb66-w mb66-roadmap" data-dashboard-widget="roadmap" data-dashboard-label="{% translate "Roadmap" %}">
+      <div class="mb66-widget-label"><i class="bi bi-signpost-split"></i> {% translate "Roadmap" %}</div>
+      <h2>{{ dashboard_roadmap.title|tr }}</h2>
+      <p>{% blocktranslate with a=dashboard_roadmap.completed b=dashboard_roadmap.total %}{{ a }} of {{ b }} completed{% endblocktranslate %}</p>
       <div class="mb66-progress"><i style="width:{{ dashboard_roadmap.progress }}%"></i></div>
-      <a class="mb66-link" href="{{ dashboard_roadmap.url }}">Open roadmap <i class="bi bi-arrow-right"></i></a>
+      <a class="mb66-link" href="{{ dashboard_roadmap.url }}">{% translate "Open roadmap" %} <i class="bi bi-arrow-right"></i></a>
     </article>
 
-    <article class="v523-home-card mb66-w mb66-weak" data-dashboard-widget="weak" data-dashboard-label="Weak topics">
-      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-activity"></i> Weak topics</span><a href="{% url 'student_progress_root' %}">Progress</a></div>
-      {% for topic in dashboard_weak_topics|slice:':3' %}<div class="mb66-weak-row"><span><b>{{ topic.name }}</b><small>{{ topic.wrong }} wrong / {{ topic.total }} answers</small></span><strong>{{ topic.accuracy }}%</strong></div>{% empty %}<p class="mb66-empty-text">Complete SAT tests to discover your focus areas.</p>{% endfor %}
+    <article class="v523-home-card mb66-w mb66-weak" data-dashboard-widget="weak" data-dashboard-label="{% translate "Weak topics" %}">
+      <div class="mb66-widget-top"><span class="mb66-widget-label"><i class="bi bi-activity"></i> {% translate "Weak topics" %}</span><a href="{% url 'student_progress_root' %}">{% translate "Progress" %}</a></div>
+      {% for topic in dashboard_weak_topics|slice:':3' %}<div class="mb66-weak-row"><span><b>{{ topic.name }}</b><small>{% blocktranslate with a=topic.wrong b=topic.total %}{{ a }} wrong / {{ b }} answers{% endblocktranslate %}</small></span><strong>{{ topic.accuracy }}%</strong></div>{% empty %}<p class="mb66-empty-text">{% translate "Complete SAT tests to discover your focus areas." %}</p>{% endfor %}
     </article>
 
-    <article class="v523-home-card mb66-w mb66-optional" data-dashboard-widget="score" data-dashboard-label="Score forecast"{% if not score_forecast.ready %} data-dashboard-default-hidden="1" hidden{% endif %}>
-      <div class="mb66-widget-label"><i class="bi bi-graph-up-arrow"></i> Score forecast</div>{% if score_forecast.ready %}<h2>~{{ score_forecast.forecast }}</h2><p>{% if score_forecast.exam_date %}by {{ score_forecast.exam_date|date:"j M" }}{% else %}in 8 weeks{% endif %} · now ~{{ score_forecast.current }}{% if score_forecast.target %} · target {{ score_forecast.target }}{% endif %}</p>{% else %}<h2>{% if current_score %}{{ current_score }}{% else %}—{% endif %}</h2><p>Finish a Reading &amp; Writing and a Math test to see your forecast.</p>{% endif %}<a class="mb66-link" href="{% url 'student_progress_root' %}">See progress</a>
+    <article class="v523-home-card mb66-w mb66-optional" data-dashboard-widget="score" data-dashboard-label="{% translate "Score forecast" %}"{% if not score_forecast.ready %} data-dashboard-default-hidden="1" hidden{% endif %}>
+      <div class="mb66-widget-label"><i class="bi bi-graph-up-arrow"></i> {% translate "Score forecast" %}</div>{% if score_forecast.ready %}<h2>~{{ score_forecast.forecast }}</h2><p>{% if score_forecast.exam_date %}{% blocktranslate with d=score_forecast.exam_date|date:"j M" %}by {{ d }}{% endblocktranslate %}{% else %}{% translate "in 8 weeks" %}{% endif %} · {% blocktranslate with n=score_forecast.current %}now ~{{ n }}{% endblocktranslate %}{% if score_forecast.target %} · {% blocktranslate with t=score_forecast.target %}target {{ t }}{% endblocktranslate %}{% endif %}</p>{% else %}<h2>{% if current_score %}{{ current_score }}{% else %}—{% endif %}</h2><p>{% translate "Finish a Reading & Writing and a Math test to see your forecast." %}</p>{% endif %}<a class="mb66-link" href="{% url 'student_progress_root' %}">{% translate "See progress" %}</a>
     </article>
-    <article class="v523-home-card mb66-w mb66-optional" data-dashboard-widget="vocabulary" data-dashboard-label="Vocabulary" data-dashboard-default-hidden="1" hidden>
-      <div class="mb66-widget-label"><i class="bi bi-journal-bookmark"></i> Vocabulary</div><h2>{{ dashboard_vocabulary.mastered|default:0 }} mastered</h2><p>{{ dashboard_vocabulary.learning|default:0 }} learning · {{ dashboard_vocabulary.due|default:0 }} due</p><a class="mb66-link" href="{% url 'vocabulary_root' %}">View vocabulary</a>
+    <article class="v523-home-card mb66-w mb66-optional" data-dashboard-widget="vocabulary" data-dashboard-label="{% translate "Vocabulary" %}" data-dashboard-default-hidden="1" hidden>
+      <div class="mb66-widget-label"><i class="bi bi-journal-bookmark"></i> {% translate "Vocabulary" %}</div><h2>{% blocktranslate with n=dashboard_vocabulary.mastered|default:0 %}{{ n }} mastered{% endblocktranslate %}</h2><p>{% blocktranslate with l=dashboard_vocabulary.learning|default:0 d=dashboard_vocabulary.due|default:0 %}{{ l }} learning · {{ d }} due{% endblocktranslate %}</p><a class="mb66-link" href="{% url 'vocabulary_root' %}">{% translate "View vocabulary" %}</a>
     </article>
-    <article class="v523-home-card mb66-w mb66-optional" data-dashboard-widget="ranking" data-dashboard-label="Ranking" data-dashboard-default-hidden="1" hidden>
-      <div class="mb66-widget-label"><i class="bi bi-trophy"></i> Ranking</div><h2>Classroom rating</h2><p>Teacher assessments and rankings.</p><a class="mb66-link" href="{% url 'rating_home' %}">Open rating</a>
+    <article class="v523-home-card mb66-w mb66-optional" data-dashboard-widget="ranking" data-dashboard-label="{% translate "Ranking" %}" data-dashboard-default-hidden="1" hidden>
+      <div class="mb66-widget-label"><i class="bi bi-trophy"></i> {% translate "Ranking" %}</div><h2>{% translate "Classroom rating" %}</h2><p>{% translate "Teacher assessments and rankings." %}</p><a class="mb66-link" href="{% url 'rating_home' %}">{% translate "Open rating" %}</a>
     </article>
   </div>
 </div>
 
 <div class="v524-dashboard-layer mb661-widget-editor" data-dashboard-customize-layer aria-hidden="true">
-  <button class="mb50-command-scrim" type="button" data-dashboard-customize-close aria-label="Close"></button>
+  <button class="mb50-command-scrim" type="button" data-dashboard-customize-close aria-label="{% translate "Close" %}"></button>
   <section class="v524-dashboard-panel" role="dialog" aria-modal="true" aria-labelledby="dashboardCustomizeTitle" tabindex="-1">
-    <div class="mb50-more-head"><div><span class="mb661-editor-kicker"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i> PERSONALIZE YOUR WORKSPACE</span><h2 id="dashboardCustomizeTitle">Edit your widgets</h2><p>Move cards into your preferred order and choose what stays visible. Nothing is deleted.</p></div><button class="mb661-editor-close" type="button" data-dashboard-customize-close aria-label="Close editor"><i class="bi bi-x-lg"></i></button></div>
+    <div class="mb50-more-head"><div><span class="mb661-editor-kicker"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i> {% translate "PERSONALIZE YOUR WORKSPACE" %}</span><h2 id="dashboardCustomizeTitle">{% translate "Edit your widgets" %}</h2><p>{% translate "Move cards into your preferred order and choose what stays visible. Nothing is deleted." %}</p></div><button class="mb661-editor-close" type="button" data-dashboard-customize-close aria-label="{% translate "Close editor" %}"><i class="bi bi-x-lg"></i></button></div>
     <div class="v524-dashboard-builder" data-dashboard-builder></div>
-    <div class="mb50-more-footer"><button class="mb50-secondary-btn" type="button" data-dashboard-reset><i class="bi bi-arrow-counterclockwise"></i> Reset to default</button><button class="mb50-primary-btn" type="button" data-dashboard-save><i class="bi bi-check2"></i> Save changes</button></div>
+    <div class="mb50-more-footer"><button class="mb50-secondary-btn" type="button" data-dashboard-reset><i class="bi bi-arrow-counterclockwise"></i> {% translate "Reset to default" %}</button><button class="mb50-primary-btn" type="button" data-dashboard-save><i class="bi bi-check2"></i> {% translate "Save changes" %}</button></div>
   </section>
 </div>
 
 {% if gamification %}
 <div class="mb52-panel-layer" data-gamification-panel aria-hidden="true">
-  <button class="mb52-panel-scrim" type="button" data-gamification-close aria-label="Close progression"></button>
+  <button class="mb52-panel-scrim" type="button" data-gamification-close aria-label="{% translate "Close progression" %}"></button>
   <section class="mb52-panel mb52-panel-v2" role="dialog" aria-modal="true" aria-labelledby="mb52PanelTitle">
     <div class="mb52-panel-head-v2">
-      <div><span>MAKONBOOK PROGRESSION</span><h2 id="mb52PanelTitle">Your consistency, measured.</h2><p>XP tracks learning activity. Academic SAT/AP scores stay separate.</p></div>
-      <button class="mb52-panel-close" type="button" data-gamification-close aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div><span>{% translate "MAKONBOOK PROGRESSION" %}</span><h2 id="mb52PanelTitle">{% translate "Your consistency, measured." %}</h2><p>{% translate "XP tracks learning activity. Academic SAT/AP scores stay separate." %}</p></div>
+      <button class="mb52-panel-close" type="button" data-gamification-close aria-label="{% translate "Close" %}"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="mb52-panel-body-v2">
       <section class="mb52-summary-grid">
-        <article class="mb52-summary-level"><span>Level {{ gamification.level }}</span><strong>{{ gamification.level_title }}</strong><div><i><b style="width:{{ gamification.level_percent }}%"></b></i><em>{{ gamification.xp_total }} / {{ gamification.next_level_xp }} XP</em></div></article>
-        <article><i class="bi bi-fire"></i><strong data-gamification-count="{{ gamification.current_streak }}">{{ gamification.current_streak }}</strong><span>Current streak</span><small>Best · {{ gamification.best_streak }} days</small></article>
-        <article><i class="bi bi-check2-square"></i><strong>{{ gamification.daily_completed }}/{{ gamification.daily_total }}</strong><span>Daily quests</span><small>Up to +{{ gamification.daily_reward }} XP</small></article>
-        <article><i class="bi bi-award"></i><strong>{{ gamification.achievement_count }}/{{ gamification.achievement_total }}</strong><span>Achievements</span><small>Permanent milestones</small></article>
+        <article class="mb52-summary-level"><span>{% blocktranslate with n=gamification.level %}Level {{ n }}{% endblocktranslate %}</span><strong>{{ gamification.level_title|tr }}</strong><div><i><b style="width:{{ gamification.level_percent }}%"></b></i><em>{{ gamification.xp_total }} / {{ gamification.next_level_xp }} XP</em></div></article>
+        <article><i class="bi bi-fire"></i><strong data-gamification-count="{{ gamification.current_streak }}">{{ gamification.current_streak }}</strong><span>{% translate "Current streak" %}</span><small>{% blocktranslate with n=gamification.best_streak %}Best · {{ n }} days{% endblocktranslate %}</small></article>
+        <article><i class="bi bi-check2-square"></i><strong>{{ gamification.daily_completed }}/{{ gamification.daily_total }}</strong><span>{% translate "Daily quests" %}</span><small>{% blocktranslate with n=gamification.daily_reward %}Up to +{{ n }} XP{% endblocktranslate %}</small></article>
+        <article><i class="bi bi-award"></i><strong>{{ gamification.achievement_count }}/{{ gamification.achievement_total }}</strong><span>{% translate "Achievements" %}</span><small>{% translate "Permanent milestones" %}</small></article>
       </section>
 
       <section class="mb52-v2-section">
-        <div class="mb52-v2-title"><div><span>TODAY</span><strong>Daily quests</strong></div><small>Resets at midnight</small></div>
-        <div class="mb52-quest-list-v2">{% for quest in gamification.daily_quests %}<article class="mb52-quest-v2{% if quest.completed_at %} is-complete{% endif %}"><div class="mb52-quest-v2-icon"><i class="bi {% if quest.completed_at %}bi-check-lg{% else %}bi-circle{% endif %}"></i></div><div><div><strong>{{ quest.title }}</strong><em>+{{ quest.reward_xp }} XP</em></div><span><i><b style="width:{{ quest.percent }}%"></b></i><small>{{ quest.progress }} / {{ quest.target }}</small></span></div></article>{% endfor %}</div>
+        <div class="mb52-v2-title"><div><span>{% translate "TODAY" %}</span><strong>{% translate "Daily quests" %}</strong></div><small>{% translate "Resets at midnight" %}</small></div>
+        <div class="mb52-quest-list-v2">{% for quest in gamification.daily_quests %}<article class="mb52-quest-v2{% if quest.completed_at %} is-complete{% endif %}"><div class="mb52-quest-v2-icon"><i class="bi {% if quest.completed_at %}bi-check-lg{% else %}bi-circle{% endif %}"></i></div><div><div><strong>{{ quest.title|tr }}</strong><em>+{{ quest.reward_xp }} XP</em></div><span><i><b style="width:{{ quest.percent }}%"></b></i><small>{{ quest.progress }} / {{ quest.target }}</small></span></div></article>{% endfor %}</div>
       </section>
 
       <section class="mb52-v2-section">
-        <div class="mb52-v2-title"><div><span>THIS WEEK</span><strong>Weekly quests</strong></div><small>Resets Monday · up to +{{ gamification.weekly_reward }} XP</small></div>
-        <div class="mb52-quest-list-v2">{% for quest in gamification.weekly_quests %}<article class="mb52-quest-v2{% if quest.completed_at %} is-complete{% endif %}"><div class="mb52-quest-v2-icon"><i class="bi {% if quest.completed_at %}bi-check-lg{% else %}bi-circle{% endif %}"></i></div><div><div><strong>{{ quest.title }}</strong><em>+{{ quest.reward_xp }} XP</em></div><span><i><b style="width:{{ quest.percent }}%"></b></i><small>{{ quest.progress }} / {{ quest.target }}</small></span></div></article>{% endfor %}</div>
+        <div class="mb52-v2-title"><div><span>{% translate "THIS WEEK" %}</span><strong>{% translate "Weekly quests" %}</strong></div><small>{% blocktranslate with n=gamification.weekly_reward %}Resets Monday · up to +{{ n }} XP{% endblocktranslate %}</small></div>
+        <div class="mb52-quest-list-v2">{% for quest in gamification.weekly_quests %}<article class="mb52-quest-v2{% if quest.completed_at %} is-complete{% endif %}"><div class="mb52-quest-v2-icon"><i class="bi {% if quest.completed_at %}bi-check-lg{% else %}bi-circle{% endif %}"></i></div><div><div><strong>{{ quest.title|tr }}</strong><em>+{{ quest.reward_xp }} XP</em></div><span><i><b style="width:{{ quest.percent }}%"></b></i><small>{{ quest.progress }} / {{ quest.target }}</small></span></div></article>{% endfor %}</div>
       </section>
 
       <section class="mb52-v2-section">
-        <div class="mb52-v2-title"><div><span>MILESTONES</span><strong>Achievements</strong></div><small>{{ gamification.achievement_count }} unlocked</small></div>
-        <div class="mb52-achievement-grid-v2">{% for badge in gamification.achievement_catalog %}<article class="mb52-achievement-v2{% if badge.unlocked %} is-earned{% endif %}" title="{{ badge.description }}"><div><i class="bi {% if badge.unlocked %}{{ badge.icon }}{% else %}bi-lock{% endif %}"></i></div><span><strong>{{ badge.title }}</strong><small>{{ badge.description }}</small><i><b style="width:{{ badge.percent }}%"></b></i><em>{% if badge.unlocked %}Unlocked{% else %}{{ badge.progress }} / {{ badge.target }}{% endif %}</em></span></article>{% endfor %}</div>
+        <div class="mb52-v2-title"><div><span>{% translate "MILESTONES" %}</span><strong>{% translate "Achievements" %}</strong></div><small>{% blocktranslate with n=gamification.achievement_count %}{{ n }} unlocked{% endblocktranslate %}</small></div>
+        <div class="mb52-achievement-grid-v2">{% for badge in gamification.achievement_catalog %}<article class="mb52-achievement-v2{% if badge.unlocked %} is-earned{% endif %}" title="{{ badge.description|tr }}"><div><i class="bi {% if badge.unlocked %}{{ badge.icon }}{% else %}bi-lock{% endif %}"></i></div><span><strong>{{ badge.title|tr }}</strong><small>{{ badge.description|tr }}</small><i><b style="width:{{ badge.percent }}%"></b></i><em>{% if badge.unlocked %}{% translate "Unlocked" %}{% else %}{{ badge.progress }} / {{ badge.target }}{% endif %}</em></span></article>{% endfor %}</div>
       </section>
 
       {% if gamification.recent_events %}<section class="mb52-v2-section mb52-recent-v2">
-        <div class="mb52-v2-title"><div><span>RECENT</span><strong>XP activity</strong></div><small>Latest rewards</small></div>
-        <div>{% for event in gamification.recent_events %}<article><span><i class="bi bi-plus-circle"></i><strong>{{ event.title }}</strong></span><b>+{{ event.amount }} XP</b></article>{% endfor %}</div>
+        <div class="mb52-v2-title"><div><span>{% translate "RECENT" %}</span><strong>{% translate "XP activity" %}</strong></div><small>{% translate "Latest rewards" %}</small></div>
+        <div>{% for event in gamification.recent_events %}<article><span><i class="bi bi-plus-circle"></i><strong>{{ event.title|tr }}</strong></span><b>+{{ event.amount }} XP</b></article>{% endfor %}</div>
       </section>{% endif %}
     </div>
   </section>
@@ -177,9 +178,9 @@
 
 {% block student_workspace_scripts %}
 <script src="{% static 'assets/js/student-goal-dashboard-v30.js' %}?v=37"></script>
-<script src="{% static 'assets/js/goal-onboarding-v62.js' %}?v=6901"></script>
+<script src="{% static 'assets/js/goal-onboarding-v62.js' %}?v=12700"></script>
 <script src="{% static 'assets/js/gamification-v52.js' %}?v=50213"></script>
-<script src="{% static 'assets/js/student-dashboard-v524.js' %}?v=6611"></script>
-<script src="{% static 'assets/js/makon-dashboard-prototype-v66.js' %}?v=6601"></script>
+<script src="{% static 'assets/js/student-dashboard-v524.js' %}?v=12700"></script>
+<script src="{% static 'assets/js/makon-dashboard-prototype-v66.js' %}?v=12700"></script>
 <script src="{% static 'assets/js/mako-v505.js' %}?v=5050"></script>
 {% endblock student_workspace_scripts %}

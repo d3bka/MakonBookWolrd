@@ -1,72 +1,73 @@
 {% extends 'sat/student_workspace.html' %}
-{% block page_title %}Mistakes · MakonBook{% endblock %}
+{% load i18n makon_i18n %}
+{% block page_title %}{% translate "Mistakes" %} · MakonBook{% endblock %}
 {% block content %}
 <div class="v523-page mk79-mistakes">
   <section class="v523-hero v523-reveal">
-    <span class="v523-kicker"><i class="bi bi-arrow-repeat"></i> Mistakes</span>
-    <h1>Fix what you got wrong.</h1>
-    <p>Every question you missed or skipped in a practice test lands here and comes back on its own: the next day after a wrong answer, three days after the first right one. Two right answers in a row fix it, and a fixed question gets one last check a week later.</p>
+    <span class="v523-kicker"><i class="bi bi-arrow-repeat"></i> {% translate "Mistakes" %}</span>
+    <h1>{% translate "Fix what you got wrong." %}</h1>
+    <p>{% translate "Every question you missed or skipped in a practice test lands here and comes back on its own: the next day after a wrong answer, three days after the first right one. Two right answers in a row fix it, and a fixed question gets one last check a week later." %}</p>
     {% if mistake_total %}
       <div class="mk79-hero-actions">
-        {% if mistake_due_count %}<a class="mb50-primary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=due"><i class="bi bi-calendar-check"></i> Review for today ({{ mistake_due_count }})</a>{% endif %}
-        <a class="{% if mistake_due_count %}mb50-secondary-btn{% else %}mb50-primary-btn{% endif %}" href="{% url 'student_mistakes_drill_root' %}?mode=all"><i class="bi bi-lightning-charge"></i> Fix all mistakes</a>
-        {% if mistake_open_count %}<a class="mb50-secondary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=open">Only the {{ mistake_open_count }} to fix</a>{% endif %}
+        {% if mistake_due_count %}<a class="mb50-primary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=due"><i class="bi bi-calendar-check"></i> {% blocktranslate with n=mistake_due_count %}Review for today ({{ n }}){% endblocktranslate %}</a>{% endif %}
+        <a class="{% if mistake_due_count %}mb50-secondary-btn{% else %}mb50-primary-btn{% endif %}" href="{% url 'student_mistakes_drill_root' %}?mode=all"><i class="bi bi-lightning-charge"></i> {% translate "Fix all mistakes" %}</a>
+        {% if mistake_open_count %}<a class="mb50-secondary-btn" href="{% url 'student_mistakes_drill_root' %}?mode=open">{% blocktranslate with n=mistake_open_count %}Only the {{ n }} to fix{% endblocktranslate %}</a>{% endif %}
       </div>
     {% endif %}
   </section>
 
   {% if not mistake_total %}
     <section class="v523-card v523-reveal" style="--reveal-index:1">
-      <div class="v523-empty"><i class="bi bi-check2-circle"></i><h3>No mistakes yet.</h3><p>Finish a practice test and every question you miss or skip appears here, ready to retry.</p><a class="mb50-primary-btn" href="{{ practice_library_url }}">Open practice tests</a></div>
+      <div class="v523-empty"><i class="bi bi-check2-circle"></i><h3>{% translate "No mistakes yet." %}</h3><p>{% translate "Finish a practice test and every question you miss or skip appears here, ready to retry." %}</p><a class="mb50-primary-btn" href="{{ practice_library_url }}">{% translate "Open practice tests" %}</a></div>
     </section>
   {% else %}
-    <section class="mk79-stats v523-reveal" style="--reveal-index:1" aria-label="Mistake summary">
-      <article class="v523-card"><span>To fix</span><strong>{{ mistake_open_count }}</strong></article>
-      <article class="v523-card"><span>Fixed</span><strong>{{ mistake_fixed_count }}</strong></article>
-      <article class="v523-card"><span>Reading &amp; Writing</span><strong>{{ mistake_english_count }}</strong></article>
-      <article class="v523-card"><span>Math</span><strong>{{ mistake_math_count }}</strong></article>
+    <section class="mk79-stats v523-reveal" style="--reveal-index:1" aria-label="{% translate "Mistake summary" %}">
+      <article class="v523-card"><span>{% translate "To fix" %}</span><strong>{{ mistake_open_count }}</strong></article>
+      <article class="v523-card"><span>{% translate "Fixed" %}</span><strong>{{ mistake_fixed_count }}</strong></article>
+      <article class="v523-card"><span>{% translate "Reading & Writing" %}</span><strong>{{ mistake_english_count }}</strong></article>
+      <article class="v523-card"><span>{% translate "Math" %}</span><strong>{{ mistake_math_count }}</strong></article>
     </section>
 
     <section class="v523-grid">
       <aside class="v523-card v523-span-4 v523-reveal" style="--reveal-index:2">
-        <span class="v523-card-label">By topic</span><h2>Where you slip</h2>
+        <span class="v523-card-label">{% translate "By topic" %}</span><h2>{% translate "Where you slip" %}</h2>
         <div class="v523-list-stack">
           {% for topic in mistake_topics %}
             <a class="v523-row-link" href="{% url 'student_mistakes_drill_root' %}?mode=topic&amp;section={{ topic.section }}&amp;type={{ topic.type_id }}">
               <span class="v523-row-icon"><i class="bi {% if topic.section == 'math' %}bi-calculator{% else %}bi-book{% endif %}"></i></span>
-              <span class="v523-row-copy"><strong>{{ topic.name }}</strong><small>{{ topic.section_label }}</small></span>
+              <span class="v523-row-copy"><strong>{{ topic.name }}</strong><small>{{ topic.section_label|tr }}</small></span>
               <span class="v523-chip">{{ topic.count }}</span>
             </a>
           {% empty %}
-            <div class="v523-empty"><p>Everything is fixed. Use "Fix all mistakes" to check yourself again.</p></div>
+            <div class="v523-empty"><p>{% translate 'Everything is fixed. Use "Fix all mistakes" to check yourself again.' %}</p></div>
           {% endfor %}
         </div>
       </aside>
 
       <article class="v523-card v523-span-8 v523-reveal" style="--reveal-index:3">
-        <span class="v523-card-label">To fix</span><h2>{{ mistake_open_count }} question{{ mistake_open_count|pluralize }}</h2>
+        <span class="v523-card-label">{% translate "To fix" %}</span><h2>{% blocktranslate count n=mistake_open_count %}{{ n }} question{% plural %}{{ n }} questions{% endblocktranslate %}</h2>
         <div class="v523-list-stack">
           {% for row in mistake_open %}
             <a class="v523-row-link mk79-row" href="{% url 'student_mistakes_drill_root' %}?mistake={{ row.pk }}">
               <span class="v523-row-icon"><i class="bi {% if row.section == 'math' %}bi-calculator{% else %}bi-book{% endif %}"></i></span>
               <span class="v523-row-copy">
-                <strong>{{ row.question.test.name|default:"Practice test" }} · Q{{ row.question.number }}</strong>
-                <small>{{ row.question.type.name|default:row.get_section_display }} · {% if row.last_answer %}your answer {{ row.last_answer|truncatechars:24 }}{% else %}skipped{% endif %}{% if row.wrong_count > 1 %} · missed {{ row.wrong_count }}×{% endif %}{% if row.due_at %} · {% if row.due_at <= now %}<b>review today</b>{% else %}next review {{ row.due_at|date:"j M" }}{% endif %}{% endif %}{% if row.right_streak %} · 1 of 2 right{% endif %}</small>
+                <strong>{{ row.question.test.name|default:_("Practice test") }} · Q{{ row.question.number }}</strong>
+                <small>{{ row.question.type.name|default:row.get_section_display }} · {% if row.last_answer %}{% blocktranslate with a=row.last_answer|truncatechars:24 %}your answer {{ a }}{% endblocktranslate %}{% else %}{% translate "skipped" %}{% endif %}{% if row.wrong_count > 1 %} · {% blocktranslate with n=row.wrong_count %}missed {{ n }}×{% endblocktranslate %}{% endif %}{% if row.due_at %} · {% if row.due_at <= now %}<b>{% translate "review today" %}</b>{% else %}{% blocktranslate with d=row.due_at|date:"j M" %}next review {{ d }}{% endblocktranslate %}{% endif %}{% endif %}{% if row.right_streak %} · {% translate "1 of 2 right" %}{% endif %}</small>
               </span>
-              <span class="v523-chip">Fix <i class="bi bi-arrow-right"></i></span>
+              <span class="v523-chip">{% translate "Fix" %} <i class="bi bi-arrow-right"></i></span>
             </a>
           {% empty %}
-            <div class="v523-empty"><i class="bi bi-stars"></i><h3>Nothing left to fix.</h3><p>New mistakes appear here after your next practice test.</p></div>
+            <div class="v523-empty"><i class="bi bi-stars"></i><h3>{% translate "Nothing left to fix." %}</h3><p>{% translate "New mistakes appear here after your next practice test." %}</p></div>
           {% endfor %}
         </div>
       </article>
 
       {% if mistake_fixed %}
         <article class="v523-card v523-span-12 v523-reveal" style="--reveal-index:4">
-          <span class="v523-card-label">Fixed</span><h2>Recently fixed</h2>
+          <span class="v523-card-label">{% translate "Fixed" %}</span><h2>{% translate "Recently fixed" %}</h2>
           <div class="mk79-fixed">
             {% for row in mistake_fixed %}
-              <a href="{% url 'student_mistakes_drill_root' %}?mistake={{ row.pk }}"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ row.question.test.name|default:"Practice test" }} · Q{{ row.question.number }}<small>{{ row.question.type.name|default:row.get_section_display }}</small></a>
+              <a href="{% url 'student_mistakes_drill_root' %}?mistake={{ row.pk }}"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{{ row.question.test.name|default:_("Practice test") }} · Q{{ row.question.number }}<small>{{ row.question.type.name|default:row.get_section_display }}</small></a>
             {% endfor %}
           </div>
         </article>

@@ -1,0 +1,2722 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MakonBook\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Competitive games are being prepared. Coming soon."
+msgstr "Musobaqa oʻyinlari tayyorlanmoqda. Tez orada."
+
+msgid "Student workspace"
+msgstr "Oʻquvchi kabineti"
+
+msgid "Browse practice"
+msgstr "Test tanlash"
+
+msgid "Search"
+msgstr "Qidiruv"
+
+msgid "Notifications"
+msgstr "Bildirishnomalar"
+
+msgid "Study"
+msgstr "Oʻqish"
+
+msgid "Home"
+msgstr "Bosh sahifa"
+
+msgid "Mistakes"
+msgstr "Xatolar"
+
+msgid "Practice"
+msgstr "Mashq"
+
+msgid "Homework"
+msgstr "Uy vazifalari"
+
+msgid "Calendar"
+msgstr "Taqvim"
+
+msgid "Exams"
+msgstr "Imtihonlar"
+
+msgid "Tests"
+msgstr "Testlar"
+
+msgid "World"
+msgstr "World"
+
+msgid "UPCOMING"
+msgstr "TEZ ORADA"
+
+msgid "Learning spaces"
+msgstr "Taʼlim"
+
+msgid "Classrooms"
+msgstr "Sinflar"
+
+msgid "Vocabulary"
+msgstr "Lugʻat"
+
+msgid "AP Classes"
+msgstr "AP darslari"
+
+msgid "Progress"
+msgstr "Rivojlanish"
+
+msgid "Explore"
+msgstr "Boshqa boʻlimlar"
+
+msgid "Messages"
+msgstr "Xabarlar"
+
+msgid "Friends"
+msgstr "Doʻstlar"
+
+msgid "Support sessions"
+msgstr "Mentor darslari"
+
+msgid "Events"
+msgstr "Sinov imtihonlari"
+
+msgid "Placement Tests"
+msgstr "Daraja testlari"
+
+msgid "Question Bank"
+msgstr "Savollar banki"
+
+msgid "Ranking"
+msgstr "Reyting"
+
+msgid "Mentors"
+msgstr "Mentorlar"
+
+msgid "Admissions"
+msgstr "Qabul"
+
+msgid "More"
+msgstr "Yana"
+
+msgid "Universities"
+msgstr "Universitetlar"
+
+msgid "Help & Support"
+msgstr "Yordam"
+
+msgid "Account"
+msgstr "Hisob"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Settings"
+msgstr "Sozlamalar"
+
+msgid "Switch theme"
+msgstr "Mavzuni almashtirish"
+
+msgid "Log out"
+msgstr "Chiqish"
+
+msgid "Search pages, tests, classrooms, mentors…"
+msgstr "Sahifalar, testlar, sinflar, mentorlarni qidirish…"
+
+msgid "Close navigation"
+msgstr "Menyuni yopish"
+
+msgid "Open navigation"
+msgstr "Menyuni ochish"
+
+msgid "Collapse navigation"
+msgstr "Menyuni yigʻish"
+
+msgid "Start typing at least 2 characters."
+msgstr "Kamida 2 ta belgi kiriting."
+
+msgid "move"
+msgstr "tanlash"
+
+msgid "open"
+msgstr "ochish"
+
+msgid "close"
+msgstr "yopish"
+
+msgid "Deadlines, classroom updates and account activity."
+msgstr "Muddatlar, sinf yangiliklari va hisob faoliyati."
+
+msgid "Read all"
+msgstr "Hammasini oʻqish"
+
+msgid "No notifications yet."
+msgstr "Hozircha bildirishnoma yoʻq."
+
+msgid "New account notifications will appear here."
+msgstr "Yangi bildirishnomalar shu yerda chiqadi."
+
+#, python-format
+msgid "%(t)s ago"
+msgstr "%(t)s oldin"
+
+msgid "More features"
+msgstr "Boshqa boʻlimlar"
+
+msgid "Everything that is not in your main sidebar."
+msgstr "Asosiy menyuda boʻlmagan hamma narsa."
+
+msgid "Assigned SAT questions"
+msgstr "Berilgan SAT savollari"
+
+msgid "Teacher rating"
+msgstr "Oʻqituvchi reytingi"
+
+msgid "MakonBook teachers"
+msgstr "MakonBook oʻqituvchilari"
+
+msgid "Requirements, prices, SAT ranges"
+msgstr "Talablar, narxlar, SAT ballari"
+
+msgid "Step-by-step course"
+msgstr "Bosqichma-bosqich kurs"
+
+msgid "AI Assistant"
+msgstr "AI yordamchi"
+
+msgid "Planned"
+msgstr "Rejada"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Customize sidebar"
+msgstr "Menyuni sozlash"
+
+msgid ""
+"Drag items between sections, rename sections, or create your own. You can "
+"also drag directly in the expanded sidebar."
+msgstr ""
+"Bandlarni boʻlimlar orasida suring, boʻlimlarni qayta nomlang yoki "
+"oʻzingiznikini yarating. Ochiq menyuda ham surish mumkin."
+
+msgid "Reset"
+msgstr "Tiklash"
+
+msgid "Save layout"
+msgstr "Saqlash"
+
+msgid "Settings, not another profile page."
+msgstr "Sozlamalar"
+
+msgid ""
+"Appearance, workspace controls, maintenance, support and account links are "
+"kept separate from your personal information."
+msgstr "Til, koʻrinish, yordam va hisob — shaxsiy maʼlumotlardan alohida."
+
+msgid "Appearance"
+msgstr "Koʻrinish"
+
+msgid ""
+"Theme changes apply to the whole MakonBook workspace, including the sidebar."
+msgstr "Mavzu butun kabinetda, menyu bilan birga oʻzgaradi."
+
+msgid "Language"
+msgstr "Til"
+
+msgid ""
+"Menus, notifications and messages. Tests stay in English, like the SAT."
+msgstr ""
+"Menyu, bildirishnomalar va xabarlar. Testlar SATdagi kabi ingliz tilida "
+"qoladi."
+
+msgid "Save"
+msgstr "Saqlash"
+
+msgid "Language saved."
+msgstr "Til saqlandi."
+
+msgid "Color theme"
+msgstr "Rang mavzusi"
+
+msgid "System, Light or Dark"
+msgstr "Tizim, yorugʻ yoki qorongʻi"
+
+msgid "Sidebar layout"
+msgstr "Menyu"
+
+msgid "Reorder or hide optional navigation items."
+msgstr "Menyu bandlari tartibi va yashirish."
+
+msgid "App maintenance"
+msgstr "Texnik xizmat"
+
+msgid ""
+"Use these controls only when the interface is stuck or cached incorrectly."
+msgstr "Faqat interfeys qotib qolsa yoki notoʻgʻri koʻrinsa foydalaning."
+
+msgid "Reset local workspace data"
+msgstr "Mahalliy maʼlumotlarni tozalash"
+
+msgid ""
+"Clears sidebar layout and local UI preferences. Your server progress is not "
+"deleted."
+msgstr ""
+"Bu qurilmadagi menyu sozlamalarini tozalaydi. Natijalaringiz oʻchmaydi."
+
+msgid ""
+"Support lives here. Test-runner reporting stays inside tests, where question"
+" context can be attached automatically."
+msgstr ""
+"Yordam bilan aloqa. Savoldagi xato haqida testning oʻzidan xabar bering."
+
+msgid "Contact support"
+msgstr "Yordamga yozish"
+
+msgid "Email the MakonBook team"
+msgstr "MakonBook jamoasiga xat"
+
+msgid "Report a bug"
+msgstr "Xato haqida xabar berish"
+
+msgid "Describe the issue and optionally attach a screenshot or PDF"
+msgstr "Muammoni yozing, skrinshot yoki PDF qoʻshish mumkin"
+
+msgid "Suggest a feature"
+msgstr "Gʻoya taklif qilish"
+
+msgid "Tell us what MakonBook should do next and why it would help"
+msgstr "MakonBookga nima qoʻshish kerak va bu qanday yordam beradi"
+
+msgid "Platform version"
+msgstr "Platforma versiyasi"
+
+msgid "MakonBook on your phone"
+msgstr "MakonBook telefoningizda"
+
+msgid ""
+"Install it like an app and get notifications about homework, results and "
+"reminders."
+msgstr ""
+"Ilova sifatida oʻrnating va uy vazifalari, natijalar va eslatmalar haqida "
+"xabar oling."
+
+msgid "Notifications on this device"
+msgstr "Bu qurilmada bildirishnomalar"
+
+msgid "Checking…"
+msgstr "Tekshirilmoqda…"
+
+msgid "Install MakonBook"
+msgstr "MakonBookni oʻrnatish"
+
+msgid "An icon on your home screen, opens without the browser bar"
+msgstr "Bosh ekranda belgi, brauzer satrisiz ochiladi"
+
+msgid "Install on iPhone"
+msgstr "iPhonega oʻrnatish"
+
+msgid "Installed"
+msgstr "Oʻrnatilgan"
+
+msgid "You are using the MakonBook app."
+msgstr "Siz MakonBook ilovasidan foydalanyapsiz."
+
+msgid "Identity and security actions."
+msgstr "Profil va xavfsizlik."
+
+msgid "Name, email and account identity"
+msgstr "Ism, pochta va hisob maʼlumotlari"
+
+msgid "Family access code"
+msgstr "Oila kodi"
+
+msgid "Share private practice, term grades and attendance with a parent"
+msgstr "Ota-onangizga testlar, baholar va davomatni koʻrsating"
+
+msgid "Password & recovery"
+msgstr "Parol va tiklash"
+
+msgid "Reset your password using the verified recovery flow"
+msgstr "Tasdiqlangan pochta yoki telefon orqali parolni tiklash"
+
+msgid "Sign out of this device"
+msgstr "Bu qurilmadan chiqish"
+
+msgid "Install"
+msgstr "Oʻrnatish"
+
+msgid "Turn on"
+msgstr "Yoqish"
+
+msgid "MakonBook notifications are on"
+msgstr "MakonBook bildirishnomalari yoqildi"
+
+msgid "New homework, results and reminders will appear here."
+msgstr "Bu yerda yangi uy vazifalari, natijalar va eslatmalar chiqadi."
+
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "Assalomu alaykum, %(name)s!"
+
+msgid "See which questions you got right:"
+msgstr "Qaysi savollarga toʻgʻri javob berganingiz:"
+
+msgid "Dashboard"
+msgstr "Bosh sahifa"
+
+#, python-format
+msgid "Welcome back, %(name)s"
+msgstr "Xush kelibsiz, %(name)s"
+
+msgid "Set your SAT date."
+msgstr "SAT sanasini belgilang."
+
+#, python-format
+msgid "SAT on <strong>%(d)s</strong>."
+msgstr "SAT — <strong>%(d)s</strong>."
+
+#, python-format
+msgid "Target <strong>%(t)s</strong>."
+msgstr "Maqsad — <strong>%(t)s</strong>."
+
+#, python-format
+msgid "Dream university <strong>%(u)s</strong>."
+msgstr "Orzudagi universitet — <strong>%(u)s</strong>."
+
+msgid "Ready to begin"
+msgstr "Boshlashga tayyor"
+
+#, python-format
+msgid "%(a)s/%(b)s today"
+msgstr "bugun %(a)s/%(b)s"
+
+#, python-format
+msgid "Level %(l)s · %(x)s XP"
+msgstr "%(l)s-daraja · %(x)s XP"
+
+msgid "Start practicing"
+msgstr "Mashqni boshlang"
+
+#, python-format
+msgid "Best %(s)s"
+msgstr "Eng yaxshi: %(s)s"
+
+#, python-format
+msgid "%(n)s mastered"
+msgstr "%(n)s ta oʻzlashtirildi"
+
+#, python-format
+msgid "%(n)s joined"
+msgstr "%(n)s ta sinfda"
+
+msgid "Change SAT target score"
+msgstr "SAT maqsad ballini oʻzgartirish"
+
+#, python-format
+msgid "SAT target %(t)s"
+msgstr "SAT maqsadi %(t)s"
+
+#, python-format
+msgid "Current score %(s)s"
+msgstr "Hozirgi ball %(s)s"
+
+#, python-format
+msgid "%(a)s of %(b)s completed"
+msgstr "%(b)s tadan %(a)s tasi bajarildi"
+
+#, python-format
+msgid "%(a)s wrong / %(b)s answers"
+msgstr "%(a)s xato / %(b)s javob"
+
+msgid "in 8 weeks"
+msgstr "8 haftadan keyin"
+
+#, python-format
+msgid "by %(d)s"
+msgstr "%(d)s gacha"
+
+#, python-format
+msgid "now ~%(n)s"
+msgstr "hozir ~%(n)s"
+
+#, python-format
+msgid "target %(t)s"
+msgstr "maqsad %(t)s"
+
+#, python-format
+msgid "%(l)s learning · %(d)s due"
+msgstr "%(l)s ta oʻrganilmoqda · %(d)s ta takrorlash"
+
+#, python-format
+msgid "Level %(n)s"
+msgstr "%(n)s-daraja"
+
+#, python-format
+msgid "Best · %(n)s days"
+msgstr "Rekord · %(n)s kun"
+
+#, python-format
+msgid "Up to +%(n)s XP"
+msgstr "+%(n)s XP gacha"
+
+#, python-format
+msgid "Resets Monday · up to +%(n)s XP"
+msgstr "Dushanba kuni yangilanadi · +%(n)s XP gacha"
+
+#, python-format
+msgid "%(n)s unlocked"
+msgstr "%(n)s ta ochildi"
+
+msgid "Mako the panda. Press for another next step."
+msgstr "Mako panda. Keyingi qadam uchun bosing."
+
+msgid "Edit widgets"
+msgstr "Vidjetlarni sozlash"
+
+msgid "Register for an event"
+msgstr "Tadbirga yozilish"
+
+msgid "Get MakonBook notifications on this device"
+msgstr "MakonBook bildirishnomalarini shu qurilmada oling"
+
+msgid "New homework, exam results and reminders, without Telegram."
+msgstr "Yangi uy vazifalari, imtihon natijalari va eslatmalar — Telegramsiz."
+
+msgid "Turn off"
+msgstr "Oʻchirish"
+
+msgid "Not now"
+msgstr "Hozir emas"
+
+msgid "Continue learning"
+msgstr "Oʻqishni davom ettirish"
+
+msgid "SAT exam countdown"
+msgstr "SATgacha qolgan vaqt"
+
+msgid "Study streak"
+msgstr "Mashgʻulotlar seriyasi"
+
+msgid "Events & tests"
+msgstr "Tadbirlar va testlar"
+
+msgid "My courses"
+msgstr "Mening kurslarim"
+
+msgid "Deadlines"
+msgstr "Muddatlar"
+
+msgid "Dream university"
+msgstr "Orzudagi universitet"
+
+msgid "Roadmap"
+msgstr "Oʻquv rejasi"
+
+msgid "Weak topics"
+msgstr "Zaif mavzular"
+
+msgid "Score forecast"
+msgstr "Ball prognozi"
+
+msgid "SAT exam"
+msgstr "SAT imtihoni"
+
+msgid "days left"
+msgstr "kun qoldi"
+
+msgid "Date not set"
+msgstr "Sana tanlanmagan"
+
+msgid "Change date"
+msgstr "Sanani oʻzgartirish"
+
+msgid "Choose exam date"
+msgstr "Imtihon sanasini tanlash"
+
+msgid "Streak"
+msgstr "Seriya"
+
+msgid "Previous month"
+msgstr "Oldingi oy"
+
+msgid "Next month"
+msgstr "Keyingi oy"
+
+msgid "Mon"
+msgstr "Du"
+
+msgid "Tue"
+msgstr "Se"
+
+msgid "Wed"
+msgstr "Ch"
+
+msgid "Thu"
+msgstr "Pa"
+
+msgid "Fri"
+msgstr "Ju"
+
+msgid "Sat"
+msgstr "Sh"
+
+msgid "Sun"
+msgstr "Ya"
+
+msgid "Calendar days"
+msgstr "Taqvim kunlari"
+
+msgid "Today"
+msgstr "Bugun"
+
+msgid "Event registration"
+msgstr "Tadbirlarga yozilish"
+
+msgid "All events"
+msgstr "Barcha tadbirlar"
+
+msgid "Live & upcoming events"
+msgstr "Joriy va kelgusi tadbirlar"
+
+msgid "Check current SatMakon events"
+msgstr "SatMakonning joriy tadbirlarini koʻring"
+
+msgid "Browse"
+msgstr "Koʻrish"
+
+msgid "Mock exams"
+msgstr "Sinov imtihonlari"
+
+msgid "Open your available tests"
+msgstr "Mavjud testlaringizni oching"
+
+msgid "Open"
+msgstr "Ochish"
+
+msgid "Check your level"
+msgstr "Darajangizni tekshiring"
+
+msgid "Public placement tests"
+msgstr "Ochiq daraja testlari"
+
+msgid "Live schedules and registration statuses are shown on the Events page."
+msgstr "Jadval va yozilish holati Tadbirlar sahifasida."
+
+msgid "Retry what you missed"
+msgstr "Xatolarni qayta yeching"
+
+msgid "SAT Practice"
+msgstr "SAT mashqlari"
+
+msgid "Nothing urgent"
+msgstr "Shoshilinch narsa yoʻq"
+
+msgid "Your assignment queue is clear."
+msgstr "Barcha topshiriqlar bajarilgan."
+
+msgid "Edit"
+msgstr "Oʻzgartirish"
+
+msgid "Choose your dream university"
+msgstr "Orzudagi universitetni tanlang"
+
+msgid "Set a goal to begin tracking progress"
+msgstr "Rivojlanishni kuzatish uchun maqsad qoʻying"
+
+msgid "Your score appears after a graded test"
+msgstr "Ball tekshirilgan testdan keyin chiqadi"
+
+msgid "Open roadmap"
+msgstr "Rejani ochish"
+
+msgid "Complete SAT tests to discover your focus areas."
+msgstr ""
+"SAT testlarini yeching — bu yerda ishlash kerak boʻlgan mavzular chiqadi."
+
+msgid "Finish a Reading & Writing and a Math test to see your forecast."
+msgstr "Prognozni koʻrish uchun Reading & Writing va Math testlarini yeching."
+
+msgid "See progress"
+msgstr "Rivojlanishni koʻrish"
+
+msgid "View vocabulary"
+msgstr "Lugʻatni ochish"
+
+msgid "Classroom rating"
+msgstr "Sinf reytingi"
+
+msgid "Teacher assessments and rankings."
+msgstr "Oʻqituvchi baholari va reyting."
+
+msgid "Open rating"
+msgstr "Reytingni ochish"
+
+msgid "Dashboard widgets"
+msgstr "Bosh sahifa vidjetlari"
+
+msgid "PERSONALIZE YOUR WORKSPACE"
+msgstr "KABINETINGIZNI SOZLANG"
+
+msgid "Edit your widgets"
+msgstr "Vidjetlarni sozlang"
+
+msgid ""
+"Move cards into your preferred order and choose what stays visible. Nothing "
+"is deleted."
+msgstr ""
+"Kartalarni kerakli tartibda joylang va nima koʻrinishini tanlang. Hech narsa"
+" oʻchirilmaydi."
+
+msgid "Close editor"
+msgstr "Sozlashni yopish"
+
+msgid "Reset to default"
+msgstr "Standartga qaytarish"
+
+msgid "Save changes"
+msgstr "Saqlash"
+
+msgid "Close progression"
+msgstr "Yutuqlarni yopish"
+
+msgid "MAKONBOOK PROGRESSION"
+msgstr "MAKONBOOKDAGI YUTUQLAR"
+
+msgid "Your consistency, measured."
+msgstr "Muntazamligingiz raqamlarda."
+
+msgid "XP tracks learning activity. Academic SAT/AP scores stay separate."
+msgstr "XP oʻquv faolligini hisoblaydi. SAT/AP ballari alohida."
+
+msgid "Current streak"
+msgstr "Joriy seriya"
+
+msgid "Daily quests"
+msgstr "Kunlik vazifalar"
+
+msgid "Achievements"
+msgstr "Yutuqlar"
+
+msgid "Permanent milestones"
+msgstr "Doimiy marralar"
+
+msgid "TODAY"
+msgstr "BUGUN"
+
+msgid "Resets at midnight"
+msgstr "Yarim tunda yangilanadi"
+
+msgid "THIS WEEK"
+msgstr "SHU HAFTA"
+
+msgid "Weekly quests"
+msgstr "Haftalik vazifalar"
+
+msgid "MILESTONES"
+msgstr "MARRALAR"
+
+msgid "Unlocked"
+msgstr "Olindi"
+
+msgid "RECENT"
+msgstr "YAQINDA"
+
+msgid "XP activity"
+msgstr "XP harakatlari"
+
+msgid "Latest rewards"
+msgstr "Soʻnggi mukofotlar"
+
+msgid "Classroom"
+msgstr "Sinf"
+
+msgid "Start here"
+msgstr "Shu yerdan boshlang"
+
+msgid "Join a classroom"
+msgstr "Sinfga qoʻshiling"
+
+msgid "Open your classroom"
+msgstr "Sinfingizni oching"
+
+msgid "Tests unlock after classroom approval"
+msgstr "Testlar sinfga qabul qilingandan keyin ochiladi"
+
+msgid "No active roadmap"
+msgstr "Faol reja yoʻq"
+
+#, python-format
+msgid "Review for today (%(n)s)"
+msgstr "Bugungi takrorlash (%(n)s)"
+
+msgid "Review for today"
+msgstr "Bugungi takrorlash"
+
+#, python-format
+msgid "Only the %(n)s to fix"
+msgstr "Faqat tuzatilmaganlar (%(n)s)"
+
+msgid "Practice test"
+msgstr "Sinov testi"
+
+msgid "skipped"
+msgstr "oʻtkazib yuborilgan"
+
+msgid "review today"
+msgstr "bugun takrorlash"
+
+msgid "1 of 2 right"
+msgstr "2 tadan 1 tasi toʻgʻri"
+
+#, python-format
+msgid "your answer %(a)s"
+msgstr "javobingiz %(a)s"
+
+#, python-format
+msgid "missed %(n)s×"
+msgstr "%(n)s marta xato"
+
+#, python-format
+msgid "next review %(d)s"
+msgstr "keyingi takrorlash %(d)s"
+
+msgid "Fix"
+msgstr "Tuzatish"
+
+msgid "Fix what you got wrong."
+msgstr "Xatolaringizni tuzating."
+
+msgid ""
+"Every question you missed or skipped in a practice test lands here and comes"
+" back on its own: the next day after a wrong answer, three days after the "
+"first right one. Two right answers in a row fix it, and a fixed question "
+"gets one last check a week later."
+msgstr ""
+"Sinov testida xato qilgan yoki javob bermagan har bir savol shu yerga "
+"tushadi va oʻzi qaytib keladi: xatodan keyin ertasi kuni, birinchi toʻgʻri "
+"javobdan keyin uch kundan soʻng. Ketma-ket ikki toʻgʻri javob uni tuzatadi, "
+"bir haftadan keyin esa oxirgi tekshiruv boʻladi."
+
+msgid "Fix all mistakes"
+msgstr "Barcha xatolarni tuzatish"
+
+msgid "No mistakes yet."
+msgstr "Hozircha xatolar yoʻq."
+
+msgid ""
+"Finish a practice test and every question you miss or skip appears here, "
+"ready to retry."
+msgstr ""
+"Sinov testini yeching — xato yoki javobsiz qolgan har bir savol qayta "
+"yechish uchun shu yerda chiqadi."
+
+msgid "Open practice tests"
+msgstr "Sinov testlarini ochish"
+
+msgid "Mistake summary"
+msgstr "Xatolar xulosasi"
+
+msgid "To fix"
+msgstr "Tuzatish kerak"
+
+msgid "Fixed"
+msgstr "Tuzatildi"
+
+msgid "Reading & Writing"
+msgstr "Reading & Writing"
+
+msgid "Reading and Writing"
+msgstr "Reading and Writing"
+
+msgid "Math"
+msgstr "Math"
+
+msgid "By topic"
+msgstr "Mavzular boʻyicha"
+
+msgid "Where you slip"
+msgstr "Qayerda xato qilyapsiz"
+
+msgid "Everything is fixed. Use \"Fix all mistakes\" to check yourself again."
+msgstr ""
+"Hammasi tuzatildi. Oʻzingizni yana tekshirish uchun «Barcha xatolarni "
+"tuzatish»ni bosing."
+
+msgid "Nothing left to fix."
+msgstr "Tuzatadigan narsa qolmadi."
+
+msgid "New mistakes appear here after your next practice test."
+msgstr "Yangi xatolar keyingi sinov testidan soʻng shu yerda chiqadi."
+
+msgid "Recently fixed"
+msgstr "Yaqinda tuzatilganlar"
+
+msgid "Last check"
+msgstr "Oxirgi tekshiruv"
+
+msgid "Type your answer"
+msgstr "Javobingizni yozing"
+
+msgid "Previous"
+msgstr "Oldingi"
+
+msgid "Next"
+msgstr "Keyingi"
+
+msgid "Question visual"
+msgstr "Savol rasmi"
+
+msgid "Check answer"
+msgstr "Tekshirish"
+
+msgid "Nothing to retry here."
+msgstr "Bu yerda qayta yechadigan narsa yoʻq."
+
+msgid "Your mistakes from practice tests appear in Mistakes."
+msgstr "Sinov testlaridagi xatolar «Xatolar» boʻlimida chiqadi."
+
+msgid "Back to Mistakes"
+msgstr "Xatolarga qaytish"
+
+msgid "Fix this mistake"
+msgstr "Bu xatoni tuzatish"
+
+msgid "Open mistakes first, then ones you fixed once."
+msgstr "Avval tuzatilmaganlar, keyin bir marta tuzatilganlar."
+
+msgid "Questions whose day has come. Two right answers in a row fix one."
+msgstr ""
+"Takrorlash vaqti kelgan savollar. Ketma-ket ikki toʻgʻri javob savolni "
+"tuzatadi."
+
+msgid "Mistakes to fix"
+msgstr "Tuzatiladigan xatolar"
+
+msgid "Only the questions you have not fixed yet."
+msgstr "Faqat hali tuzatilmagan savollar."
+
+msgid "Topic drill"
+msgstr "Mavzu boʻyicha mashq"
+
+#, python-format
+msgid "%(n)s / page"
+msgstr "sahifada %(n)s"
+
+msgid "Your assigned work."
+msgstr "Sizning topshiriqlaringiz."
+
+msgid ""
+"Teacher assignments stay separate from normal practice. SAT homework can "
+"lock its required test mode and Anti-Cheat level without changing your "
+"regular <strong>/tests/</strong> preferences."
+msgstr ""
+"Oʻqituvchi topshiriqlari oddiy mashqlardan alohida. SAT uy vazifasi oʻz test"
+" rejimi va Anti-Cheat darajasini belgilashi mumkin, <strong>/tests/</strong>"
+" dagi odatiy sozlamalaringiz oʻzgarmaydi."
+
+msgid "to do"
+msgstr "bajarish kerak"
+
+msgid "Homework status"
+msgstr "Uy vazifasi holati"
+
+msgid "To do"
+msgstr "Bajarish kerak"
+
+msgid "Completed"
+msgstr "Bajarilgan"
+
+msgid "Search homework…"
+msgstr "Uy vazifalarini qidirish…"
+
+msgid "All classrooms"
+msgstr "Barcha sinflar"
+
+msgid "Homework type"
+msgstr "Uy vazifasi turi"
+
+msgid "All types"
+msgstr "Barcha turlar"
+
+msgid "Deadline"
+msgstr "Muddat"
+
+msgid "Any deadline"
+msgstr "Istalgan muddat"
+
+msgid "Overdue"
+msgstr "Muddati oʻtgan"
+
+msgid "Items per page"
+msgstr "Sahifada"
+
+msgid "Done"
+msgstr "Bajarildi"
+
+#, python-format
+msgid "Teacher: %(v)s"
+msgstr "Oʻqituvchi: %(v)s"
+
+msgid "Open the assignment to begin."
+msgstr "Boshlash uchun topshiriqni oching."
+
+#, python-format
+msgid "Anti-Cheat %(m)s"
+msgstr "Anti-Cheat: %(m)s"
+
+msgid "Homework pages"
+msgstr "Uy vazifasi sahifalari"
+
+msgid "Closed"
+msgstr "Yopilgan"
+
+msgid "Calculating…"
+msgstr "Hisoblanmoqda…"
+
+msgid "No deadline"
+msgstr "Muddatsiz"
+
+msgid "Open file · done"
+msgstr "Faylni ochish · bajarildi"
+
+msgid "Open file"
+msgstr "Faylni ochish"
+
+msgid "View submitted work"
+msgstr "Topshirilgan ishni koʻrish"
+
+msgid "Deadline closed"
+msgstr "Muddat tugadi"
+
+msgid "Continue assignment"
+msgstr "Topshiriqni davom ettirish"
+
+msgid "Submit completed work"
+msgstr "Bajarilgan ishni topshirish"
+
+msgid "Open assignment"
+msgstr "Topshiriqni ochish"
+
+msgid "No submitted homework yet."
+msgstr "Hozircha topshirilgan uy vazifalari yoʻq."
+
+msgid "You're clear."
+msgstr "Hammasi bajarilgan."
+
+msgid "Submitted assignments will stay here as your history."
+msgstr "Topshirilgan ishlar shu yerda tarix sifatida qoladi."
+
+msgid "No homework matches these filters."
+msgstr "Bu filtrlarga mos uy vazifasi yoʻq."
+
+msgid "SAT test"
+msgstr "SAT testi"
+
+msgid "Vocabulary practice"
+msgstr "Soʻz mashqi"
+
+msgid "Vocabulary quiz"
+msgstr "Soʻzlar testi"
+
+msgid "File"
+msgstr "Fayl"
+
+msgid "Not started"
+msgstr "Boshlanmagan"
+
+msgid "In progress"
+msgstr "Jarayonda"
+
+msgid "Submitted"
+msgstr "Topshirildi"
+
+msgid "Full Test"
+msgstr "Toʻliq test"
+
+msgid "Reading & Writing · Module 1"
+msgstr "Reading & Writing · 1-modul"
+
+msgid "Reading & Writing · Module 2"
+msgstr "Reading & Writing · 2-modul"
+
+msgid "Math · Module 1"
+msgstr "Math · 1-modul"
+
+msgid "Math · Module 2"
+msgstr "Math · 2-modul"
+
+msgid "Off"
+msgstr "oʻchiq"
+
+msgid "Standard"
+msgstr "standart"
+
+msgid "Strict"
+msgstr "qatʼiy"
+
+msgid "Word to meaning"
+msgstr "Soʻz → maʼno"
+
+msgid "Meaning to word"
+msgstr "Maʼno → soʻz"
+
+msgid "Mixed"
+msgstr "Aralash"
+
+msgid "Partly done"
+msgstr "Qisman"
+
+msgid "Not done"
+msgstr "Bajarilmagan"
+
+#, python-format
+msgid "+%(n)s more"
+msgstr "yana %(n)s"
+
+#, python-format
+msgid "Next %(n)s days"
+msgstr "Keyingi %(n)s kun"
+
+msgid "submitted"
+msgstr "topshirildi"
+
+#, python-format
+msgid "Nothing planned in the next %(n)s days."
+msgstr "Keyingi %(n)s kunda hech narsa rejalashtirilmagan."
+
+msgid "Make a new link? The old one stops working in every calendar app."
+msgstr "Yangi havola yaratilsinmi? Eskisi barcha taqvimlarda ishlamay qoladi."
+
+msgid "Copy"
+msgstr "Nusxalash"
+
+msgid "Copied"
+msgstr "Nusxalandi"
+
+msgid "Your week at a glance."
+msgstr "Haftangiz bir qarashda."
+
+msgid ""
+"Lessons, homework deadlines, mock exams, support lessons and SAT dates in "
+"one place. Add it to Google or Apple Calendar and it stays up to date by "
+"itself."
+msgstr ""
+"Darslar, uy vazifasi muddatlari, sinov imtihonlari, mentor darslari va SAT "
+"sanalari bir joyda. Uni Google yoki Apple Taqvimga qoʻshing — oʻzi "
+"yangilanib turadi."
+
+msgid "Month"
+msgstr "Oy"
+
+msgid "Legend"
+msgstr "Belgilar"
+
+msgid "What is coming up, day by day."
+msgstr "Kunma-kun nima kutmoqda."
+
+msgid "Add to your phone"
+msgstr "Telefonga qoʻshish"
+
+msgid ""
+"Your calendar app checks MakonBook a few times a day, so new homework and "
+"lesson changes appear by themselves. The link is personal: do not share it."
+msgstr ""
+"Taqvim ilovasi MakonBookni kuniga bir necha marta tekshiradi, shuning uchun "
+"yangi uy vazifalari va dars oʻzgarishlari oʻzi chiqadi. Havola shaxsiy — uni"
+" hech kimga bermang."
+
+msgid "Calendar link for other apps"
+msgstr "Boshqa ilovalar uchun taqvim havolasi"
+
+msgid "Shared the link by mistake? Make a new one"
+msgstr "Havolani adashib ulashdingizmi? Yangisini yarating"
+
+msgid "Lesson"
+msgstr "Dars"
+
+msgid "Homework deadline"
+msgstr "Uy vazifasi muddati"
+
+msgid "Mock exam"
+msgstr "Sinov imtihoni"
+
+msgid "Mid/Final exam"
+msgstr "Mid/Final imtihon"
+
+msgid "Support lesson"
+msgstr "Mentor darsi"
+
+msgid "SAT date"
+msgstr "SAT sanasi"
+
+msgid "Extra lesson"
+msgstr "Qoʻshimcha dars"
+
+msgid "No lesson (cancelled)"
+msgstr "Dars yoʻq (bekor qilingan)"
+
+msgid "The date in your goal"
+msgstr "Maqsadingizdagi sana"
+
+msgid "My SAT exam"
+msgstr "Mening SAT imtihonim"
+
+msgid "retake"
+msgstr "qayta topshirish"
+
+#, python-format
+msgid "%(n)s min"
+msgstr "%(n)s daqiqa"
+
+msgid ""
+"<strong>in the MakonBook app</strong>: bring your laptop with the app "
+"installed"
+msgstr ""
+"<strong>MakonBook ilovasida</strong>: ilova oʻrnatilgan noutbukingizni olib "
+"keling"
+
+#, python-format
+msgid "%(p)s%% · see the result →"
+msgstr "%(p)s%% · natijani koʻrish →"
+
+#, python-format
+msgid ""
+"When and where you write each exam. Results appear here after your teacher "
+"checks the papers and the manager publishes them. Exams are also in your <a "
+"href=\"%(calendar_url)s\">Calendar</a>."
+msgstr ""
+"Har bir imtihonni qachon va qayerda yozasiz. Natijalar oʻqituvchi ishlarni "
+"tekshirib, menejer eʼlon qilgandan keyin shu yerda chiqadi. Imtihonlar <a "
+"href=\"%(calendar_url)s\">taqvimingizda</a> ham bor."
+
+msgid "Mid-term and Final exams."
+msgstr "Oraliq va yakuniy imtihonlar."
+
+msgid "Add your e-mail to get exam results"
+msgstr "Imtihon natijalarini olish uchun pochtangizni qoʻshing"
+
+msgid "Confirm your e-mail for exam results"
+msgstr "Imtihon natijalari uchun pochtangizni tasdiqlang"
+
+msgid ""
+"When results are published we send them to your e-mail. We send a 6-digit "
+"code to check the address is yours."
+msgstr ""
+"Natijalar eʼlon qilinganda ularni pochtangizga yuboramiz. Manzil sizniki "
+"ekanini tekshirish uchun 6 xonali kod yuboramiz."
+
+msgid "E-mail"
+msgstr "Pochta"
+
+msgid "Send again"
+msgstr "Qayta yuborish"
+
+msgid "Send code"
+msgstr "Kod yuborish"
+
+msgid "6-digit code"
+msgstr "6 xonali kod"
+
+msgid "Code from the e-mail"
+msgstr "Xatdagi kod"
+
+msgid "Confirm"
+msgstr "Tasdiqlash"
+
+msgid "Install the MakonBook Exam app before the exam"
+msgstr "Imtihondan oldin MakonBook Exam ilovasini oʻrnating"
+
+msgid ""
+"You write this exam on your Windows laptop in the MakonBook Exam app. "
+"Install it at home and sign in once to check. Windows may say “Unknown "
+"publisher”: press “More info → Run anyway”. On the exam day close AnyDesk, "
+"TeamViewer, Zoom and similar programs, and do not connect a second screen."
+msgstr ""
+"Bu imtihonni Windows noutbukingizda MakonBook Exam ilovasida yozasiz. Uni "
+"uyda oʻrnating va tekshirish uchun bir marta kiring. Windows «Nomaʼlum "
+"nashriyotchi» deyishi mumkin — «Batafsil → Baribir ishga tushirish»ni "
+"bosing. Imtihon kuni AnyDesk, TeamViewer, Zoom va shunga oʻxshash "
+"dasturlarni yoping, ikkinchi ekranni ulamang."
+
+msgid "Download for Windows"
+msgstr "Windows uchun yuklab olish"
+
+msgid "Coming up"
+msgstr "Yaqinlashmoqda"
+
+msgid "Now"
+msgstr "Hozir"
+
+msgid "Upcoming"
+msgstr "Kelgusi"
+
+msgid "No exams planned for you yet."
+msgstr "Siz uchun hali imtihon rejalashtirilmagan."
+
+msgid "Past exams"
+msgstr "Oʻtgan imtihonlar"
+
+msgid "Retake: wait for your teacher"
+msgstr "Qayta topshirish: oʻqituvchini kuting"
+
+msgid "Waiting for results"
+msgstr "Natijalar kutilmoqda"
+
+msgid "Mid-term"
+msgstr "Mid-term"
+
+msgid "Final"
+msgstr "Final"
+
+msgid "Exam result"
+msgstr "Imtihon natijasi"
+
+#, python-format
+msgid "Published %(d)s."
+msgstr "%(d)s da eʼlon qilindi."
+
+#, python-format
+msgid "%(a)s of %(b)s correct"
+msgstr "%(b)s tadan %(a)s tasi toʻgʻri"
+
+#, python-format
+msgid "Question %(n)s: %(k)s"
+msgstr "%(n)s-savol: %(k)s"
+
+msgid "right"
+msgstr "toʻgʻri"
+
+msgid "wrong"
+msgstr "xato"
+
+#, python-format
+msgid "You asked for a re-check on %(d)s. Your teacher will answer here."
+msgstr ""
+"Siz %(d)s da qayta tekshirishni soʻradingiz. Oʻqituvchi shu yerda javob "
+"beradi."
+
+#, python-format
+msgid "Your request: “%(r)s”"
+msgstr "Soʻrovingiz: «%(r)s»"
+
+#, python-format
+msgid ""
+"You can ask your teacher to check your paper again once, until %(d)s. Write "
+"which question numbers and why."
+msgstr ""
+"Oʻqituvchidan ishingizni bir marta qayta tekshirishni soʻrashingiz mumkin — "
+"%(d)s gacha. Savol raqamlari va sababini yozing."
+
+#, python-format
+msgid "Re-checks could be requested until %(d)s."
+msgstr "Qayta tekshirishni %(d)s gacha soʻrash mumkin edi."
+
+msgid "Score"
+msgstr "Ball"
+
+msgid "Your score"
+msgstr "Ballingiz"
+
+msgid "SAT scale (approximate)"
+msgstr "SAT shkalasi (taxminan)"
+
+msgid "of 800 for this subject"
+msgstr "bu fan boʻyicha 800 dan"
+
+msgid "Right · wrong · skipped"
+msgstr "Toʻgʻri · xato · oʻtkazilgan"
+
+msgid "Question by question"
+msgstr "Savollar boʻyicha"
+
+msgid ""
+"Which question numbers you got right. The exam questions stay with your "
+"teacher; ask them to go through the ones you missed."
+msgstr ""
+"Qaysi raqamli savollarga toʻgʻri javob berganingiz. Savollarning oʻzi "
+"oʻqituvchida qoladi — xato qilganlaringizni tushuntirib berishini soʻrang."
+
+msgid "Think something was checked wrong?"
+msgstr "Biror narsa notoʻgʻri tekshirilgan deb oʻylaysizmi?"
+
+msgid "Your score was changed."
+msgstr "Ballingiz oʻzgartirildi."
+
+msgid "Your score stays the same."
+msgstr "Ballingiz oʻzgarmadi."
+
+msgid "e.g. Question 12: I wrote C on the paper, not B."
+msgstr "masalan: 12-savol — varaqqa B emas, C yozganman."
+
+msgid "Request a re-check"
+msgstr "Qayta tekshirishni soʻrash"
+
+#, python-format
+msgid "Target %(t)s"
+msgstr "Maqsad %(t)s"
+
+msgid "Set a baseline"
+msgstr "Birinchi testni yeching"
+
+#, python-format
+msgid "%(n)s point gap"
+msgstr "maqsadgacha %(n)s ball"
+
+#, python-format
+msgid "of %(n)s mastered"
+msgstr "%(n)s tadan oʻzlashtirildi"
+
+#, python-format
+msgid "%(n)s reviews"
+msgstr "%(n)s takrorlash"
+
+msgid "Your learning progress, not teacher rating."
+msgstr "Oʻqituvchi reytingi emas, oʻqishdagi rivojlanishingiz."
+
+msgid ""
+"SAT scores, weak skills, classroom completion and global vocabulary mastery "
+"live here. Teacher rating remains a separate Ranking feature."
+msgstr ""
+"Bu yerda SAT ballari, zaif koʻnikmalar, sinf topshiriqlarining bajarilishi "
+"va oʻzlashtirilgan soʻzlar. Oʻqituvchi reytingi alohida «Reyting» boʻlimida."
+
+msgid "Latest SAT"
+msgstr "Soʻnggi SAT"
+
+msgid "Best SAT"
+msgstr "Eng yaxshi SAT"
+
+msgid "Recall accuracy"
+msgstr "Takrorlash aniqligi"
+
+msgid "Where accuracy is leaking."
+msgstr "Ballar qayerda yoʻqolmoqda."
+
+msgid "Finish scored SAT work to generate weak-topic data."
+msgstr ""
+"Baholanadigan SAT testlarini yeching — bu yerda zaif mavzular chiqadi."
+
+msgid "Classroom progress"
+msgstr "Sinflardagi rivojlanish"
+
+msgid "Teacher-led completion."
+msgstr "Oʻqituvchi topshiriqlarining bajarilishi."
+
+msgid "No classroom progress rows yet."
+msgstr "Sinflar boʻyicha maʼlumot hali yoʻq."
+
+msgid "Recent scores"
+msgstr "Soʻnggi ballar"
+
+msgid "Scored SAT history"
+msgstr "SAT ballari tarixi"
+
+msgid "Open Tests"
+msgstr "Testlarni ochish"
+
+msgid "No scored SAT attempts yet."
+msgstr "Baholangan SAT urinishlari hali yoʻq."
+
+msgid "High confidence"
+msgstr "Yuqori aniqlik"
+
+msgid "Medium confidence"
+msgstr "Oʻrtacha aniqlik"
+
+msgid "Low confidence"
+msgstr "Past aniqlik"
+
+#, python-format
+msgid "R&amp;W %(e)s · Math %(m)s"
+msgstr "R&amp;W %(e)s · Math %(m)s"
+
+msgid "In 8 weeks"
+msgstr "8 haftadan keyin"
+
+#, python-format
+msgid "By your SAT, %(d)s"
+msgstr "SATingizgacha, %(d)s"
+
+#, python-format
+msgid "likely %(a)s–%(b)s"
+msgstr "ehtimol %(a)s–%(b)s"
+
+msgid "within reach"
+msgstr "erishsa boʻladi"
+
+#, python-format
+msgid "%(n)s points to go"
+msgstr "yana %(n)s ball"
+
+msgid "now · forecast range ·"
+msgstr "hozir · prognoz oraligʻi ·"
+
+msgid "target"
+msgstr "maqsad"
+
+#, python-format
+msgid ""
+"To reach %(t)s you need about +%(n)s points a week; now you gain +%(p)s. Fix"
+" your mistakes and take a full test every week."
+msgstr ""
+"%(t)s ga yetish uchun haftasiga taxminan +%(n)s ball kerak, hozir esa +%(p)s"
+" qoʻshyapsiz. Xatolarni tuzating va har hafta toʻliq test yeching."
+
+#, python-format
+msgid ""
+"To reach %(t)s you need about +%(n)s points a week; now you are not moving "
+"up yet. Fix your mistakes and take a full test every week."
+msgstr ""
+"%(t)s ga yetish uchun haftasiga taxminan +%(n)s ball kerak, hozircha esa "
+"oʻsish yoʻq. Xatolarni tuzating va har hafta toʻliq test yeching."
+
+msgid ""
+"You have scores in only one section. Finish a Math test (or a full test) and"
+" the forecast appears here."
+msgstr ""
+"Faqat bitta boʻlim boʻyicha ball bor. Math testini (yoki toʻliq testni) "
+"yeching — prognoz shu yerda chiqadi."
+
+msgid ""
+"You have scores in only one section. Finish a Reading & Writing test (or a "
+"full test) and the forecast appears here."
+msgstr ""
+"Faqat bitta boʻlim boʻyicha ball bor. Reading & Writing testini (yoki toʻliq"
+" testni) yeching — prognoz shu yerda chiqadi."
+
+msgid ""
+"Finish two or three practice tests and your forecast appears here: where "
+"your score is heading by your SAT date."
+msgstr ""
+"Ikki-uchta sinov testini yeching — bu yerda prognoz chiqadi: SAT sanasigacha"
+" ballingiz qayerga borayotgani."
+
+msgid "Forecast"
+msgstr "Prognoz"
+
+msgid "Where your SAT score is heading"
+msgstr "SAT ballingiz qayerga ketmoqda"
+
+msgid "Your SAT forecast"
+msgstr "SAT prognozingiz"
+
+msgid "Your pace"
+msgstr "Surʼatingiz"
+
+msgid "points a week"
+msgstr "haftasiga ball"
+
+msgid "Target"
+msgstr "Maqsad"
+
+msgid "At this pace you reach your target. Keep the rhythm."
+msgstr "Shu surʼatda maqsadingizga yetasiz. Ritmni saqlang."
+
+msgid "Set a target score in your goal to see how far you are."
+msgstr ""
+"Qancha qolganini koʻrish uchun maqsadingizda maqsad ballini belgilang."
+
+msgid ""
+"An estimate from your last practice tests, not an official score. It gets "
+"more accurate with every test."
+msgstr ""
+"Bu soʻnggi sinov testlari boʻyicha baho, rasmiy ball emas. Har bir test "
+"bilan aniqroq boʻladi."
+
+msgid "My decks"
+msgstr "Mening toʻplamlarim"
+
+#, python-format
+msgid "%(n)s learning"
+msgstr "%(n)s ta oʻrganilmoqda"
+
+msgid "words"
+msgstr "soʻz"
+
+msgid "mastered"
+msgstr "oʻzlashtirildi"
+
+msgid "due"
+msgstr "takrorlash"
+
+#, python-format
+msgid "%(n)s percent mastered"
+msgstr "%(n)s%% oʻzlashtirildi"
+
+#, python-format
+msgid "Show %(t)s"
+msgstr "%(t)s ni koʻrsatish"
+
+#, python-format
+msgid "%(n)s decks"
+msgstr "%(n)s ta toʻplam"
+
+#, python-format
+msgid "%(n)s words"
+msgstr "%(n)s ta soʻz"
+
+msgid "Add"
+msgstr "Qoʻshish"
+
+#, python-format
+msgid "%(n)s pts"
+msgstr "%(n)s ball"
+
+msgid "Start learning to rank"
+msgstr "Reytingga kirish uchun oʻrganishni boshlang"
+
+#, python-format
+msgid "Top %(n)s%%"
+msgstr "Top %(n)s%%"
+
+msgid "No ranked learners yet"
+msgstr "Reytingda hali hech kim yoʻq"
+
+#, python-format
+msgid "%(n)s active learners"
+msgstr "%(n)s ta faol oʻquvchi"
+
+#, python-format
+msgid "+%(n)s pts"
+msgstr "+%(n)s ball"
+
+#, python-format
+msgid "Master %(n)s words today"
+msgstr "Bugun %(n)s ta soʻz oʻzlashtiring"
+
+msgid "Complete for today"
+msgstr "Bugunga bajarildi"
+
+#, python-format
+msgid "%(n)s to go"
+msgstr "yana %(n)s ta"
+
+#, python-format
+msgid "%(a)s / %(b)s mastered today"
+msgstr "bugun %(a)s / %(b)s oʻzlashtirildi"
+
+msgid "Review today to start a streak"
+msgstr "Seriyani boshlash uchun bugun takrorlang"
+
+#, python-format
+msgid "%(n)s-day streak"
+msgstr "%(n)s kunlik seriya"
+
+#, python-format
+msgid "%(a)s to %(b)s-day badge"
+msgstr "%(b)s kunlik nishongacha %(a)s"
+
+#, python-format
+msgid "%(a)s words · %(b)s due"
+msgstr "%(a)s ta soʻz · %(b)s ta takrorlash"
+
+msgid "Library"
+msgstr "Kutubxona"
+
+msgid "cards waiting for you today"
+msgstr "ta karta bugun sizni kutmoqda"
+
+msgid "Start a deck to build your queue"
+msgstr "Navbat paydo boʻlishi uchun toʻplamni boshlang"
+
+msgid "Start studying"
+msgstr "Oʻrganishni boshlash"
+
+msgid "Choose a deck"
+msgstr "Toʻplamni tanlang"
+
+msgid ""
+"Back the next day after a miss, three days after the first right answer, and"
+" a week after you master it."
+msgstr ""
+"Xatodan keyin ertasi kuni, birinchi toʻgʻri javobdan keyin uch kundan soʻng "
+"va soʻz oʻzlashtirilgach bir haftadan keyin qaytadi."
+
+msgid "Review words"
+msgstr "Soʻzlarni takrorlash"
+
+msgid "Your decks"
+msgstr "Toʻplamlaringiz"
+
+msgid "Deck carousel controls"
+msgstr "Toʻplamlarni almashtirish"
+
+msgid "Previous deck"
+msgstr "Oldingi toʻplam"
+
+msgid "Next deck"
+msgstr "Keyingi toʻplam"
+
+msgid "Ready to study"
+msgstr "Oʻrganishga tayyor"
+
+msgid "Deck progress"
+msgstr "Toʻplam rivoji"
+
+msgid "Open deck"
+msgstr "Toʻplamni ochish"
+
+msgid "Study now"
+msgstr "Hozir oʻrganish"
+
+msgid "Build your vocabulary shelf."
+msgstr "Soʻzlar javoningizni yarating."
+
+msgid ""
+"Add an official MakonBook set or create a private deck with your own words."
+msgstr ""
+"MakonBookning rasmiy toʻplamini qoʻshing yoki oʻz soʻzlaringiz bilan shaxsiy"
+" toʻplam yarating."
+
+msgid "Browse library"
+msgstr "Kutubxonani koʻrish"
+
+msgid "Create deck"
+msgstr "Toʻplam yaratish"
+
+msgid "New"
+msgstr "Yangi"
+
+msgid "deck"
+msgstr "toʻplam"
+
+msgid "Choose deck"
+msgstr "Toʻplamni tanlash"
+
+msgid "Study modes"
+msgstr "Mashgʻulot rejimlari"
+
+msgid "Pick the type of recall you want, then choose a deck."
+msgstr "Takrorlash usulini, keyin toʻplamni tanlang."
+
+msgid "Memory Layers"
+msgstr "Xotira qatlamlari"
+
+msgid "Flip, recall, repeat"
+msgstr "Aylantiring, eslang, takrorlang"
+
+msgid "Animated Immersion"
+msgstr "Animatsion shoʻngʻish"
+
+msgid "Meaning and example in guided steps"
+msgstr "Maʼno va misol qadamma-qadam"
+
+msgid "Word Bounce"
+msgstr "Soʻzni yigʻing"
+
+msgid "Rebuild the word from memory"
+msgstr "Soʻzni xotiradan tiklang"
+
+msgid "Meaning Match"
+msgstr "Maʼnoni toping"
+
+msgid "Choose the precise definition"
+msgstr "Aniq taʼrifni tanlang"
+
+msgid "Your progress"
+msgstr "Rivojlanishingiz"
+
+msgid "Only saved personal-deck reviews are counted here."
+msgstr ""
+"Bu yerda faqat shaxsiy toʻplamlardagi saqlangan takrorlashlar hisoblanadi."
+
+msgid "View decks"
+msgstr "Toʻplamlarni koʻrish"
+
+msgid "From the MakonBook Library"
+msgstr "MakonBook kutubxonasidan"
+
+msgid "Add a ready-made deck without leaving this page."
+msgstr "Bu sahifadan chiqmasdan tayyor toʻplam qoʻshing."
+
+msgid "Browse all"
+msgstr "Hammasini koʻrish"
+
+msgid "Official"
+msgstr "Rasmiy"
+
+msgid "Vocabulary rank"
+msgstr "Soʻzlar reytingi"
+
+msgid "Daily challenge"
+msgstr "Kunlik vazifa"
+
+msgid "This week"
+msgstr "Shu hafta"
+
+msgid "Leaderboard"
+msgstr "Yetakchilar"
+
+msgid "Complete reviews to start the board."
+msgstr "Jadvalga kirish uchun soʻzlarni takrorlang."
+
+msgid "You"
+msgstr "Siz"
+
+msgid "Study mode"
+msgstr "Mashgʻulot rejimi"
+
+msgid "Pick the deck you want to use."
+msgstr "Toʻplamni tanlang."
+
+msgid "No decks yet."
+msgstr "Hozircha toʻplamlar yoʻq."
+
+msgid "Add a library deck first."
+msgstr "Avval kutubxonadan toʻplam qoʻshing."
+
+msgid "Open Library"
+msgstr "Kutubxonani ochish"
+
+msgid "Complete 5 learning activities"
+msgstr "5 ta oʻquv faoliyatini bajaring"
+
+msgid "Review 10 vocabulary cards"
+msgstr "10 ta soʻz kartasini takrorlang"
+
+msgid "Master 3 vocabulary words"
+msgstr "3 ta soʻzni oʻzlashtiring"
+
+msgid "Complete 25 learning activities"
+msgstr "25 ta oʻquv faoliyatini bajaring"
+
+msgid "Review 50 vocabulary cards"
+msgstr "50 ta soʻz kartasini takrorlang"
+
+msgid "Master 15 vocabulary words"
+msgstr "15 ta soʻzni oʻzlashtiring"
+
+msgid "Starter"
+msgstr "Boshlovchi"
+
+msgid "Learner"
+msgstr "Oʻrganuvchi"
+
+msgid "Scholar"
+msgstr "Bilimdon"
+
+msgid "Strategist"
+msgstr "Strateg"
+
+msgid "Specialist"
+msgstr "Mutaxassis"
+
+msgid "Expert"
+msgstr "Ekspert"
+
+msgid "Master"
+msgstr "Usta"
+
+msgid "First Step"
+msgstr "Birinchi qadam"
+
+msgid "Earn your first MakonBook XP."
+msgstr "MakonBookda birinchi XP ni oling."
+
+msgid "Momentum"
+msgstr "Shijoat"
+
+msgid "Earn 500 MakonBook XP."
+msgstr "MakonBookda 500 XP toʻplang."
+
+msgid "Four Digits"
+msgstr "Toʻrt xonali"
+
+msgid "Earn 1,000 MakonBook XP."
+msgstr "MakonBookda 1000 XP toʻplang."
+
+msgid "Reach MakonBook Level 5."
+msgstr "MakonBookda 5-darajaga yeting."
+
+msgid "Double Digits"
+msgstr "Ikki xonali daraja"
+
+msgid "Reach MakonBook Level 10."
+msgstr "MakonBookda 10-darajaga yeting."
+
+msgid "Three-Day Spark"
+msgstr "Uch kunlik uchqun"
+
+msgid "Stay active for 3 days in a row."
+msgstr "Ketma-ket 3 kun faol boʻling."
+
+msgid "Week Warrior"
+msgstr "Hafta qahramoni"
+
+msgid "Stay active for 7 days in a row."
+msgstr "Ketma-ket 7 kun faol boʻling."
+
+msgid "Month of Momentum"
+msgstr "Bir oylik shijoat"
+
+msgid "Reach a 30-day learning streak."
+msgstr "30 kunlik oʻqish seriyasiga yeting."
+
+msgid "Word Builder"
+msgstr "Soʻz yigʻuvchi"
+
+msgid "Master 10 vocabulary words."
+msgstr "10 ta soʻzni oʻzlashtiring."
+
+msgid "Lexicon Builder"
+msgstr "Leksika bilimdoni"
+
+msgid "Master 50 vocabulary words."
+msgstr "50 ta soʻzni oʻzlashtiring."
+
+msgid "Century of Words"
+msgstr "Yuz soʻz"
+
+msgid "Master 100 vocabulary words."
+msgstr "100 ta soʻzni oʻzlashtiring."
+
+msgid "Quest Habit"
+msgstr "Vazifa odati"
+
+msgid "Complete 5 MakonBook quests."
+msgstr "MakonBookda 5 ta vazifani bajaring."
+
+msgid "Quest Regular"
+msgstr "Doimiy ishtirokchi"
+
+msgid "Complete 25 MakonBook quests."
+msgstr "MakonBookda 25 ta vazifani bajaring."
+
+msgid "Started a vocabulary word"
+msgstr "Yangi soʻz boshlandi"
+
+msgid "Mastered a vocabulary word"
+msgstr "Soʻz oʻzlashtirildi"
+
+msgid "Correct"
+msgstr "Toʻgʻri"
+
+msgid "Not quite"
+msgstr "Unchalik emas"
+
+msgid "Correct answer: "
+msgstr "Toʻgʻri javob: "
+
+msgid "Choose or type an answer first."
+msgstr "Avval javobni tanlang yoki yozing."
+
+msgid "Check failed"
+msgstr "Tekshirib boʻlmadi"
+
+msgid "Could not check this answer. Try again."
+msgstr "Javobni tekshirib boʻlmadi. Qayta urinib koʻring."
+
+msgid "Hidden"
+msgstr "Yashirin"
+
+msgid "Visible"
+msgstr "Koʻrinadi"
+
+msgid "Drag to reorder, or use the arrows"
+msgstr "Sudrab olib boring yoki strelkalardan foydalaning"
+
+msgid "Move up"
+msgstr "Yuqoriga"
+
+msgid "Move down"
+msgstr "Pastga"
+
+msgid "Your SAT exam date"
+msgstr "SAT imtihoningiz sanasi"
+
+msgid "Turn on notifications"
+msgstr "Bildirishnomalarni yoqish"
+
+msgid ""
+"On iPhone, first add MakonBook to the Home Screen, then turn notifications "
+"on there."
+msgstr ""
+"iPhoneda avval MakonBookni bosh ekranga qoʻshing, keyin u yerda "
+"bildirishnomalarni yoqing."
+
+msgid "This browser cannot show notifications."
+msgstr "Bu brauzer bildirishnomalarni koʻrsata olmaydi."
+
+msgid "Notifications are blocked for MakonBook in the browser settings."
+msgstr "MakonBook bildirishnomalari brauzer sozlamalarida bloklangan."
+
+msgid "Notifications are on for this device."
+msgstr "Bu qurilmada bildirishnomalar yoqilgan."
+
+msgid "Notifications are off on this device."
+msgstr "Bu qurilmada bildirishnomalar oʻchirilgan."
+
+msgid "Could not turn notifications on. Try again."
+msgstr "Bildirishnomalarni yoqib boʻlmadi. Qayta urinib koʻring."
+
+msgid "Notifications are not available here."
+msgstr "Bu yerda bildirishnomalar mavjud emas."
+
+msgid "Duel challenge"
+msgstr "Duelga chaqiruv"
+
+msgid "FRIEND CHALLENGE"
+msgstr "DOʻSTDAN CHAQIRUV"
+
+msgid "REMATCH REQUEST"
+msgstr "QAYTA OʻYIN TAKLIFI"
+
+msgid "<span data-challenge-name>Friend</span> wants a duel"
+msgstr "<span data-challenge-name>Friend</span> sizni duelga chaqirmoqda"
+
+msgid "Accept"
+msgstr "Qabul qilish"
+
+msgid "SAT test day"
+msgstr "SAT kuni"
+
+#, python-format
+msgid "Step %(n)s"
+msgstr "%(n)s-qadam"
+
+msgid "Your SAT plan preview"
+msgstr "SAT rejangiz"
+
+msgid "Your SAT plan"
+msgstr "SAT rejangiz"
+
+msgid "Target score"
+msgstr "Maqsad ball"
+
+msgid "Exam date"
+msgstr "Imtihon sanasi"
+
+msgid "Days to prepare"
+msgstr "Tayyorgarlik kunlari"
+
+msgid ""
+"Students with a written target, a dream university and a fixed exam date "
+"practice more often. Your card fills in as you go."
+msgstr ""
+"Maqsadi, orzudagi universiteti va imtihon sanasi yozilgan oʻquvchilar "
+"koʻproq shugʻullanadi. Karta jarayonda toʻldiriladi."
+
+msgid "MAKONBOOK · YOUR SAT PLAN"
+msgstr "MAKONBOOK · SAT REJANGIZ"
+
+msgid "Close goal setup"
+msgstr "Maqsad sozlamasini yopish"
+
+msgid "EDIT YOUR SAT PLAN"
+msgstr "SAT REJASINI OʻZGARTIRISH"
+
+msgid "What should we call you?"
+msgstr "Ismingiz nima?"
+
+msgid ""
+"Your teachers and classmates will see your real name. Your login and "
+"password stay unchanged."
+msgstr ""
+"Oʻqituvchilar va sinfdoshlaringiz haqiqiy ismingizni koʻradi. Login va parol"
+" oʻzgarmaydi."
+
+msgid "First name"
+msgstr "Ism"
+
+msgid "Last name"
+msgstr "Familiya"
+
+msgid "Pick your target score."
+msgstr "Maqsad ballingizni tanlang."
+
+msgid "You can change it any time from your dashboard."
+msgstr "Uni istalgan vaqtda bosh sahifada oʻzgartirish mumkin."
+
+msgid "Your target SAT score"
+msgstr "SAT maqsad ballingiz"
+
+msgid "1200: Solid foundation"
+msgstr "1200: mustahkam poydevor"
+
+msgid "Opens many universities"
+msgstr "Koʻp universitetlarga yoʻl ochadi"
+
+msgid "1350: Competitive"
+msgstr "1350: raqobatbardosh"
+
+msgid "Strong scholarship chances"
+msgstr "Grant olish imkoniyati yuqori"
+
+msgid "1450: Highly competitive"
+msgstr "1450: juda raqobatbardosh"
+
+msgid "Top 100 universities"
+msgstr "Top-100 universitetlar"
+
+msgid "1520: Ambitious target"
+msgstr "1520: katta maqsad"
+
+msgid "For highly selective institutions"
+msgstr "Eng saralovchi oliygohlar uchun"
+
+msgid "Your personal SAT target"
+msgstr "Shaxsiy SAT maqsadingiz"
+
+msgid "Find your dream university."
+msgstr "Orzudagi universitetingizni toping."
+
+msgid ""
+"Spin the globe or search the list. Choose from the actual MakonBook "
+"university catalogue."
+msgstr ""
+"Globusni aylantiring yoki roʻyxatdan qidiring. MakonBook universitetlar "
+"katalogidan tanlang."
+
+msgid "Interactive globe with university locations"
+msgstr "Universitetlar joylashgan interaktiv globus"
+
+msgid "Zoom in"
+msgstr "Yaqinlashtirish"
+
+msgid "Zoom out"
+msgstr "Uzoqlashtirish"
+
+msgid "Drag to spin, scroll to zoom, tap a university marker."
+msgstr ""
+"Aylantirish uchun torting, kattalashtirish uchun aylantiring, universitet "
+"belgisini bosing."
+
+msgid "Choose your university"
+msgstr "Universitetni tanlang"
+
+msgid "Search universities or countries"
+msgstr "Universitet yoki mamlakatni qidirish"
+
+msgid "Search universities"
+msgstr "Universitetlarni qidirish"
+
+msgid "University (accessible list)"
+msgstr "Universitet (roʻyxat)"
+
+msgid "University not listed"
+msgstr "Universitet roʻyxatda yoʻq"
+
+msgid "University name"
+msgstr "Universitet nomi"
+
+msgid "Country"
+msgstr "Mamlakat"
+
+msgid "Reference SAT score"
+msgstr "Moʻljal SAT bali"
+
+msgid "When is your SAT?"
+msgstr "SATingiz qachon?"
+
+msgid ""
+"Pick an official SAT administration. Your dashboard will count down to the "
+"exam."
+msgstr ""
+"Rasmiy SAT sanasini tanlang. Bosh sahifada imtihongacha qolgan vaqt "
+"koʻrinadi."
+
+msgid "Official SAT date"
+msgstr "Rasmiy SAT sanasi"
+
+msgid "Personalize your weekly study pace"
+msgstr "Haftalik surʼatingizni sozlang"
+
+msgid "Daily study minutes"
+msgstr "Kunlik mashgʻulot daqiqalari"
+
+msgid "Days per week"
+msgstr "Haftada necha kun"
+
+msgid "You’re all set,"
+msgstr "Hammasi tayyor,"
+
+msgid "student."
+msgstr "oʻquvchi."
+
+msgid "Your personal SAT plan is ready."
+msgstr "Shaxsiy SAT rejangiz tayyor."
+
+msgid "Open Practice after saving →"
+msgstr "Saqlagach mashqlarni ochish →"
+
+msgid "← Back"
+msgstr "← Orqaga"
+
+msgid "Cancel"
+msgstr "Bekor qilish"
+
+msgid "You can update your plan later."
+msgstr "Rejani keyinroq oʻzgartirish mumkin."
+
+msgid "Continue →"
+msgstr "Davom etish →"
+
+msgid "Open my dashboard →"
+msgstr "Bosh sahifani ochish →"
+
+msgid "Other university"
+msgstr "Boshqa universitet"
+
+msgid "Choose a date"
+msgstr "Sanani tanlang"
+
+msgid "Student"
+msgstr "Oʻquvchi"
+
+msgid "Step {n}"
+msgstr "{n}-qadam"
+
+msgid "Step {a} of {b}"
+msgstr "{b} tadan {a}-qadam"
+
+msgid ""
+"Target {score}, dream university {university}, and {days} days to prepare. "
+"Your first practice test will show your real starting score."
+msgstr ""
+"Maqsad {score}, orzudagi universitet {university}, tayyorgarlik uchun {days}"
+" kun. Birinchi sinov testi haqiqiy boshlangʻich ballingizni koʻrsatadi."
+
+msgid "Your SAT plan is ready"
+msgstr "SAT rejangiz tayyor"
+
+msgid "Finish setup →"
+msgstr "Yakunlash →"
+
+msgid "SAT exam date"
+msgstr "SAT imtihoni sanasi"
+
+msgid ""
+"The SAT score you are working towards. Your dashboard progress is measured "
+"against it."
+msgstr ""
+"Siz intilayotgan SAT bali. Bosh sahifadagi rivojlanish shunga nisbatan "
+"hisoblanadi."
+
+msgid ""
+"Choose from the QS World University Rankings list, or enter a university "
+"that is not listed."
+msgstr ""
+"QS World University Rankings roʻyxatidan tanlang yoki roʻyxatda yoʻq "
+"universitetni kiriting."
+
+msgid "Pick an official SAT date. Your countdown and weekly plan follow it."
+msgstr ""
+"Rasmiy SAT sanasini tanlang. Qolgan vaqt va haftalik reja shunga qarab "
+"tuziladi."
+
+msgid "Enter your first and last name (at least 2 letters each)."
+msgstr "Ism va familiyangizni kiriting (har biri kamida 2 harf)."
+
+msgid "Saving…"
+msgstr "Saqlanmoqda…"
+
+msgid "Could not save your name. Try again."
+msgstr "Ismni saqlab boʻlmadi. Qayta urinib koʻring."
+
+msgid "Network error. Check your connection and try again."
+msgstr "Tarmoq xatosi. Ulanishni tekshirib, qayta urinib koʻring."
+
+msgid "Choose a SAT score from 400 to 1600, in steps of 10."
+msgstr "400 dan 1600 gacha, 10 qadam bilan SAT ballini tanlang."
+
+msgid "Choose a university from the catalogue."
+msgstr "Katalogdan universitet tanlang."
+
+msgid "Enter the {field}."
+msgstr "Kiriting: {field}."
+
+msgid "university name"
+msgstr "universitet nomi"
+
+msgid "country"
+msgstr "mamlakat"
+
+msgid "SAT reference score"
+msgstr "moʻljal SAT bali"
+
+msgid "Your target must be at least the university SAT reference ({sat})."
+msgstr ""
+"Maqsad universitetning SAT moʻljalidan ({sat}) past boʻlmasligi kerak."
+
+msgid "Choose an official SAT administration date."
+msgstr "Rasmiy SAT sanasini tanlang."
+
+msgid "Choose 15–360 study minutes and 1–7 days per week."
+msgstr "Kuniga 15–360 daqiqa va haftasiga 1–7 kun tanlang."
+
+msgid "Please save your name first."
+msgstr "Avval ismingizni saqlang."
+
+msgid "Please review this step."
+msgstr "Bu qadamni tekshiring."
+
+msgid "Whole world"
+msgstr "Butun dunyo"
+
+msgid "USA"
+msgstr "AQSh"
+
+msgid "UK"
+msgstr "Buyuk Britaniya"
+
+msgid "Europe"
+msgstr "Yevropa"
+
+msgid "Asia"
+msgstr "Osiyo"
+
+msgid "Oceania"
+msgstr "Okeaniya"
+
+msgid "Americas"
+msgstr "Amerika"
+
+msgid "Middle East & Central Asia"
+msgstr "Yaqin Sharq va Markaziy Osiyo"
+
+msgid "Africa"
+msgstr "Afrika"
+
+msgid "{a} of {b} shown"
+msgstr "{b} tadan {a} tasi koʻrsatilgan"
+
+msgid "My university is not listed"
+msgstr "Universitetim roʻyxatda yoʻq"
+
+msgid "Enter it manually"
+msgstr "Qoʻlda kiriting"
+
+msgid "No matching universities. Try another country or name."
+msgstr "Mos universitet topilmadi. Boshqa mamlakat yoki nomni sinab koʻring."
+
+msgid "Average SAT (verified): "
+msgstr "Oʻrtacha SAT (tasdiqlangan): "
+
+msgid "Map marker: approximate city location, not the exact campus"
+msgstr "Xaritadagi belgi: shaharning taxminiy joyi, kampusning oʻzi emas"
+
+msgid "{n} days to prepare"
+msgstr "tayyorgarlikka {n} kun"
+
+msgid "provisional date"
+msgstr "taxminiy sana"
+
+msgid ""
+"The next SAT dates have not been announced yet. You can save your plan now "
+"and add the date later."
+msgstr ""
+"Keyingi SAT sanalari hali eʼlon qilinmagan. Rejani hozir saqlang, sanani "
+"keyinroq qoʻshing."
+
+msgid ""
+"University globe: drag to rotate. Select a marker or choose a university "
+"from the list."
+msgstr ""
+"Universitetlar globusi: aylantirish uchun torting. Belgini yoki roʻyxatdan "
+"universitetni tanlang."
+
+msgid "Due within 24 hours."
+msgstr "Muddat — 24 soat ichida."
+
+#, python-format
+msgid "Next deadline · %(when)s"
+msgstr "Eng yaqin muddat · %(when)s"
+
+#, python-format
+msgid "Practise %(topic)s"
+msgstr "%(topic)s ni mashq qiling"
+
+#, python-format
+msgid "%(accuracy)s%% correct over %(total)s %(section)s answers."
+msgstr "%(section)s boʻyicha %(total)s javobdan %(accuracy)s%% toʻgʻri."
+
+msgid "Review vocabulary"
+msgstr "Soʻzlarni takrorlang"
+
+msgid "Learn new words"
+msgstr "Yangi soʻzlarni oʻrganing"
+
+msgid "Set your SAT goal"
+msgstr "SAT maqsadingizni qoʻying"
+
+msgid "A target score and date let MakonBook plan your weeks."
+msgstr "Maqsad ball va sana bilan MakonBook haftalaringizni rejalashtiradi."
+
+msgid "Your teacher's tests and homework unlock after approval."
+msgstr "Oʻqituvchi testlari va uy vazifalari tasdiqlangandan keyin ochiladi."
+
+msgid "Finish today's quests"
+msgstr "Bugungi vazifalarni bajaring"
+
+#, python-format
+msgid "%(done)s/%(total)s done today."
+msgstr "Bugun %(done)s/%(total)s bajarildi."
+
+#, python-format
+msgid "Level %(level)s unlocked!"
+msgstr "%(level)s-daraja ochildi!"
+
+#, python-format
+msgid "You reached %(title)s today. Keep the momentum going."
+msgstr "Bugun «%(title)s» darajasiga yetdingiz. Surʼatni yoʻqotmang."
+
+msgid "A deadline is close"
+msgstr "Muddat yaqin"
+
+#, python-format
+msgid "“%(title)s” is due within 24 hours. Let's get it done first."
+msgstr ""
+"«%(title)s» 24 soat ichida topshirilishi kerak. Avval shuni bajaraylik."
+
+msgid "All daily quests done!"
+msgstr "Kunlik vazifalar bajarildi!"
+
+msgid "Every quest for today is complete. Anything extra is a bonus."
+msgstr "Bugungi barcha vazifalar bajarildi. Qolgani — bonus."
+
+#, python-format
+msgid "Keep your %(n)s-day streak"
+msgstr "%(n)s kunlik seriyani saqlang"
+
+msgid "One short session today keeps your streak alive."
+msgstr "Bugun bitta qisqa mashgʻulot seriyani saqlab qoladi."
+
+#, python-format
+msgid "Let's fix %(topic)s"
+msgstr "Keling, %(topic)s ni tuzatamiz"
+
+#, python-format
+msgid ""
+"It is your lowest topic right now at %(accuracy)s%% correct. A focused round"
+" helps most."
+msgstr ""
+"Hozir bu eng zaif mavzuingiz: %(accuracy)s%% toʻgʻri. Alohida mashq eng koʻp"
+" yordam beradi."
+
+msgid "Hi, I'm Mako!"
+msgstr "Salom, men Makoman!"
+
+msgid "I'll point you to the most useful next step as you study."
+msgstr "Men eng foydali keyingi qadamni koʻrsatib turaman."
+
+msgid "Nice and steady"
+msgstr "Bir maromda"
+
+#, python-format
+msgid "You earned %(xp)s XP today."
+msgstr "Bugun %(xp)s XP toʻpladingiz."
+
+msgid "Pick any next step below to start today's session."
+msgstr "Mashgʻulotni boshlash uchun pastdagi istalgan qadamni tanlang."
+
+msgid "Mako the panda"
+msgstr "Mako panda"
+
+msgid "Example: Purdue University"
+msgstr "Masalan: Purdue University"
+
+msgid "Example: United States"
+msgstr "Masalan: AQSh"
+
+msgid "Example: 1450"
+msgstr "Masalan: 1450"
+
+msgid "Choose a university"
+msgstr "Universitetni tanlang"
+
+msgid "Others — university not listed"
+msgstr "Boshqa — universitet roʻyxatda yoʻq"
+
+msgid "Choose an official SAT date"
+msgstr "Rasmiy SAT sanasini tanlang"
+
+msgid "today"
+msgstr "bugun"
+
+msgid "provisional"
+msgstr "taxminiy"
+
+msgid "Choose a university or select Others."
+msgstr "Universitetni yoki «Boshqa» bandini tanlang."
+
+msgid "Student navigation"
+msgstr "Oʻquvchi menyusi"
+
+msgid "MakonBook home"
+msgstr "MakonBook bosh sahifasi"
+
+msgid "Main menu"
+msgstr "Asosiy menyu"
+
+msgid "Hide Mako"
+msgstr "Makoni yashirish"
+
+msgid "Show Mako the panda"
+msgstr "Mako pandani koʻrsatish"
+
+msgid "Mako the panda. Press to say hi."
+msgstr "Mako panda. Salomlashish uchun bosing."
+
+msgid "Hehe, that tickles!"
+msgstr "Hi-hi, qitiq boʻlyapti!"
+
+msgid "Ready for a quick practice set?"
+msgstr "Kichik mashq qilamizmi?"
+
+msgid "Small steps, big score."
+msgstr "Kichik qadamlar — katta ball."
+
+msgid "Bilim — kuch! Knowledge is power."
+msgstr "Bilim — kuch!"
+
+msgid "One more question? I believe in you."
+msgstr "Yana bitta savol? Senga ishonaman."
+
+msgid "Water, a stretch, then one more module?"
+msgstr "Suv, ozgina badantarbiya — keyin yana bitta modulmi?"
+
+msgid "Your future self says thanks."
+msgstr "Kelajakdagi sen rahmat aytadi."
+
+msgid "Mistakes are just answers in disguise."
+msgstr "Xatolar — niqobdagi javoblar."
+
+msgid "Focus mode: on. Snacks: later."
+msgstr "Diqqat rejimi: yoniq. Gazak: keyin."
+
+msgid "Aww. I like studying with you."
+msgstr "Voy. Sen bilan oʻqish menga yoqadi."
+
+msgid "Best study buddy ever."
+msgstr "Eng yaxshi oʻqish hamrohi."
+
+msgid "You make this panda proud."
+msgstr "Bu panda sen bilan faxrlanadi."
+
+msgid "Hey! Stop poking me!"
+msgstr "Hoy! Turtishni bas qil!"
+
+msgid "Okay, okay — too many pokes!"
+msgstr "Boʻldi, boʻldi — juda koʻp turtding!"
+
+msgid "Grr. I am a serious panda."
+msgstr "Gʻrr. Men jiddiy pandaman."
+
+msgid "…fine. Friends again?"
+msgstr "…mayli. Yana doʻstmizmi?"
+
+msgid "Hmph. Apology accepted."
+msgstr "Hm. Uzr qabul qilindi."
+
+msgid "Let’s get back to studying."
+msgstr "Oʻqishga qaytaylik."
+
+msgid "Psst… still there?"
+msgstr "Pss… shu yerdamisan?"
+
+msgid "I counted every pixel twice."
+msgstr "Har bir pikselni ikki marta sanab chiqdim."
+
+msgid "Bamboo break is over, right?"
+msgstr "Bambuk tanaffusi tugadi-a?"
+
+msgid "Zzz… wake me up for the next question…"
+msgstr "Xrr… keyingi savolda uygʻot…"
+
+msgid "Just resting my eyes…"
+msgstr "Shunchaki koʻzlarim dam olyapti…"
+
+msgid "Oh! I’m awake, I’m awake!"
+msgstr "Voy! Uygʻoqman, uygʻoqman!"
+
+msgid "Huh? Yes! Studying!"
+msgstr "A? Ha! Oʻqiyapmiz!"
+
+msgid "Back already? Great!"
+msgstr "Qaytdingmi? Zoʻr!"
+
+msgid "Welcome back!"
+msgstr "Xush kelibsan!"
+
+msgid "There you are! Shall we continue?"
+msgstr "Mana sen! Davom etamizmi?"
+
+msgid "Missed you. Let’s go!"
+msgstr "Seni sogʻindim. Ketdik!"
+
+msgid "Ooh, dark mode. Very night-owl."
+msgstr "Oh, tungi rejim. Haqiqiy boyqush."
+
+msgid "Lights off — focus on."
+msgstr "Chiroq oʻchdi — diqqat yondi."
+
+msgid "Bright and clear. Nice!"
+msgstr "Yorugʻ va tiniq. Zoʻr!"
+
+msgid "Light mode — fresh start."
+msgstr "Yorugʻ rejim — yangi boshlanish."
+
+msgid "Done! Nicely handled."
+msgstr "Tayyor! Yaxshi uddalading."
+
+msgid "Saved. You’re on a roll!"
+msgstr "Saqlandi. Bugun omading kelyapti!"
+
+msgid "That worked. 🎉"
+msgstr "Ishladi. 🎉"
+
+msgid "Hmm, something went wrong. Let’s try again."
+msgstr "Hm, nimadir xato ketdi. Yana urinib koʻraylik."
+
+msgid "Oops — check that once more?"
+msgstr "Voy — yana bir tekshirasanmi?"
+
+msgid "Uh-oh, the internet just left."
+msgstr "Voy, internet ketib qoldi."
+
+msgid "We’re offline. I’ll wait here."
+msgstr "Oflayndamiz. Shu yerda kutaman."
+
+msgid "We’re back online!"
+msgstr "Yana onlaynmiz!"
+
+msgid "Internet’s back. Phew!"
+msgstr "Internet qaytdi. Uh!"
+
+msgid "Bahor keldi! Spring is the best time to grow."
+msgstr "Bahor keldi! Oʻsish uchun eng yaxshi payt."
+
+msgid "Yoz! Stay cool, stay curious."
+msgstr "Yoz! Salqin va qiziquvchan boʻl."
+
+msgid "Kuz — the season of harvest. Let’s harvest some points."
+msgstr "Kuz — hosil fasli. Keling, ball yigʻamiz."
+
+msgid "Qish! Warm tea, warm brain."
+msgstr "Qish! Issiq choy — tiniq fikr."
+
+msgid "{holiday} {who}let’s make it a great day."
+msgstr "{holiday} {who}bugungi kun ajoyib boʻlsin."
+
+msgid "Late study session{who}? Don’t forget to sleep — rest helps memory."
+msgstr ""
+"Kechgacha oʻqiyapsanmi{who}? Uxlashni unutma — dam olish xotiraga yordam "
+"beradi."
+
+msgid "Xayrli tong{who}! Fresh mind, fresh start."
+msgstr "Xayrli tong{who}! Tiniq fikr — yangi boshlanish."
+
+msgid "Assalomu alaykum{who}! Ready to learn something new?"
+msgstr "Assalomu alaykum{who}! Yangi narsa oʻrganishga tayyormisan?"
+
+msgid "Xayrli kech{who}! A short session still counts."
+msgstr "Xayrli kech{who}! Qisqa mashgʻulot ham hisobga oʻtadi."
+
+#, python-format
+msgid "%(n)s day away"
+msgid_plural "%(n)s days away"
+msgstr[0] "%(n)s kundan keyin"
+msgstr[1] "%(n)s kundan keyin"
+
+msgid "day in a row"
+msgid_plural "days in a row"
+msgstr[0] "kun ketma-ket"
+msgstr[1] "kun ketma-ket"
+
+#, python-format
+msgid "%(n)s question"
+msgid_plural "%(n)s questions"
+msgstr[0] "%(n)s ta savol"
+msgstr[1] "%(n)s ta savol"
+
+#, python-format
+msgid "%(n)s card"
+msgid_plural "%(n)s cards"
+msgstr[0] "%(n)s ta karta"
+msgstr[1] "%(n)s ta karta"
+
+#, python-format
+msgid "%(n)s event"
+msgid_plural "%(n)s events"
+msgstr[0] "%(n)s ta tadbir"
+msgstr[1] "%(n)s ta tadbir"
+
+#, python-format
+msgid "%(n)s miss"
+msgid_plural "%(n)s misses"
+msgstr[0] "%(n)s ta xato"
+msgstr[1] "%(n)s ta xato"
+
+#, python-format
+msgid "%(n)s test"
+msgid_plural "%(n)s tests"
+msgstr[0] "%(n)s ta test"
+msgstr[1] "%(n)s ta test"
+
+msgid "word from units to review today"
+msgid_plural "words from units to review today"
+msgstr[0] "ta boʻlim soʻzini bugun takrorlash kerak"
+msgstr[1] "ta boʻlim soʻzini bugun takrorlash kerak"
+
+#, python-format
+msgid "%(n)s word still in learning."
+msgid_plural "%(n)s words still in learning."
+msgstr[0] "%(n)s ta soʻz hali oʻrganilmoqda."
+msgstr[1] "%(n)s ta soʻz hali oʻrganilmoqda."
+
+#, python-format
+msgid "%(n)s word you have not opened yet."
+msgid_plural "%(n)s words you have not opened yet."
+msgstr[0] "%(n)s ta soʻzni hali ochmagansiz."
+msgstr[1] "%(n)s ta soʻzni hali ochmagansiz."
+
+msgctxt "Monday"
+msgid "M"
+msgstr "Du"
+
+msgctxt "Tuesday"
+msgid "T"
+msgstr "Se"
+
+msgctxt "Wednesday"
+msgid "W"
+msgstr "Ch"
+
+msgctxt "Thursday"
+msgid "T"
+msgstr "Pa"
+
+msgctxt "Friday"
+msgid "F"
+msgstr "Ju"
+
+msgctxt "Saturday"
+msgid "S"
+msgstr "Sh"
+
+msgctxt "Sunday"
+msgid "S"
+msgstr "Ya"
+
+msgctxt "placement tests"
+msgid "Explore"
+msgstr "Koʻrish"
+
+msgctxt "deadline"
+msgid "Open"
+msgstr "Ochiq"
+
+msgctxt "keyboard"
+msgid "move"
+msgstr "tanlash"
+
+msgctxt "keyboard"
+msgid "open"
+msgstr "ochish"
+
+msgctxt "keyboard"
+msgid "close"
+msgstr "yopish"

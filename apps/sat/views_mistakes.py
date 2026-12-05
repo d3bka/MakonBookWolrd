@@ -4,6 +4,7 @@ from collections import OrderedDict
 
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -71,22 +72,22 @@ def student_mistakes(request):
 def _drill_rows(user, params):
     qs = StudentMistake.objects.filter(user=user).select_related('test')
     mode = (params.get('mode') or 'all').lower()
-    title, subtitle = 'Fix all mistakes', 'Open mistakes first, then ones you fixed once.'
+    title, subtitle = _('Fix all mistakes'), _('Open mistakes first, then ones you fixed once.')
     if mode == 'due':
         # V123: today's review — the questions whose day has come, oldest first.
         rows = load_questions(list(due_mistakes(user).select_related('test').order_by('due_at', 'pk')))
-        return rows[:DRILL_SIZE], 'Review for today', 'Questions whose day has come. Two right answers in a row fix one.'
+        return rows[:DRILL_SIZE], _('Review for today'), _('Questions whose day has come. Two right answers in a row fix one.')
     if params.get('mistake', '').isdigit():
         qs = qs.filter(pk=int(params['mistake']))
-        title, subtitle = 'Fix this mistake', ''
+        title, subtitle = _('Fix this mistake'), ''
     elif mode == 'open':
         qs = qs.filter(status=StudentMistake.STATUS_OPEN)
-        title, subtitle = 'Mistakes to fix', 'Only the questions you have not fixed yet.'
+        title, subtitle = _('Mistakes to fix'), _('Only the questions you have not fixed yet.')
     elif mode == 'topic':
         section = (params.get('section') or '').lower()
         qs = qs.filter(status=StudentMistake.STATUS_OPEN, section=section)
         type_id = params.get('type', '')
-        title, subtitle = 'Topic drill', ''
+        title, subtitle = _('Topic drill'), ''
         rows = load_questions(list(qs.order_by('first_wrong_at')))
         if type_id.isdigit():
             wanted = int(type_id)

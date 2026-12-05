@@ -141,6 +141,8 @@ class UserProfile(models.Model):
     # unverified self-registered account by contact data.
     self_registered = models.BooleanField(default=False)
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    # V126: interface language ("" = English). Choices live in apps/base/i18n.py.
+    language = models.CharField(max_length=5, blank=True, default="", db_default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

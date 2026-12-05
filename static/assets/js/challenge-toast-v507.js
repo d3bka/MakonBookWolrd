@@ -4,6 +4,7 @@
   const toast = document.querySelector('[data-challenge-toast]');
   if (!toast || document.querySelector('[data-world-shell]')) return;
   const csrf = toast.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+  const t = (s) => (window.mbT ? window.mbT(s) : s);
   const set = (sel, value) => { const el = toast.querySelector(sel); if (el) el.textContent = value; };
   let current = null, timer = 0, dismissed = new Set();
 
@@ -18,7 +19,7 @@
       current = invite;
       set('[data-challenge-initials]', invite.initials || '?');
       set('[data-challenge-name]', invite.requester);
-      set('[data-challenge-kind]', invite.friend_challenge ? 'FRIEND CHALLENGE' : 'REMATCH REQUEST');
+      set('[data-challenge-kind]', t(invite.friend_challenge ? 'FRIEND CHALLENGE' : 'REMATCH REQUEST'));
       set('[data-challenge-format]', `${invite.subject} · ${invite.mode}`);
       toast.hidden = false;
       requestAnimationFrame(() => toast.classList.add('is-open'));

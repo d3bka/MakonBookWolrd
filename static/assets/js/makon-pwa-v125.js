@@ -48,11 +48,13 @@
   });
 
   // ---------------------------------------------------------------- push
+  function t(s) { return window.mbT ? window.mbT(s) : s; }
+
   function setState(subscribed, text) {
-    all("[data-push-state]").forEach(function (el) { el.textContent = text; });
+    all("[data-push-state]").forEach(function (el) { el.textContent = t(text); });
     all("[data-push-toggle]").forEach(function (el) {
       el.dataset.on = subscribed ? "1" : "0";
-      el.textContent = subscribed ? (el.dataset.offLabel || "Turn off") : (el.dataset.onLabel || "Turn on notifications");
+      el.textContent = subscribed ? (el.dataset.offLabel || t("Turn off")) : (el.dataset.onLabel || t("Turn on notifications"));
       el.hidden = !supportsPush;
     });
     if (subscribed) all("[data-push-card]").forEach(function (el) { el.hidden = true; });

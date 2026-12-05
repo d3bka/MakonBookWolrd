@@ -24,7 +24,8 @@ from .vocabulary_progress import (
     sync_vocabulary_review_progress,
     sync_vocabulary_student_progress,
 )
-from django.utils import timezone
+from django.utils import dateformat, timezone
+from django.utils.translation import gettext
 from django.utils.dateparse import parse_datetime
 from datetime import timedelta, datetime
 from .libs.certificate.certificate import create_certificate
@@ -14842,7 +14843,8 @@ def classroom_entry(request):
         due_items.append({
             'kind': assignment.get_assignment_type_display(),
             'title': assignment.title,
-            'meta': (assignment.due_at.strftime('%b %d · %H:%M') if assignment.due_at else assignment.classroom.name),
+            # V127: Django's formatter, so the month name follows the interface language.
+            'meta': (dateformat.format(assignment.due_at, 'M d · H:i') if assignment.due_at else assignment.classroom.name),
             'url': reverse('student_homework_launch_root', args=[assignment.id]),
             'icon': 'bi-clipboard-check' if assignment.assignment_type == ClassroomHomeworkAssignment.TYPE_TEST else 'bi-journal-bookmark',
             'due_at': assignment.due_at,
@@ -14856,10 +14858,10 @@ def classroom_entry(request):
         'dashboard_roadmap': _v523_roadmap_snapshot(request.user, primary),
         'dashboard_vocabulary': get_vocabulary_summary(request.user),
         'dashboard_continue': due_items[0] if due_items else ({
-            'kind': 'Classroom', 'title': primary.classroom.name, 'meta': 'Open your classroom',
+            'kind': 'Classroom', 'title': primary.classroom.name, 'meta': gettext('Open your classroom'),
             'url': reverse('student_classroom_home_root', kwargs={'classroom_id': primary.classroom_id}), 'icon': 'bi-play-circle'
         } if primary else {
-            'kind': 'Start here', 'title': 'Join a classroom', 'meta': 'Tests unlock after classroom approval',
+            'kind': 'Start here', 'title': gettext('Join a classroom'), 'meta': gettext('Tests unlock after classroom approval'),
             'url': reverse('events'), 'icon': 'bi-calendar-event'
         }),
     }

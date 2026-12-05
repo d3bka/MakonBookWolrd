@@ -13,7 +13,7 @@
     panels.forEach(p=>{const on=p.dataset.v554HomeworkPanel===name;p.hidden=!on;p.classList.toggle('is-active',on);});
     if(viewInput)viewInput.value=name;
     const active=tabs.find(t=>t.dataset.v554HomeworkTab===name);const count=active?active.querySelector('strong')?.textContent.trim():'0';
-    if(heroCount)heroCount.textContent=count||'0';if(heroLabel)heroLabel.textContent=name==='completed'?'submitted':'to do';
+    if(heroCount)heroCount.textContent=count||'0';if(heroLabel)heroLabel.textContent=(window.mbT||(s=>s))(name==='completed'?'submitted':'to do');
     if(persist){try{sessionStorage.setItem('makonbook:homework-tab',name)}catch(_e){};try{const u=new URL(location.href);u.searchParams.set('view',name);history.replaceState(null,'',u)}catch(_e){}}
   }
   tabs.forEach(t=>t.addEventListener('click',()=>activate(t.dataset.v554HomeworkTab,true)));

@@ -86,6 +86,11 @@ def push_unsubscribe(request):
 @login_required(login_url="/login/")
 @require_POST
 def push_test(request):
-    sent = push.send_to_user(request.user, title="MakonBook notifications are on",
-                             body="New homework, results and reminders will appear here.", url="/dashboard/")
+    from django.utils.translation import gettext
+
+    from .i18n import override_for
+
+    with override_for(request.user):
+        title, body = gettext("MakonBook notifications are on"), gettext("New homework, results and reminders will appear here.")
+    sent = push.send_to_user(request.user, title=title, body=body, url="/dashboard/")
     return JsonResponse({"ok": True, "sent": sent})

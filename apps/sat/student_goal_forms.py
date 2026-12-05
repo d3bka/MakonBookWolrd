@@ -3,6 +3,8 @@ from datetime import date
 from django import forms
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.translation import get_language, gettext, gettext_lazy, ngettext
 
 from .models import DreamUniversity, OfficialSatDate, StudentGoalProfile
 
@@ -73,12 +75,12 @@ class StudentGoalProfileForm(forms.ModelForm):
         widgets = {
             'custom_university_name': forms.TextInput(attrs={
                 'class': 'sg-input',
-                'placeholder': 'Example: Purdue University',
+                'placeholder': gettext_lazy('Example: Purdue University'),
                 'autocomplete': 'organization',
             }),
             'custom_university_country': forms.TextInput(attrs={
                 'class': 'sg-input',
-                'placeholder': 'Example: United States',
+                'placeholder': gettext_lazy('Example: United States'),
                 'autocomplete': 'country-name',
             }),
             'custom_average_sat_score': forms.NumberInput(attrs={
@@ -86,7 +88,7 @@ class StudentGoalProfileForm(forms.ModelForm):
                 'min': 400,
                 'max': 1600,
                 'step': 10,
-                'placeholder': 'Example: 1450',
+                'placeholder': gettext_lazy('Example: 1450'),
                 'inputmode': 'numeric',
             }),
             'target_sat_score': forms.NumberInput(attrs={
@@ -94,7 +96,7 @@ class StudentGoalProfileForm(forms.ModelForm):
                 'min': 400,
                 'max': 1600,
                 'step': 10,
-                'placeholder': 'Example: 1450',
+                'placeholder': gettext_lazy('Example: 1450'),
                 'inputmode': 'numeric',
             }),
             'daily_study_minutes_goal': forms.NumberInput(attrs={
@@ -140,7 +142,7 @@ class StudentGoalProfileForm(forms.ModelForm):
             for university in universities
         }
         self.fields['university_choice'].choices = [
-            ('', 'Choose a university'),
+            ('', gettext('Choose a university')),
             *[
                 (
                     value,
@@ -149,7 +151,7 @@ class StudentGoalProfileForm(forms.ModelForm):
                 )
                 for value, university in self._universities_by_value.items()
             ],
-            (self.OTHER_VALUE, 'Others — university not listed'),
+            (self.OTHER_VALUE, gettext('Others — university not listed')),
         ]
 
         initial_choice = ''
@@ -172,12 +174,15 @@ class StudentGoalProfileForm(forms.ModelForm):
         # year yet): never block a student from saving the rest of their plan.
         self.no_upcoming_official_dates = not available_dates
 
-        date_choices = [('', 'Choose an official SAT date')]
+        date_choices = [('', gettext('Choose an official SAT date'))]
         for sat_date in available_dates:
             days_away = (sat_date - today).days
-            proximity = 'today' if days_away == 0 else f'{days_away} days away'
-            provisional = '' if confirmed_by_date.get(sat_date, True) else ' (provisional)'
-            label = f'{sat_date.strftime("%B %d, %Y")}{provisional} — {proximity}'
+            # V127: in the interface language; goal-onboarding-v62.js finds "(provisional)" through the same catalogue.
+            proximity = gettext('today') if days_away == 0 else ngettext(
+                '%(n)s day away', '%(n)s days away', days_away) % {'n': days_away}
+            provisional = '' if confirmed_by_date.get(sat_date, True) else f" ({gettext('provisional')})"
+            when = sat_date.strftime('%B %d, %Y') if get_language() in (None, 'en') else date_format(sat_date, 'j E Y')
+            label = f'{when}{provisional} — {proximity}'
             date_choices.append((sat_date.isoformat(), label))
         self.fields['exam_date'].choices = date_choices
 
@@ -194,7 +199,7 @@ class StudentGoalProfileForm(forms.ModelForm):
         if choice == self.OTHER_VALUE:
             return choice
         if choice not in self._universities_by_value:
-            raise forms.ValidationError('Choose a university or select Others.')
+            raise forms.ValidationError(gettext('Choose a university or select Others.'))
         return choice
 
     def clean(self):

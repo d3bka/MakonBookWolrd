@@ -120,7 +120,7 @@ def push_recent_notifications(now=None):
 
     now = now or timezone.now()
     notices = list(
-        MakonNotification.objects.filter(
+        MakonNotification.objects.select_related("user__profile").filter(
             pushed_at__isnull=True, created_at__gte=now - timedelta(minutes=RECENT_MINUTES),
             user__push_subscriptions__isnull=False,
         ).distinct().order_by("pk")[:500]
@@ -133,7 +133,11 @@ def push_recent_notifications(now=None):
         # Claim it first, so two workers never push the same notice twice.
         if not MakonNotification.objects.filter(pk=notice.pk, pushed_at__isnull=True).update(pushed_at=now):
             continue
-        payload = {"title": notice.title, "body": notice.message, "url": notice.url or "/", "tag": f"n{notice.pk}"}
+        from .i18n import localize_notice, user_language
+
+        language = user_language(notice.user)
+        payload = {"title": localize_notice(notice.title, language), "body": localize_notice(notice.message, language),
+                   "url": notice.url or "/", "tag": f"n{notice.pk}"}
         for sub in PushSubscription.objects.filter(user_id=notice.user_id):
             sent += _send(sub, payload, vapid) == "sent"
     return sent

@@ -4,6 +4,9 @@
  */
 (() => {
   'use strict';
+  // V127: the dialog in the interface language (window.mbT from base template); {name} placeholders.
+  const t=(s,args)=>{let out=window.mbT?window.mbT(s):s;for(const k in (args||{}))out=out.split('{'+k+'}').join(String(args[k]));return out;};
+  const lang=document.documentElement.lang||'en';
   const root = document.querySelector('[data-mb65-onboard]');
   if (!root) return;
   const form = root.querySelector('[data-goal-form]');
@@ -74,14 +77,14 @@
     return (!searchQuery||hay.includes(searchQuery))&&(region==='all'||regionOf(u)===region);
   });
   function chosen() {return byId.get(uni.value) || null;}
-  function selectedName(){return chosen()?.name || (uni.value==='other' ? (form.elements.custom_university_name?.value || 'Other university') : 'Choose your university');}
+  function selectedName(){return chosen()?.name || (uni.value==='other' ? (form.elements.custom_university_name?.value || t('Other university')) : t('Choose your university'));}
   function scoreValue(){return Number(score.value)||1400;}
   function examDate(){return exam.value || '';}
-  function prettyDate(value){if(!value)return 'Choose a date'; const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}
+  function prettyDate(value){if(!value)return t('Choose a date'); const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString(lang,{month:'long',day:'numeric',year:'numeric'});}
   function daysUntil(value){const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?null:Math.max(0,Math.ceil((d.getTime()-Date.now())/86400000));}
   function showError(message,focus){if(formAlert){formAlert.textContent=message;formAlert.hidden=false;}if(focus?.focus)focus.focus({preventScroll:false});}
   function clearError(){if(formAlert){formAlert.textContent='';formAlert.hidden=true;}}
-  function currentName(){const f=sel('[data-mb65-first-name]')?.value?.trim();const l=sel('[data-mb65-last-name]')?.value?.trim();return [f,l].filter(Boolean).join(' ') || sel('[data-mb65-preview-name]')?.textContent?.trim()||'Student';}
+  function currentName(){const f=sel('[data-mb65-first-name]')?.value?.trim();const l=sel('[data-mb65-last-name]')?.value?.trim();return [f,l].filter(Boolean).join(' ') || sel('[data-mb65-preview-name]')?.textContent?.trim()||t('Student');}
   function updatePreview(){
     const index=steps.indexOf(current);
     const scoreKnown = !firstGoal || ['uni','date','ready'].includes(current);
@@ -89,14 +92,14 @@
     const dateKnown = !firstGoal || ['ready'].includes(current);
     text('[data-mb65-preview-name]',currentName());
     text('[data-mb65-avatar]',currentName().charAt(0).toUpperCase());
-    text('[data-mb65-preview-score]',scoreKnown?scoreValue():'Step '+(nameRequired?2:1));
-    text('[data-mb65-preview-university]',uniKnown?selectedName():'Step '+(nameRequired?3:2));
-    text('[data-mb65-preview-date]',dateKnown?prettyDate(examDate()):'Step '+(nameRequired?4:3));
+    text('[data-mb65-preview-score]',scoreKnown?scoreValue():t('Step {n}',{n:nameRequired?2:1}));
+    text('[data-mb65-preview-university]',uniKnown?selectedName():t('Step {n}',{n:nameRequired?3:2}));
+    text('[data-mb65-preview-date]',dateKnown?prettyDate(examDate()):t('Step {n}',{n:nameRequired?4:3}));
     text('[data-mb65-preview-days]',dateKnown&&examDate()?daysUntil(examDate()):'—');
     text('[data-mb65-watermark]',scoreValue());
     // The large number is handled by animateScore(), never overwritten here.
     text('[data-mb65-ready-name]',currentName().split(/\s+/)[0]+'.');
-    text('[data-mb65-ready-description]',`Target ${scoreValue()}, dream university ${selectedName()}, and ${daysUntil(examDate()) ?? '—'} days to prepare. Your first practice test will show your real starting score.`);
+    text('[data-mb65-ready-description]',t('Target {score}, dream university {university}, and {days} days to prepare. Your first practice test will show your real starting score.',{score:scoreValue(),university:selectedName(),days:daysUntil(examDate()) ?? '—'}));
   }
   const bigScore = sel('[data-mb65-big-score]');
   let scoreFrame = 0;
@@ -153,11 +156,11 @@
     const ready=key==='ready';
     const progress=sel('[data-mb65-progress]');
     if (progress){progress.replaceChildren();steps.slice(0,-1).forEach((_,i)=>{const item=document.createElement('span');item.classList.toggle('on',i<=index);progress.appendChild(item);});}
-    text('[data-mb65-step-label]',ready?'Your SAT plan is ready':`Step ${index+1} of ${steps.length-1}`);
+    text('[data-mb65-step-label]',ready?t('Your SAT plan is ready'):t('Step {a} of {b}',{a:index+1,b:steps.length-1}));
     sel('[data-mb65-back]').hidden=index===0;
     sel('[data-mb65-next]').hidden=ready;
     sel('[data-goal-submit]').hidden=!ready;
-    sel('[data-mb65-next]').textContent=key==='date'?'Finish setup →':key==='uni'?'Continue →':'Continue →';
+    sel('[data-mb65-next]').textContent=key==='date'?t('Finish setup →'):t('Continue →');
     shell.classList.toggle('mb65-wide',key==='uni');
     const right=sel('.mb65-right');if(right)right.scrollTop=0;
     const wizardBody=sel('.mb65-body');if(wizardBody)wizardBody.scrollTop=0;
@@ -178,9 +181,9 @@
   const goalConfigured = root.dataset.goalConfigured === '1';
   let editMode = null;
   const EDIT_COPY = {
-    target:{icon:'bi-bullseye',title:'Target score',sub:'The SAT score you are working towards. Your dashboard progress is measured against it.'},
-    uni:{icon:'bi-mortarboard',title:'Dream university',sub:'Choose from the QS World University Rankings list, or enter a university that is not listed.'},
-    date:{icon:'bi-calendar-event',title:'SAT exam date',sub:'Pick an official SAT date. Your countdown and weekly plan follow it.'},
+    target:{icon:'bi-bullseye',title:t('Target score'),sub:t('The SAT score you are working towards. Your dashboard progress is measured against it.')},
+    uni:{icon:'bi-mortarboard',title:t('Dream university'),sub:t('Choose from the QS World University Rankings list, or enter a university that is not listed.')},
+    date:{icon:'bi-calendar-event',title:t('SAT exam date'),sub:t('Pick an official SAT date. Your countdown and weekly plan follow it.')},
   };
   function setEditMode(step){
     editMode = EDIT_COPY[step] ? step : null;
@@ -200,38 +203,38 @@
   async function saveName(){
     const first=sel('[data-mb65-first-name]').value.trim(),last=sel('[data-mb65-last-name]').value.trim();
     const error=sel('[data-mb65-name-error]');
-    if(first.length<2||last.length<2){error.textContent='Enter your first and last name (at least 2 letters each).';return false;}
+    if(first.length<2||last.length<2){error.textContent=t('Enter your first and last name (at least 2 letters each).');return false;}
     const formData=new FormData();formData.append('first_name',first);formData.append('last_name',last);
     const token=form.querySelector('[name="csrfmiddlewaretoken"]')?.value || decodeURIComponent(getCookie('makonbook_csrftoken_v35')||getCookie('csrftoken')||'');
     formData.append('csrfmiddlewaretoken',token);
-    const button=sel('[data-mb65-next]');button.disabled=true;button.textContent='Saving…';
+    const button=sel('[data-mb65-next]');button.disabled=true;button.textContent=t('Saving…');
     try{
       const response=await fetch(root.dataset.profileEndpoint,{method:'POST',body:formData,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','X-CSRFToken':token}});
       const body=await response.json();
-      if(!response.ok||!body.ok){error.textContent=Object.values(body.errors||{}).join(' ')||'Could not save your name. Try again.';return false;}
+      if(!response.ok||!body.ok){error.textContent=Object.values(body.errors||{}).join(' ')||t('Could not save your name. Try again.');return false;}
       nameComplete=true;error.textContent='';document.querySelector('[data-profile-name-gate]')?.remove();updatePreview();return true;
-    } catch(_){error.textContent='Network error. Check your connection and try again.';return false;}
-    finally{button.disabled=false;button.textContent='Continue →';}
+    } catch(_){error.textContent=t('Network error. Check your connection and try again.');return false;}
+    finally{button.disabled=false;button.textContent=t('Continue →');}
   }
   function validStep(step){
     clearError();
     if(step==='target') {const value=Number(score.value);
-      if(!Number.isInteger(value)||value<400||value>1600||value%10!==0){showError('Choose a SAT score from 400 to 1600, in steps of 10.',score);return false;}}
+      if(!Number.isInteger(value)||value<400||value>1600||value%10!==0){showError(t('Choose a SAT score from 400 to 1600, in steps of 10.'),score);return false;}}
     if(step==='uni'){
-      if(!uni.value){showError('Choose a university from the catalogue.',search);return false;}
+      if(!uni.value){showError(t('Choose a university from the catalogue.'),search);return false;}
       if(uni.value==='other'){
         for(const [key,label] of [['custom_university_name','university name'],['custom_university_country','country'],['custom_average_sat_score','SAT reference score']]){
-          const input=form.elements[key];if(!input||!String(input.value||'').trim()){showError('Enter the '+label+'.',input);return false;}}
+          const input=form.elements[key];if(!input||!String(input.value||'').trim()){showError(t('Enter the {field}.',{field:t(label)}),input);return false;}}
       }
       const candidate=chosen();
       const sat=candidate?.average_sat_score||Number(form.elements.custom_average_sat_score?.value)||0;
-      if(sat&&scoreValue()<sat){showError(`Your target must be at least the university SAT reference (${sat}).`,score);return false;}
+      if(sat&&scoreValue()<sat){showError(t('Your target must be at least the university SAT reference ({sat}).',{sat}),score);return false;}
     }
     if(step==='date'){
       const hasDates=[...exam.options].some(o=>o.value);
-      if(!exam.value&&hasDates){showError('Choose an official SAT administration date.');return false;}
+      if(!exam.value&&hasDates){showError(t('Choose an official SAT administration date.'));return false;}
       const minutes=Number(form.elements.daily_study_minutes_goal?.value),days=Number(form.elements.weekly_study_days_goal?.value);
-      if(minutes<15||minutes>360||days<1||days>7){showError('Choose 15–360 study minutes and 1–7 days per week.');return false;}
+      if(minutes<15||minutes>360||days<1||days>7){showError(t('Choose 15–360 study minutes and 1–7 days per week.'));return false;}
     }
     return true;
   }
@@ -247,14 +250,14 @@
   });
   root.addEventListener('click',event=>{
     const close=event.target.closest('[data-goal-modal-close]');
-    if(close && !nameComplete){event.preventDefault();event.stopImmediatePropagation();showStep('name');showError('Please save your name first.');}
+    if(close && !nameComplete){event.preventDefault();event.stopImmediatePropagation();showStep('name');showError(t('Please save your name first.'));}
   },true);
   form.addEventListener('submit',event=>{
     if((!editMode&&current!=='ready')||!nameComplete){event.preventDefault();event.stopImmediatePropagation();return;}
     // Validate all steps, opening the actual invalid step for correction.
     for(const step of ['target','uni','date']){
       if(!validStep(step)){
-        const message=formAlert?.textContent || 'Please review this step.';
+        const message=formAlert?.textContent || t('Please review this step.');
         event.preventDefault();event.stopImmediatePropagation();
         if(editMode)setEditMode(step);showStep(step);showError(message);return;
       }
@@ -267,19 +270,19 @@
     form.requestSubmit(sel('[data-goal-submit]'));
   });
   uni.addEventListener('change',()=>{updatePreview();drawList();if(globe)globe.refresh();
-    text('[data-mb65-next]','Continue →');});
+    text('[data-mb65-next]',t('Continue →'));});
   [form.elements.custom_university_name,exam].filter(Boolean).forEach(el=>el.addEventListener('change',updatePreview));
 
-  const regionOptions=[['all','World'],['us','USA'],['uk','UK'],['eu','Europe'],['asia','Asia'],['oc','Oceania'],['am','Americas'],['me','Middle East & Central Asia'],['af','Africa']];
+  const regionOptions=[['all','Whole world'],['us','USA'],['uk','UK'],['eu','Europe'],['asia','Asia'],['oc','Oceania'],['am','Americas'],['me','Middle East & Central Asia'],['af','Africa']];
   const regionEl=sel('[data-mb65-regions]');
-  for(const [key,title] of regionOptions){const b=document.createElement('button');b.type='button';b.dataset.region=key;b.textContent=title;
+  for(const [key,title] of regionOptions){const b=document.createElement('button');b.type='button';b.dataset.region=key;b.textContent=t(title);
     b.addEventListener('click',()=>{region=key;drawList();if(globe)globe.region(key);});regionEl.appendChild(b);}
   function pickUniversity(value){uni.value=value;emitChange(uni);updatePreview();drawList();if(globe)globe.focus(chosen());}
   function drawList(){
     regionEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.region===region));
     const values=visibleUnis();
     const year=(universityData.find(u=>u.ranking_year)||{}).ranking_year;
-    text('[data-university-search-result]',`QS World University Rankings${year?' '+year:''} · ${values.length} of ${universityData.length} shown`);
+    text('[data-university-search-result]',`QS World University Rankings${year?' '+year:''} · `+t('{a} of {b} shown',{a:values.length,b:universityData.length}));
     list.replaceChildren();
     const append=(value,name,meta,rank,sat)=>{
       const btn=document.createElement('button');btn.type='button';btn.dataset.uni=value;btn.setAttribute('role','option');btn.setAttribute('aria-selected',String(uni.value===value));
@@ -292,27 +295,27 @@
       btn.addEventListener('click',()=>pickUniversity(value));list.appendChild(btn);
     };
     values.forEach(u=>append(u.value,u.name,[u.city,u.country].filter(Boolean).join(' · '),u.qs_rank,u.average_sat_score));
-    if(region==='all'&&!searchQuery)append('other','My university is not listed','Enter it manually','',null);
-    if(!list.children.length){const msg=document.createElement('p');msg.textContent='No matching universities. Try another country or name.';list.appendChild(msg);}
+    if(region==='all'&&!searchQuery)append('other',t('My university is not listed'),t('Enter it manually'),'',null);
+    if(!list.children.length){const msg=document.createElement('p');msg.textContent=t('No matching universities. Try another country or name.');list.appendChild(msg);}
     const data=chosen();const card=sel('[data-mb65-selected-university]');card.replaceChildren();
     const st=document.createElement('strong');st.textContent=selectedName();card.appendChild(st);
     if(data){const meta=document.createElement('small');meta.textContent=(data.qs_rank?'QS '+qsLabel(data.qs_rank)+' · ':'')+[data.city,data.country].filter(Boolean).join(', ');card.appendChild(meta);
       // Only show an SAT reference an admin has actually verified; no placeholder text.
-      if(data.average_sat_score){const d=document.createElement('span');d.textContent='Average SAT (verified): '+data.average_sat_score;card.appendChild(d);}
-      const location=getGeo(data);if(location&&location[4]==='city'){const hint=document.createElement('span');hint.className='mb653-location-hint';hint.textContent='Map marker: approximate city location, not the exact campus';card.appendChild(hint);}}
+      if(data.average_sat_score){const d=document.createElement('span');d.textContent=t('Average SAT (verified): ')+data.average_sat_score;card.appendChild(d);}
+      const location=getGeo(data);if(location&&location[4]==='city'){const hint=document.createElement('span');hint.className='mb653-location-hint';hint.textContent=t('Map marker: approximate city location, not the exact campus');card.appendChild(hint);}}
   }
   search.addEventListener('input',()=>{searchQuery=search.value.trim().toLowerCase();if(searchQuery)region='all';drawList();if(globe)globe.refresh();});
   function renderDates(){const host=sel('[data-mb65-dates]');host.replaceChildren();
     [...exam.options].filter(o=>o.value).forEach(option=>{
       const b=document.createElement('button');b.type='button';b.classList.toggle('is-selected',exam.value===option.value);
       const txt=document.createElement('span');const st=document.createElement('strong');st.textContent=prettyDate(option.value);
-      const provisional=/\(provisional\)/i.test(option.textContent);
-      const sm=document.createElement('small');sm.textContent=`${daysUntil(option.value)} days to prepare`+(provisional?' · provisional date':'');txt.append(st,sm);
+      const provisional=option.textContent.includes('('+t('provisional')+')');
+      const sm=document.createElement('small');sm.textContent=t('{n} days to prepare',{n:daysUntil(option.value)})+(provisional?' · '+t('provisional date'):'');txt.append(st,sm);
       if(provisional)b.classList.add('is-provisional');
       const dot=document.createElement('span');dot.className='radio';b.append(txt,dot);
       b.addEventListener('click',()=>{exam.value=option.value;emitChange(exam);renderDates();updatePreview();});host.appendChild(b);
     });
-    if(!host.children.length){const p=document.createElement('p');p.textContent='The next SAT dates have not been announced yet. You can save your plan now and add the date later.';host.appendChild(p);}
+    if(!host.children.length){const p=document.createElement('p');p.textContent=t('The next SAT dates have not been announced yet. You can save your plan now and add the date later.');host.appendChild(p);}
   }
 
   // V65.3 — accurate orthographic surface and university markers.
@@ -340,7 +343,7 @@
     canvas.setAttribute('aria-hidden','true');
     const context = canvas.getContext('2d',{alpha:true});
     const svg = node('svg',{viewBox:'0 0 500 500',role:'group',
-      'aria-label':'University globe: drag to rotate. Select a marker or choose a university from the list.'});
+      'aria-label':t('University globe: drag to rotate. Select a marker or choose a university from the list.')});
     svg.classList.add('mb653-globe-overlay');
     const defs = node('defs');
     const clip = node('clipPath',{id:'mb653Clip'});

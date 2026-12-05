@@ -132,6 +132,23 @@ def settings_page(request):
         context = student_workspace_context(request.user, active='settings')
     except Exception:
         context = {'use_student_workspace': False}
+    if request.method == 'POST' and request.POST.get('action') == 'language':
+        # V126: interface language for this account.
+        from django.contrib import messages as _messages
+        from django.shortcuts import redirect as _redirect
+        from django.utils import translation
+        from .i18n import CODES
+        from .models import UserProfile
+
+        code = request.POST.get('language', 'en')
+        if code in CODES:
+            UserProfile.objects.filter(user=request.user).update(language='' if code == 'en' else code)
+            with translation.override(code):
+                _messages.success(request, translation.gettext('Language saved.'))
+        return _redirect('settings_page')
+    from .i18n import LANGUAGES as _LANGUAGES, user_language
+    context['interface_languages'] = _LANGUAGES
+    context['interface_language'] = user_language(request.user)
     if not context.get('use_student_workspace'):
         try:
             from apps.sat.roles import is_teacher, is_manager, is_support_teacher, is_platform_admin

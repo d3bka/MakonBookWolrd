@@ -1,5 +1,6 @@
 {% extends 'sat/student_workspace.html' %}
-{% block page_title %}Exams · MakonBook{% endblock %}
+{% load i18n makon_i18n %}
+{% block page_title %}{% translate "Exams" %} · MakonBook{% endblock %}
 {% block student_workspace_style %}
 <style>
 /* V117: student Exams */
@@ -23,23 +24,23 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
 {% block content %}
 <div class="v523-page">
   <section class="v523-hero v523-reveal">
-    <span class="v523-kicker"><i class="bi bi-journal-check"></i> Exams</span>
-    <h1>Mid-term and Final exams.</h1>
-    <p>When and where you write each exam. Results appear here after your teacher checks the papers and the manager publishes them. Exams are also in your <a href="{% url 'student_calendar_root' %}">Calendar</a>.</p>
+    <span class="v523-kicker"><i class="bi bi-journal-check"></i> {% translate "Exams" %}</span>
+    <h1>{% translate "Mid-term and Final exams." %}</h1>
+    {% url 'student_calendar_root' as calendar_url %}<p>{% blocktranslate %}When and where you write each exam. Results appear here after your teacher checks the papers and the manager publishes them. Exams are also in your <a href="{{ calendar_url }}">Calendar</a>.{% endblocktranslate %}</p>
   </section>
 
   {% if email_state != 'verified' %}
   <section class="v523-card v523-reveal sx120-mail" style="--reveal-index:1;padding:18px">
-    <h2 style="margin:0 0 4px;font-size:19px"><i class="bi bi-envelope-check"></i> {% if email_state == 'missing' %}Add your e-mail to get exam results{% else %}Confirm your e-mail for exam results{% endif %}</h2>
-    <p style="margin:0 0 12px;color:var(--mb50-muted)">When results are published we send them to your e-mail. We send a 6-digit code to check the address is yours.</p>
+    <h2 style="margin:0 0 4px;font-size:19px"><i class="bi bi-envelope-check"></i> {% if email_state == 'missing' %}{% translate "Add your e-mail to get exam results" %}{% else %}{% translate "Confirm your e-mail for exam results" %}{% endif %}</h2>
+    <p style="margin:0 0 12px;color:var(--mb50-muted)">{% translate "When results are published we send them to your e-mail. We send a 6-digit code to check the address is yours." %}</p>
     <form method="post" class="sx120-row">{% csrf_token %}<input type="hidden" name="action" value="send_code">
-      <input type="email" name="email" value="{{ email_code_sent_to|default:email_value }}" required placeholder="you@example.com" aria-label="E-mail">
-      <button class="mb50-secondary-btn">{% if email_code_sent_to %}Send again{% else %}Send code{% endif %}</button>
+      <input type="email" name="email" value="{{ email_code_sent_to|default:email_value }}" required placeholder="you@example.com" aria-label="{% translate "E-mail" %}">
+      <button class="mb50-secondary-btn">{% if email_code_sent_to %}{% translate "Send again" %}{% else %}{% translate "Send code" %}{% endif %}</button>
     </form>
     {% if email_code_sent_to %}
     <form method="post" class="sx120-row" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="action" value="confirm_code">
-      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6-digit code" aria-label="Code from the e-mail">
-      <button class="mb50-primary-btn">Confirm</button>
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="{% translate "6-digit code" %}" aria-label="{% translate "Code from the e-mail" %}">
+      <button class="mb50-primary-btn">{% translate "Confirm" %}</button>
     </form>
     {% endif %}
   </section>
@@ -47,37 +48,37 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
 
   {% if exam_needs_app %}
   <section class="v523-card v523-reveal" style="--reveal-index:1;padding:18px">
-    <h2 style="margin:0 0 4px;font-size:19px"><i class="bi bi-laptop"></i> Install the MakonBook Exam app before the exam</h2>
-    <p style="margin:0 0 12px;color:var(--mb50-muted)">You write this exam on your Windows laptop in the MakonBook Exam app. Install it at home and sign in once to check. Windows may say “Unknown publisher”: press “More info → Run anyway”. On the exam day close AnyDesk, TeamViewer, Zoom and similar programs, and do not connect a second screen.</p>
-    <a class="mb50-primary-btn" href="{{ exam_app_url }}" target="_blank" rel="noopener"><i class="bi bi-download"></i> Download for Windows</a>
+    <h2 style="margin:0 0 4px;font-size:19px"><i class="bi bi-laptop"></i> {% translate "Install the MakonBook Exam app before the exam" %}</h2>
+    <p style="margin:0 0 12px;color:var(--mb50-muted)">{% translate "You write this exam on your Windows laptop in the MakonBook Exam app. Install it at home and sign in once to check. Windows may say “Unknown publisher”: press “More info → Run anyway”. On the exam day close AnyDesk, TeamViewer, Zoom and similar programs, and do not connect a second screen." %}</p>
+    <a class="mb50-primary-btn" href="{{ exam_app_url }}" target="_blank" rel="noopener"><i class="bi bi-download"></i> {% translate "Download for Windows" %}</a>
   </section>
   {% endif %}
 
   <section class="v523-card v523-reveal" style="--reveal-index:1;padding:18px">
-    <h2 style="margin:0 0 12px;font-size:19px">Coming up</h2>
+    <h2 style="margin:0 0 12px;font-size:19px">{% translate "Coming up" %}</h2>
     {% if exam_upcoming %}
     <div class="sx117-list">{% for seat in exam_upcoming %}{% with s=seat.session %}
       <article class="sx117-item">
         <div class="sx117-date"><b>{{ s.starts_at|date:"d" }}</b><small>{{ s.starts_at|date:"M" }}</small></div>
-        <div><h3>{{ s.exam.get_kind_display }} · {{ s.get_subject_display }}{% if s.is_retake %} (retake){% endif %}</h3>
-          <p>{{ s.starts_at|date:"l, H:i" }} · {{ s.duration_minutes }} min{% if s.room %} · {{ s.room }}{% endif %}{% if s.is_app %} · <strong>in the MakonBook app</strong>: bring your laptop with the app installed{% endif %}</p></div>
-        <span class="sx117-state">{% if seat.state == 'in_progress' %}Now{% else %}Upcoming{% endif %}</span>
+        <div><h3>{{ s.exam.get_kind_display|tr }} · {{ s.get_subject_display|tr }}{% if s.is_retake %} ({% translate "retake" %}){% endif %}</h3>
+          <p>{{ s.starts_at|date:"l, H:i" }} · {% blocktranslate with n=s.duration_minutes %}{{ n }} min{% endblocktranslate %}{% if s.room %} · {{ s.room }}{% endif %}{% if s.is_app %} · {% blocktranslate %}<strong>in the MakonBook app</strong>: bring your laptop with the app installed{% endblocktranslate %}{% endif %}</p></div>
+        <span class="sx117-state">{% if seat.state == 'in_progress' %}{% translate "Now" %}{% else %}{% translate "Upcoming" %}{% endif %}</span>
       </article>
     {% endwith %}{% endfor %}</div>
     {% else %}
-    <p style="margin:0;color:var(--mb50-muted)">No exams planned for you yet.</p>
+    <p style="margin:0;color:var(--mb50-muted)">{% translate "No exams planned for you yet." %}</p>
     {% endif %}
   </section>
 
   {% if exam_past %}
   <section class="v523-card v523-reveal" style="--reveal-index:2;padding:18px">
-    <h2 style="margin:0 0 12px;font-size:19px">Past exams</h2>
+    <h2 style="margin:0 0 12px;font-size:19px">{% translate "Past exams" %}</h2>
     <div class="sx117-list">{% for seat in exam_past %}{% with s=seat.session %}
       <article class="sx117-item">
         <div class="sx117-date"><b>{{ s.starts_at|date:"d" }}</b><small>{{ s.starts_at|date:"M" }}</small></div>
-        <div><h3>{{ s.exam.get_kind_display }} · {{ s.get_subject_display }}{% if s.is_retake %} (retake){% endif %}</h3>
+        <div><h3>{{ s.exam.get_kind_display|tr }} · {{ s.get_subject_display|tr }}{% if s.is_retake %} ({% translate "retake" %}){% endif %}</h3>
           <p>{{ s.exam.academic_year }}{% if s.room %} · {{ s.room }}{% endif %}</p></div>
-        {% if seat.state == 'published' %}<a class="sx117-state published" href="{% url 'student_exam_result_root' seat.pk %}">{{ seat.percent|floatformat:0 }}% · see the result →</a>{% else %}<span class="sx117-state {{ seat.state }}">{% if seat.state == 'retake' %}Retake: wait for your teacher{% else %}Waiting for results{% endif %}</span>{% endif %}
+        {% if seat.state == 'published' %}<a class="sx117-state published" href="{% url 'student_exam_result_root' seat.pk %}">{% blocktranslate with p=seat.percent|floatformat:0 %}{{ p }}% · see the result →{% endblocktranslate %}</a>{% else %}<span class="sx117-state {{ seat.state }}">{% if seat.state == 'retake' %}{% translate "Retake: wait for your teacher" %}{% else %}{% translate "Waiting for results" %}{% endif %}</span>{% endif %}
       </article>
     {% endwith %}{% endfor %}</div>
   </section>

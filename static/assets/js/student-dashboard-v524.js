@@ -46,9 +46,9 @@
     get().forEach(function(r){
       var w=grid.querySelector('[data-dashboard-widget="'+r.key+'"]'); if(!w)return;
       var row=document.createElement('div'); row.className='v524-dashboard-builder-row'; row.draggable=true; row.dataset.key=r.key;
-      row.innerHTML='<i class="bi bi-grip-vertical" aria-hidden="true"></i><span><strong></strong><small>Drag to reorder, or use the arrows</small></span><div class="mb661-row-controls"><button type="button" data-widget-up aria-label="Move widget up" title="Move up"><i class="bi bi-arrow-up"></i></button><button type="button" data-widget-down aria-label="Move widget down" title="Move down"><i class="bi bi-arrow-down"></i></button><label class="v525-dashboard-visible"><input type="checkbox" '+(!r.hidden?'checked':'')+'><span>'+(r.hidden?'Hidden':'Visible')+'</span></label></div>';
+      row.innerHTML='<i class="bi bi-grip-vertical" aria-hidden="true"></i><span><strong></strong><small>'+t('Drag to reorder, or use the arrows')+'</small></span><div class="mb661-row-controls"><button type="button" data-widget-up aria-label="'+t('Move up')+'" title="'+t('Move up')+'"><i class="bi bi-arrow-up"></i></button><button type="button" data-widget-down aria-label="'+t('Move down')+'" title="'+t('Move down')+'"><i class="bi bi-arrow-down"></i></button><label class="v525-dashboard-visible"><input type="checkbox" '+(!r.hidden?'checked':'')+'><span>'+t(r.hidden?'Hidden':'Visible')+'</span></label></div>';
       row.querySelector('strong').textContent=w.dataset.dashboardLabel||r.key;
-      row.querySelector('input').addEventListener('change',function(e){row.querySelector('label span').textContent=e.target.checked?'Visible':'Hidden';});
+      row.querySelector('input').addEventListener('change',function(e){row.querySelector('label span').textContent=t(e.target.checked?'Visible':'Hidden');});
       row.querySelector('[data-widget-up]').addEventListener('click',function(){if(row.previousElementSibling)builder.insertBefore(row,row.previousElementSibling);syncMoveButtons();});
       row.querySelector('[data-widget-down]').addEventListener('click',function(){if(row.nextElementSibling)builder.insertBefore(row.nextElementSibling,row);syncMoveButtons();});
       builder.appendChild(row);

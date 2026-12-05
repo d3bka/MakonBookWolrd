@@ -19,6 +19,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 
 KINDS = {
     "lesson": ("Lesson", "bi-easel2"),
@@ -171,7 +172,9 @@ def term_exam_events(user, start, end):
     ).exclude(status=ExamSeat.STATUS_MOVED).select_related("session", "session__exam"):
         session = seat.session
         begin = timezone.localtime(session.starts_at)
-        title = f"{session.exam.get_kind_display()} · {session.get_subject_display()}" + (" (retake)" if session.is_retake else "")
+        # V127: in the student's language on the page; the .ics feed is served without a user, so in English.
+        title = f"{gettext(session.exam.get_kind_display())} · {gettext(session.get_subject_display())}" + (
+            f" ({gettext('retake')})" if session.is_retake else "")
         events.append(Event("term", title, begin.date(), begin, timezone.localtime(session.ends_at),
                             subtitle=session.room, url=reverse("student_exams_root"), uid=f"term-{session.pk}"))
     return events

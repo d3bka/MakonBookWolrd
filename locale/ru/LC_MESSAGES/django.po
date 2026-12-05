@@ -1,0 +1,2714 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MakonBook\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Competitive games are being prepared. Coming soon."
+msgstr "Соревновательные игры готовятся. Скоро."
+
+msgid "Student workspace"
+msgstr "Кабинет ученика"
+
+msgid "Browse practice"
+msgstr "Выбрать тест"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Notifications"
+msgstr "Уведомления"
+
+msgid "Study"
+msgstr "Учёба"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Mistakes"
+msgstr "Ошибки"
+
+msgid "Practice"
+msgstr "Практика"
+
+msgid "Homework"
+msgstr "Домашние задания"
+
+msgid "Calendar"
+msgstr "Календарь"
+
+msgid "Exams"
+msgstr "Экзамены"
+
+msgid "Tests"
+msgstr "Тесты"
+
+msgid "World"
+msgstr "World"
+
+msgid "UPCOMING"
+msgstr "СКОРО"
+
+msgid "Learning spaces"
+msgstr "Обучение"
+
+msgid "Classrooms"
+msgstr "Классы"
+
+msgid "Vocabulary"
+msgstr "Словарь"
+
+msgid "AP Classes"
+msgstr "AP-классы"
+
+msgid "Progress"
+msgstr "Прогресс"
+
+msgid "Explore"
+msgstr "Ещё разделы"
+
+msgid "Messages"
+msgstr "Сообщения"
+
+msgid "Friends"
+msgstr "Друзья"
+
+msgid "Support sessions"
+msgstr "Занятия с ментором"
+
+msgid "Events"
+msgstr "Пробные экзамены"
+
+msgid "Placement Tests"
+msgstr "Тесты на уровень"
+
+msgid "Question Bank"
+msgstr "Банк вопросов"
+
+msgid "Ranking"
+msgstr "Рейтинг"
+
+msgid "Mentors"
+msgstr "Менторы"
+
+msgid "Admissions"
+msgstr "Поступление"
+
+msgid "More"
+msgstr "Ещё"
+
+msgid "Universities"
+msgstr "Университеты"
+
+msgid "Help & Support"
+msgstr "Помощь"
+
+msgid "Account"
+msgstr "Аккаунт"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Switch theme"
+msgstr "Сменить тему"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Search pages, tests, classrooms, mentors…"
+msgstr "Поиск страниц, тестов, классов, менторов…"
+
+msgid "Close navigation"
+msgstr "Закрыть меню"
+
+msgid "Open navigation"
+msgstr "Открыть меню"
+
+msgid "Collapse navigation"
+msgstr "Свернуть меню"
+
+msgid "Start typing at least 2 characters."
+msgstr "Введите хотя бы 2 символа."
+
+msgid "move"
+msgstr "выбор"
+
+msgid "open"
+msgstr "открыть"
+
+msgid "close"
+msgstr "закрыть"
+
+msgid "Deadlines, classroom updates and account activity."
+msgstr "Дедлайны, новости классов и аккаунта."
+
+msgid "Read all"
+msgstr "Прочитать все"
+
+msgid "No notifications yet."
+msgstr "Уведомлений пока нет."
+
+msgid "New account notifications will appear here."
+msgstr "Новые уведомления появятся здесь."
+
+#, python-format
+msgid "%(t)s ago"
+msgstr "%(t)s назад"
+
+msgid "More features"
+msgstr "Другие разделы"
+
+msgid "Everything that is not in your main sidebar."
+msgstr "Всё, чего нет в основном меню."
+
+msgid "Assigned SAT questions"
+msgstr "Назначенные вопросы SAT"
+
+msgid "Teacher rating"
+msgstr "Рейтинг от учителя"
+
+msgid "MakonBook teachers"
+msgstr "Учителя MakonBook"
+
+msgid "Requirements, prices, SAT ranges"
+msgstr "Требования, цены, баллы SAT"
+
+msgid "Step-by-step course"
+msgstr "Пошаговый курс"
+
+msgid "AI Assistant"
+msgstr "AI-помощник"
+
+msgid "Planned"
+msgstr "Скоро"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Customize sidebar"
+msgstr "Настроить меню"
+
+msgid ""
+"Drag items between sections, rename sections, or create your own. You can "
+"also drag directly in the expanded sidebar."
+msgstr ""
+"Перетаскивайте пункты между разделами, переименовывайте разделы или "
+"создавайте свои. Перетаскивать можно и прямо в раскрытом меню."
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Save layout"
+msgstr "Сохранить"
+
+msgid "Settings, not another profile page."
+msgstr "Настройки"
+
+msgid ""
+"Appearance, workspace controls, maintenance, support and account links are "
+"kept separate from your personal information."
+msgstr "Язык, оформление, поддержка и аккаунт — отдельно от личных данных."
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid ""
+"Theme changes apply to the whole MakonBook workspace, including the sidebar."
+msgstr "Тема меняется во всём кабинете, включая меню."
+
+msgid "Language"
+msgstr "Язык"
+
+msgid ""
+"Menus, notifications and messages. Tests stay in English, like the SAT."
+msgstr ""
+"Меню, уведомления и сообщения. Тесты остаются на английском, как на SAT."
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Language saved."
+msgstr "Язык сохранён."
+
+msgid "Color theme"
+msgstr "Цветовая тема"
+
+msgid "System, Light or Dark"
+msgstr "Системная, светлая или тёмная"
+
+msgid "Sidebar layout"
+msgstr "Меню"
+
+msgid "Reorder or hide optional navigation items."
+msgstr "Порядок и скрытие пунктов меню."
+
+msgid "App maintenance"
+msgstr "Обслуживание"
+
+msgid ""
+"Use these controls only when the interface is stuck or cached incorrectly."
+msgstr ""
+"Используйте, только если интерфейс завис или отображается неправильно."
+
+msgid "Reset local workspace data"
+msgstr "Сбросить локальные данные"
+
+msgid ""
+"Clears sidebar layout and local UI preferences. Your server progress is not "
+"deleted."
+msgstr ""
+"Сбрасывает настройки меню на этом устройстве. Ваш прогресс не удаляется."
+
+msgid ""
+"Support lives here. Test-runner reporting stays inside tests, where question"
+" context can be attached automatically."
+msgstr "Связь с поддержкой. Об ошибке в вопросе сообщайте прямо из теста."
+
+msgid "Contact support"
+msgstr "Написать в поддержку"
+
+msgid "Email the MakonBook team"
+msgstr "Письмо команде MakonBook"
+
+msgid "Report a bug"
+msgstr "Сообщить об ошибке"
+
+msgid "Describe the issue and optionally attach a screenshot or PDF"
+msgstr "Опишите проблему, можно приложить скриншот или PDF"
+
+msgid "Suggest a feature"
+msgstr "Предложить идею"
+
+msgid "Tell us what MakonBook should do next and why it would help"
+msgstr "Что добавить в MakonBook и чем это поможет"
+
+msgid "Platform version"
+msgstr "Версия платформы"
+
+msgid "MakonBook on your phone"
+msgstr "MakonBook на телефоне"
+
+msgid ""
+"Install it like an app and get notifications about homework, results and "
+"reminders."
+msgstr ""
+"Установите как приложение и получайте уведомления о ДЗ, результатах и "
+"напоминания."
+
+msgid "Notifications on this device"
+msgstr "Уведомления на этом устройстве"
+
+msgid "Checking…"
+msgstr "Проверяем…"
+
+msgid "Install MakonBook"
+msgstr "Установить MakonBook"
+
+msgid "An icon on your home screen, opens without the browser bar"
+msgstr "Иконка на главном экране, открывается без браузерной строки"
+
+msgid "Install on iPhone"
+msgstr "Установка на iPhone"
+
+msgid "Installed"
+msgstr "Установлено"
+
+msgid "You are using the MakonBook app."
+msgstr "Вы пользуетесь приложением MakonBook."
+
+msgid "Identity and security actions."
+msgstr "Профиль и безопасность."
+
+msgid "Name, email and account identity"
+msgstr "Имя, почта и данные аккаунта"
+
+msgid "Family access code"
+msgstr "Код семьи"
+
+msgid "Share private practice, term grades and attendance with a parent"
+msgstr "Покажите родителю тесты, оценки и посещаемость"
+
+msgid "Password & recovery"
+msgstr "Пароль и восстановление"
+
+msgid "Reset your password using the verified recovery flow"
+msgstr "Сброс пароля через подтверждённую почту или телефон"
+
+msgid "Sign out of this device"
+msgstr "Выйти на этом устройстве"
+
+msgid "Install"
+msgstr "Установить"
+
+msgid "Turn on"
+msgstr "Включить"
+
+msgid "MakonBook notifications are on"
+msgstr "Уведомления MakonBook включены"
+
+msgid "New homework, results and reminders will appear here."
+msgstr "Здесь будут новые ДЗ, результаты и напоминания."
+
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "Здравствуйте, %(name)s!"
+
+msgid "See which questions you got right:"
+msgstr "Какие вопросы решены верно:"
+
+msgid "Dashboard"
+msgstr "Главная"
+
+#, python-format
+msgid "Welcome back, %(name)s"
+msgstr "С возвращением, %(name)s"
+
+msgid "Set your SAT date."
+msgstr "Укажите дату SAT."
+
+#, python-format
+msgid "SAT on <strong>%(d)s</strong>."
+msgstr "SAT — <strong>%(d)s</strong>."
+
+#, python-format
+msgid "Target <strong>%(t)s</strong>."
+msgstr "Цель — <strong>%(t)s</strong>."
+
+#, python-format
+msgid "Dream university <strong>%(u)s</strong>."
+msgstr "Университет мечты — <strong>%(u)s</strong>."
+
+msgid "Ready to begin"
+msgstr "Можно начинать"
+
+#, python-format
+msgid "%(a)s/%(b)s today"
+msgstr "%(a)s/%(b)s сегодня"
+
+#, python-format
+msgid "Level %(l)s · %(x)s XP"
+msgstr "Уровень %(l)s · %(x)s XP"
+
+msgid "Start practicing"
+msgstr "Начните практику"
+
+#, python-format
+msgid "Best %(s)s"
+msgstr "Лучший %(s)s"
+
+#, python-format
+msgid "%(n)s mastered"
+msgstr "выучено: %(n)s"
+
+#, python-format
+msgid "%(n)s joined"
+msgstr "вступили: %(n)s"
+
+msgid "Change SAT target score"
+msgstr "Изменить целевой балл SAT"
+
+#, python-format
+msgid "SAT target %(t)s"
+msgstr "Цель SAT %(t)s"
+
+#, python-format
+msgid "Current score %(s)s"
+msgstr "Текущий балл %(s)s"
+
+#, python-format
+msgid "%(a)s of %(b)s completed"
+msgstr "выполнено %(a)s из %(b)s"
+
+#, python-format
+msgid "%(a)s wrong / %(b)s answers"
+msgstr "%(a)s ошиб. / %(b)s ответов"
+
+msgid "in 8 weeks"
+msgstr "через 8 недель"
+
+#, python-format
+msgid "by %(d)s"
+msgstr "к %(d)s"
+
+#, python-format
+msgid "now ~%(n)s"
+msgstr "сейчас ~%(n)s"
+
+#, python-format
+msgid "target %(t)s"
+msgstr "цель %(t)s"
+
+#, python-format
+msgid "%(l)s learning · %(d)s due"
+msgstr "учится %(l)s · повторить %(d)s"
+
+#, python-format
+msgid "Level %(n)s"
+msgstr "Уровень %(n)s"
+
+#, python-format
+msgid "Best · %(n)s days"
+msgstr "Рекорд · %(n)s дн."
+
+#, python-format
+msgid "Up to +%(n)s XP"
+msgstr "До +%(n)s XP"
+
+#, python-format
+msgid "Resets Monday · up to +%(n)s XP"
+msgstr "Обновляется в понедельник · до +%(n)s XP"
+
+#, python-format
+msgid "%(n)s unlocked"
+msgstr "открыто: %(n)s"
+
+msgid "Mako the panda. Press for another next step."
+msgstr "Панда Мако. Нажмите, чтобы узнать следующий шаг."
+
+msgid "Edit widgets"
+msgstr "Настроить виджеты"
+
+msgid "Register for an event"
+msgstr "Записаться на событие"
+
+msgid "Get MakonBook notifications on this device"
+msgstr "Получайте уведомления MakonBook на этом устройстве"
+
+msgid "New homework, exam results and reminders, without Telegram."
+msgstr "Новые ДЗ, результаты экзаменов и напоминания — без Telegram."
+
+msgid "Turn off"
+msgstr "Выключить"
+
+msgid "Not now"
+msgstr "Не сейчас"
+
+msgid "Continue learning"
+msgstr "Продолжить обучение"
+
+msgid "SAT exam countdown"
+msgstr "Отсчёт до SAT"
+
+msgid "Study streak"
+msgstr "Серия занятий"
+
+msgid "Events & tests"
+msgstr "События и тесты"
+
+msgid "My courses"
+msgstr "Мои курсы"
+
+msgid "Deadlines"
+msgstr "Сроки"
+
+msgid "Dream university"
+msgstr "Университет мечты"
+
+msgid "Roadmap"
+msgstr "План обучения"
+
+msgid "Weak topics"
+msgstr "Слабые темы"
+
+msgid "Score forecast"
+msgstr "Прогноз балла"
+
+msgid "SAT exam"
+msgstr "Экзамен SAT"
+
+msgid "days left"
+msgstr "дней осталось"
+
+msgid "Date not set"
+msgstr "Дата не выбрана"
+
+msgid "Change date"
+msgstr "Изменить дату"
+
+msgid "Choose exam date"
+msgstr "Выбрать дату экзамена"
+
+msgid "Streak"
+msgstr "Серия"
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "Mon"
+msgstr "Пн"
+
+msgid "Tue"
+msgstr "Вт"
+
+msgid "Wed"
+msgstr "Ср"
+
+msgid "Thu"
+msgstr "Чт"
+
+msgid "Fri"
+msgstr "Пт"
+
+msgid "Sat"
+msgstr "Сб"
+
+msgid "Sun"
+msgstr "Вс"
+
+msgid "Calendar days"
+msgstr "Дни календаря"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Event registration"
+msgstr "Запись на события"
+
+msgid "All events"
+msgstr "Все события"
+
+msgid "Live & upcoming events"
+msgstr "Текущие и будущие события"
+
+msgid "Check current SatMakon events"
+msgstr "Посмотрите текущие события SatMakon"
+
+msgid "Browse"
+msgstr "Смотреть"
+
+msgid "Mock exams"
+msgstr "Пробные экзамены"
+
+msgid "Open your available tests"
+msgstr "Откройте доступные тесты"
+
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Check your level"
+msgstr "Проверьте свой уровень"
+
+msgid "Public placement tests"
+msgstr "Открытые тесты на уровень"
+
+msgid "Live schedules and registration statuses are shown on the Events page."
+msgstr "Расписание и статус записи — на странице событий."
+
+msgid "Retry what you missed"
+msgstr "Перерешайте ошибки"
+
+msgid "SAT Practice"
+msgstr "Практика SAT"
+
+msgid "Nothing urgent"
+msgstr "Ничего срочного"
+
+msgid "Your assignment queue is clear."
+msgstr "Все задания выполнены."
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Choose your dream university"
+msgstr "Выберите университет мечты"
+
+msgid "Set a goal to begin tracking progress"
+msgstr "Поставьте цель, чтобы следить за прогрессом"
+
+msgid "Your score appears after a graded test"
+msgstr "Балл появится после проверенного теста"
+
+msgid "Open roadmap"
+msgstr "Открыть план"
+
+msgid "Complete SAT tests to discover your focus areas."
+msgstr ""
+"Решайте тесты SAT, и здесь появятся темы, над которыми стоит поработать."
+
+msgid "Finish a Reading & Writing and a Math test to see your forecast."
+msgstr "Решите тест по Reading & Writing и по Math, чтобы увидеть прогноз."
+
+msgid "See progress"
+msgstr "Смотреть прогресс"
+
+msgid "View vocabulary"
+msgstr "Открыть словарь"
+
+msgid "Classroom rating"
+msgstr "Рейтинг класса"
+
+msgid "Teacher assessments and rankings."
+msgstr "Оценки учителя и рейтинг."
+
+msgid "Open rating"
+msgstr "Открыть рейтинг"
+
+msgid "Dashboard widgets"
+msgstr "Виджеты главной"
+
+msgid "PERSONALIZE YOUR WORKSPACE"
+msgstr "НАСТРОЙТЕ СВОЙ КАБИНЕТ"
+
+msgid "Edit your widgets"
+msgstr "Настройте виджеты"
+
+msgid ""
+"Move cards into your preferred order and choose what stays visible. Nothing "
+"is deleted."
+msgstr ""
+"Расставьте карточки в нужном порядке и выберите, что показывать. Ничего не "
+"удаляется."
+
+msgid "Close editor"
+msgstr "Закрыть настройку"
+
+msgid "Reset to default"
+msgstr "Как было по умолчанию"
+
+msgid "Save changes"
+msgstr "Сохранить"
+
+msgid "Close progression"
+msgstr "Закрыть прогресс"
+
+msgid "MAKONBOOK PROGRESSION"
+msgstr "ПРОГРЕСС В MAKONBOOK"
+
+msgid "Your consistency, measured."
+msgstr "Ваше постоянство в цифрах."
+
+msgid "XP tracks learning activity. Academic SAT/AP scores stay separate."
+msgstr "XP считает учебную активность. Баллы SAT/AP считаются отдельно."
+
+msgid "Current streak"
+msgstr "Текущая серия"
+
+msgid "Daily quests"
+msgstr "Задания дня"
+
+msgid "Achievements"
+msgstr "Достижения"
+
+msgid "Permanent milestones"
+msgstr "Остаются навсегда"
+
+msgid "TODAY"
+msgstr "СЕГОДНЯ"
+
+msgid "Resets at midnight"
+msgstr "Обновляется в полночь"
+
+msgid "THIS WEEK"
+msgstr "ЭТА НЕДЕЛЯ"
+
+msgid "Weekly quests"
+msgstr "Задания недели"
+
+msgid "MILESTONES"
+msgstr "ДОСТИЖЕНИЯ"
+
+msgid "Unlocked"
+msgstr "Получено"
+
+msgid "RECENT"
+msgstr "НЕДАВНО"
+
+msgid "XP activity"
+msgstr "Начисления XP"
+
+msgid "Latest rewards"
+msgstr "Последние награды"
+
+msgid "Classroom"
+msgstr "Класс"
+
+msgid "Start here"
+msgstr "Начните здесь"
+
+msgid "Join a classroom"
+msgstr "Вступите в класс"
+
+msgid "Open your classroom"
+msgstr "Откройте свой класс"
+
+msgid "Tests unlock after classroom approval"
+msgstr "Тесты откроются после одобрения в классе"
+
+msgid "No active roadmap"
+msgstr "Активного плана нет"
+
+#, python-format
+msgid "Review for today (%(n)s)"
+msgstr "Повторить сегодня (%(n)s)"
+
+msgid "Review for today"
+msgstr "Повторить сегодня"
+
+#, python-format
+msgid "Only the %(n)s to fix"
+msgstr "Только неисправленные (%(n)s)"
+
+msgid "Practice test"
+msgstr "Пробный тест"
+
+msgid "skipped"
+msgstr "пропущен"
+
+msgid "review today"
+msgstr "повторить сегодня"
+
+msgid "1 of 2 right"
+msgstr "верно 1 из 2"
+
+#, python-format
+msgid "your answer %(a)s"
+msgstr "ваш ответ %(a)s"
+
+#, python-format
+msgid "missed %(n)s×"
+msgstr "ошибок: %(n)s"
+
+#, python-format
+msgid "next review %(d)s"
+msgstr "повтор %(d)s"
+
+msgid "Fix"
+msgstr "Исправить"
+
+msgid "Fix what you got wrong."
+msgstr "Исправьте свои ошибки."
+
+msgid ""
+"Every question you missed or skipped in a practice test lands here and comes"
+" back on its own: the next day after a wrong answer, three days after the "
+"first right one. Two right answers in a row fix it, and a fixed question "
+"gets one last check a week later."
+msgstr ""
+"Сюда попадает каждый вопрос, на который вы ошиблись или не ответили в "
+"пробном тесте, и он сам возвращается: на следующий день после ошибки и через"
+" три дня после первого верного ответа. Два верных ответа подряд исправляют "
+"его, а через неделю будет последняя проверка."
+
+msgid "Fix all mistakes"
+msgstr "Исправить все ошибки"
+
+msgid "No mistakes yet."
+msgstr "Ошибок пока нет."
+
+msgid ""
+"Finish a practice test and every question you miss or skip appears here, "
+"ready to retry."
+msgstr ""
+"Решите пробный тест — каждый вопрос с ошибкой или без ответа появится здесь,"
+" чтобы перерешать."
+
+msgid "Open practice tests"
+msgstr "Открыть пробные тесты"
+
+msgid "Mistake summary"
+msgstr "Сводка ошибок"
+
+msgid "To fix"
+msgstr "Исправить"
+
+msgid "Fixed"
+msgstr "Исправлено"
+
+msgid "Reading & Writing"
+msgstr "Reading & Writing"
+
+msgid "Reading and Writing"
+msgstr "Reading and Writing"
+
+msgid "Math"
+msgstr "Math"
+
+msgid "By topic"
+msgstr "По темам"
+
+msgid "Where you slip"
+msgstr "Где вы ошибаетесь"
+
+msgid "Everything is fixed. Use \"Fix all mistakes\" to check yourself again."
+msgstr ""
+"Всё исправлено. Нажмите «Исправить все ошибки», чтобы проверить себя ещё "
+"раз."
+
+msgid "Nothing left to fix."
+msgstr "Исправлять больше нечего."
+
+msgid "New mistakes appear here after your next practice test."
+msgstr "Новые ошибки появятся здесь после следующего пробного теста."
+
+msgid "Recently fixed"
+msgstr "Недавно исправленные"
+
+msgid "Last check"
+msgstr "Последняя проверка"
+
+msgid "Type your answer"
+msgstr "Введите ответ"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "Question visual"
+msgstr "Рисунок к вопросу"
+
+msgid "Check answer"
+msgstr "Проверить"
+
+msgid "Nothing to retry here."
+msgstr "Здесь нечего перерешивать."
+
+msgid "Your mistakes from practice tests appear in Mistakes."
+msgstr "Ошибки из пробных тестов появляются в разделе «Ошибки»."
+
+msgid "Back to Mistakes"
+msgstr "Назад к ошибкам"
+
+msgid "Fix this mistake"
+msgstr "Исправить эту ошибку"
+
+msgid "Open mistakes first, then ones you fixed once."
+msgstr "Сначала неисправленные, потом исправленные один раз."
+
+msgid "Questions whose day has come. Two right answers in a row fix one."
+msgstr ""
+"Вопросы, которые пора повторить. Два верных ответа подряд исправляют вопрос."
+
+msgid "Mistakes to fix"
+msgstr "Ошибки для исправления"
+
+msgid "Only the questions you have not fixed yet."
+msgstr "Только вопросы, которые вы ещё не исправили."
+
+msgid "Topic drill"
+msgstr "Тренировка по теме"
+
+#, python-format
+msgid "%(n)s / page"
+msgstr "%(n)s на странице"
+
+msgid "Your assigned work."
+msgstr "Ваши задания."
+
+msgid ""
+"Teacher assignments stay separate from normal practice. SAT homework can "
+"lock its required test mode and Anti-Cheat level without changing your "
+"regular <strong>/tests/</strong> preferences."
+msgstr ""
+"Задания учителя отделены от обычной практики. ДЗ по SAT может задать свой "
+"режим теста и уровень Anti-Cheat, не меняя ваши обычные настройки в "
+"<strong>/tests/</strong>."
+
+msgid "to do"
+msgstr "сделать"
+
+msgid "Homework status"
+msgstr "Статус ДЗ"
+
+msgid "To do"
+msgstr "Сделать"
+
+msgid "Completed"
+msgstr "Выполнено"
+
+msgid "Search homework…"
+msgstr "Поиск по ДЗ…"
+
+msgid "All classrooms"
+msgstr "Все классы"
+
+msgid "Homework type"
+msgstr "Тип ДЗ"
+
+msgid "All types"
+msgstr "Все типы"
+
+msgid "Deadline"
+msgstr "Срок"
+
+msgid "Any deadline"
+msgstr "Любой срок"
+
+msgid "Overdue"
+msgstr "Просрочено"
+
+msgid "Items per page"
+msgstr "На странице"
+
+msgid "Done"
+msgstr "Сделано"
+
+#, python-format
+msgid "Teacher: %(v)s"
+msgstr "Учитель: %(v)s"
+
+msgid "Open the assignment to begin."
+msgstr "Откройте задание, чтобы начать."
+
+#, python-format
+msgid "Anti-Cheat %(m)s"
+msgstr "Anti-Cheat: %(m)s"
+
+msgid "Homework pages"
+msgstr "Страницы ДЗ"
+
+msgid "Closed"
+msgstr "Закрыто"
+
+msgid "Calculating…"
+msgstr "Считаем…"
+
+msgid "No deadline"
+msgstr "Без срока"
+
+msgid "Open file · done"
+msgstr "Открыть файл · сделано"
+
+msgid "Open file"
+msgstr "Открыть файл"
+
+msgid "View submitted work"
+msgstr "Посмотреть сданную работу"
+
+msgid "Deadline closed"
+msgstr "Срок истёк"
+
+msgid "Continue assignment"
+msgstr "Продолжить задание"
+
+msgid "Submit completed work"
+msgstr "Сдать выполненную работу"
+
+msgid "Open assignment"
+msgstr "Открыть задание"
+
+msgid "No submitted homework yet."
+msgstr "Сданных ДЗ пока нет."
+
+msgid "You're clear."
+msgstr "Всё сделано."
+
+msgid "Submitted assignments will stay here as your history."
+msgstr "Сданные задания останутся здесь как история."
+
+msgid "No homework matches these filters."
+msgstr "Нет ДЗ по этим фильтрам."
+
+msgid "SAT test"
+msgstr "Тест SAT"
+
+msgid "Vocabulary practice"
+msgstr "Практика слов"
+
+msgid "Vocabulary quiz"
+msgstr "Тест по словам"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Not started"
+msgstr "Не начато"
+
+msgid "In progress"
+msgstr "В процессе"
+
+msgid "Submitted"
+msgstr "Сдано"
+
+msgid "Full Test"
+msgstr "Полный тест"
+
+msgid "Reading & Writing · Module 1"
+msgstr "Reading & Writing · Модуль 1"
+
+msgid "Reading & Writing · Module 2"
+msgstr "Reading & Writing · Модуль 2"
+
+msgid "Math · Module 1"
+msgstr "Math · Модуль 1"
+
+msgid "Math · Module 2"
+msgstr "Math · Модуль 2"
+
+msgid "Off"
+msgstr "выкл."
+
+msgid "Standard"
+msgstr "стандарт"
+
+msgid "Strict"
+msgstr "строгий"
+
+msgid "Word to meaning"
+msgstr "Слово → значение"
+
+msgid "Meaning to word"
+msgstr "Значение → слово"
+
+msgid "Mixed"
+msgstr "Вперемешку"
+
+msgid "Partly done"
+msgstr "Частично"
+
+msgid "Not done"
+msgstr "Не сделано"
+
+#, python-format
+msgid "+%(n)s more"
+msgstr "ещё %(n)s"
+
+#, python-format
+msgid "Next %(n)s days"
+msgstr "Ближайшие %(n)s дн."
+
+msgid "submitted"
+msgstr "сдано"
+
+#, python-format
+msgid "Nothing planned in the next %(n)s days."
+msgstr "В ближайшие %(n)s дн. ничего не запланировано."
+
+msgid "Make a new link? The old one stops working in every calendar app."
+msgstr "Создать новую ссылку? Старая перестанет работать во всех календарях."
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Copied"
+msgstr "Скопировано"
+
+msgid "Your week at a glance."
+msgstr "Ваша неделя одним взглядом."
+
+msgid ""
+"Lessons, homework deadlines, mock exams, support lessons and SAT dates in "
+"one place. Add it to Google or Apple Calendar and it stays up to date by "
+"itself."
+msgstr ""
+"Уроки, сроки ДЗ, пробные экзамены, занятия с ментором и даты SAT в одном "
+"месте. Добавьте его в Google или Apple Календарь — он будет обновляться сам."
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "Legend"
+msgstr "Обозначения"
+
+msgid "What is coming up, day by day."
+msgstr "Что вас ждёт, по дням."
+
+msgid "Add to your phone"
+msgstr "Добавить в телефон"
+
+msgid ""
+"Your calendar app checks MakonBook a few times a day, so new homework and "
+"lesson changes appear by themselves. The link is personal: do not share it."
+msgstr ""
+"Приложение календаря проверяет MakonBook несколько раз в день, поэтому новые"
+" ДЗ и изменения уроков появляются сами. Ссылка личная — не делитесь ею."
+
+msgid "Calendar link for other apps"
+msgstr "Ссылка на календарь для других приложений"
+
+msgid "Shared the link by mistake? Make a new one"
+msgstr "Случайно поделились ссылкой? Создайте новую"
+
+msgid "Lesson"
+msgstr "Урок"
+
+msgid "Homework deadline"
+msgstr "Срок ДЗ"
+
+msgid "Mock exam"
+msgstr "Пробный экзамен"
+
+msgid "Mid/Final exam"
+msgstr "Mid/Final экзамен"
+
+msgid "Support lesson"
+msgstr "Занятие с ментором"
+
+msgid "SAT date"
+msgstr "Дата SAT"
+
+msgid "Extra lesson"
+msgstr "Дополнительный урок"
+
+msgid "No lesson (cancelled)"
+msgstr "Урока нет (отменён)"
+
+msgid "The date in your goal"
+msgstr "Дата из вашей цели"
+
+msgid "My SAT exam"
+msgstr "Мой экзамен SAT"
+
+msgid "retake"
+msgstr "пересдача"
+
+#, python-format
+msgid "%(n)s min"
+msgstr "%(n)s мин"
+
+msgid ""
+"<strong>in the MakonBook app</strong>: bring your laptop with the app "
+"installed"
+msgstr ""
+"<strong>в приложении MakonBook</strong>: возьмите ноутбук с установленным "
+"приложением"
+
+#, python-format
+msgid "%(p)s%% · see the result →"
+msgstr "%(p)s%% · смотреть результат →"
+
+#, python-format
+msgid ""
+"When and where you write each exam. Results appear here after your teacher "
+"checks the papers and the manager publishes them. Exams are also in your <a "
+"href=\"%(calendar_url)s\">Calendar</a>."
+msgstr ""
+"Когда и где вы пишете каждый экзамен. Результаты появятся здесь после того, "
+"как учитель проверит работы, а менеджер их опубликует. Экзамены есть и в "
+"вашем <a href=\"%(calendar_url)s\">календаре</a>."
+
+msgid "Mid-term and Final exams."
+msgstr "Промежуточные и итоговые экзамены."
+
+msgid "Add your e-mail to get exam results"
+msgstr "Добавьте почту, чтобы получать результаты экзаменов"
+
+msgid "Confirm your e-mail for exam results"
+msgstr "Подтвердите почту для результатов экзаменов"
+
+msgid ""
+"When results are published we send them to your e-mail. We send a 6-digit "
+"code to check the address is yours."
+msgstr ""
+"Когда результаты опубликуют, мы пришлём их на почту. Чтобы убедиться, что "
+"адрес ваш, мы отправим 6-значный код."
+
+msgid "E-mail"
+msgstr "Почта"
+
+msgid "Send again"
+msgstr "Отправить ещё раз"
+
+msgid "Send code"
+msgstr "Отправить код"
+
+msgid "6-digit code"
+msgstr "6-значный код"
+
+msgid "Code from the e-mail"
+msgstr "Код из письма"
+
+msgid "Confirm"
+msgstr "Подтвердить"
+
+msgid "Install the MakonBook Exam app before the exam"
+msgstr "Установите приложение MakonBook Exam до экзамена"
+
+msgid ""
+"You write this exam on your Windows laptop in the MakonBook Exam app. "
+"Install it at home and sign in once to check. Windows may say “Unknown "
+"publisher”: press “More info → Run anyway”. On the exam day close AnyDesk, "
+"TeamViewer, Zoom and similar programs, and do not connect a second screen."
+msgstr ""
+"Этот экзамен вы пишете на своём ноутбуке с Windows в приложении MakonBook "
+"Exam. Установите его дома и один раз войдите для проверки. Windows может "
+"написать «Неизвестный издатель» — нажмите «Подробнее → Выполнить в любом "
+"случае». В день экзамена закройте AnyDesk, TeamViewer, Zoom и похожие "
+"программы и не подключайте второй экран."
+
+msgid "Download for Windows"
+msgstr "Скачать для Windows"
+
+msgid "Coming up"
+msgstr "Скоро"
+
+msgid "Now"
+msgstr "Сейчас"
+
+msgid "Upcoming"
+msgstr "Впереди"
+
+msgid "No exams planned for you yet."
+msgstr "Экзаменов для вас пока не запланировано."
+
+msgid "Past exams"
+msgstr "Прошедшие экзамены"
+
+msgid "Retake: wait for your teacher"
+msgstr "Пересдача: ждите учителя"
+
+msgid "Waiting for results"
+msgstr "Ждём результаты"
+
+msgid "Mid-term"
+msgstr "Mid-term"
+
+msgid "Final"
+msgstr "Final"
+
+msgid "Exam result"
+msgstr "Результат экзамена"
+
+#, python-format
+msgid "Published %(d)s."
+msgstr "Опубликовано %(d)s."
+
+#, python-format
+msgid "%(a)s of %(b)s correct"
+msgstr "верно %(a)s из %(b)s"
+
+#, python-format
+msgid "Question %(n)s: %(k)s"
+msgstr "Вопрос %(n)s: %(k)s"
+
+msgid "right"
+msgstr "верно"
+
+msgid "wrong"
+msgstr "неверно"
+
+#, python-format
+msgid "You asked for a re-check on %(d)s. Your teacher will answer here."
+msgstr "Вы попросили перепроверку %(d)s. Учитель ответит здесь."
+
+#, python-format
+msgid "Your request: “%(r)s”"
+msgstr "Ваш запрос: «%(r)s»"
+
+#, python-format
+msgid ""
+"You can ask your teacher to check your paper again once, until %(d)s. Write "
+"which question numbers and why."
+msgstr ""
+"Вы можете один раз попросить учителя перепроверить работу — до %(d)s. "
+"Напишите номера вопросов и почему."
+
+#, python-format
+msgid "Re-checks could be requested until %(d)s."
+msgstr "Перепроверку можно было попросить до %(d)s."
+
+msgid "Score"
+msgstr "Балл"
+
+msgid "Your score"
+msgstr "Ваш балл"
+
+msgid "SAT scale (approximate)"
+msgstr "Шкала SAT (примерно)"
+
+msgid "of 800 for this subject"
+msgstr "из 800 по этому предмету"
+
+msgid "Right · wrong · skipped"
+msgstr "Верно · неверно · пропущено"
+
+msgid "Question by question"
+msgstr "По вопросам"
+
+msgid ""
+"Which question numbers you got right. The exam questions stay with your "
+"teacher; ask them to go through the ones you missed."
+msgstr ""
+"Номера вопросов, на которые вы ответили верно. Сами вопросы остаются у "
+"учителя — попросите разобрать те, где вы ошиблись."
+
+msgid "Think something was checked wrong?"
+msgstr "Считаете, что что-то проверено неверно?"
+
+msgid "Your score was changed."
+msgstr "Ваш балл изменён."
+
+msgid "Your score stays the same."
+msgstr "Балл остаётся прежним."
+
+msgid "e.g. Question 12: I wrote C on the paper, not B."
+msgstr "например: вопрос 12 — на бланке я написал(а) C, а не B."
+
+msgid "Request a re-check"
+msgstr "Попросить перепроверку"
+
+#, python-format
+msgid "Target %(t)s"
+msgstr "Цель %(t)s"
+
+msgid "Set a baseline"
+msgstr "Решите первый тест"
+
+#, python-format
+msgid "%(n)s point gap"
+msgstr "до цели %(n)s балл."
+
+#, python-format
+msgid "of %(n)s mastered"
+msgstr "выучено из %(n)s"
+
+#, python-format
+msgid "%(n)s reviews"
+msgstr "повторений: %(n)s"
+
+msgid "Your learning progress, not teacher rating."
+msgstr "Ваш учебный прогресс, а не рейтинг учителя."
+
+msgid ""
+"SAT scores, weak skills, classroom completion and global vocabulary mastery "
+"live here. Teacher rating remains a separate Ranking feature."
+msgstr ""
+"Здесь баллы SAT, слабые навыки, выполнение заданий класса и выученные слова."
+" Рейтинг учителя — отдельный раздел «Рейтинг»."
+
+msgid "Latest SAT"
+msgstr "Последний SAT"
+
+msgid "Best SAT"
+msgstr "Лучший SAT"
+
+msgid "Recall accuracy"
+msgstr "Точность повторений"
+
+msgid "Where accuracy is leaking."
+msgstr "Где теряются баллы."
+
+msgid "Finish scored SAT work to generate weak-topic data."
+msgstr "Решайте проверяемые тесты SAT, и здесь появятся слабые темы."
+
+msgid "Classroom progress"
+msgstr "Прогресс в классах"
+
+msgid "Teacher-led completion."
+msgstr "Выполнение заданий учителя."
+
+msgid "No classroom progress rows yet."
+msgstr "Данных по классам пока нет."
+
+msgid "Recent scores"
+msgstr "Последние баллы"
+
+msgid "Scored SAT history"
+msgstr "История баллов SAT"
+
+msgid "Open Tests"
+msgstr "Открыть тесты"
+
+msgid "No scored SAT attempts yet."
+msgstr "Проверенных попыток SAT пока нет."
+
+msgid "High confidence"
+msgstr "Высокая точность"
+
+msgid "Medium confidence"
+msgstr "Средняя точность"
+
+msgid "Low confidence"
+msgstr "Низкая точность"
+
+#, python-format
+msgid "R&amp;W %(e)s · Math %(m)s"
+msgstr "R&amp;W %(e)s · Math %(m)s"
+
+msgid "In 8 weeks"
+msgstr "Через 8 недель"
+
+#, python-format
+msgid "By your SAT, %(d)s"
+msgstr "К вашему SAT, %(d)s"
+
+#, python-format
+msgid "likely %(a)s–%(b)s"
+msgstr "вероятно %(a)s–%(b)s"
+
+msgid "within reach"
+msgstr "достижимо"
+
+#, python-format
+msgid "%(n)s points to go"
+msgstr "осталось %(n)s балл."
+
+msgid "now · forecast range ·"
+msgstr "сейчас · диапазон прогноза ·"
+
+msgid "target"
+msgstr "цель"
+
+#, python-format
+msgid ""
+"To reach %(t)s you need about +%(n)s points a week; now you gain +%(p)s. Fix"
+" your mistakes and take a full test every week."
+msgstr ""
+"Чтобы дойти до %(t)s, нужно примерно +%(n)s балл. в неделю, а сейчас вы "
+"прибавляете +%(p)s. Исправляйте ошибки и решайте полный тест каждую неделю."
+
+#, python-format
+msgid ""
+"To reach %(t)s you need about +%(n)s points a week; now you are not moving "
+"up yet. Fix your mistakes and take a full test every week."
+msgstr ""
+"Чтобы дойти до %(t)s, нужно примерно +%(n)s балл. в неделю, а сейчас рост "
+"пока не виден. Исправляйте ошибки и решайте полный тест каждую неделю."
+
+msgid ""
+"You have scores in only one section. Finish a Math test (or a full test) and"
+" the forecast appears here."
+msgstr ""
+"Баллы есть только по одной секции. Решите тест по Math (или полный тест), и "
+"здесь появится прогноз."
+
+msgid ""
+"You have scores in only one section. Finish a Reading & Writing test (or a "
+"full test) and the forecast appears here."
+msgstr ""
+"Баллы есть только по одной секции. Решите тест по Reading & Writing (или "
+"полный тест), и здесь появится прогноз."
+
+msgid ""
+"Finish two or three practice tests and your forecast appears here: where "
+"your score is heading by your SAT date."
+msgstr ""
+"Решите два-три пробных теста, и здесь появится прогноз: к какому баллу вы "
+"идёте к дате SAT."
+
+msgid "Forecast"
+msgstr "Прогноз"
+
+msgid "Where your SAT score is heading"
+msgstr "Куда идёт ваш балл SAT"
+
+msgid "Your SAT forecast"
+msgstr "Ваш прогноз SAT"
+
+msgid "Your pace"
+msgstr "Ваш темп"
+
+msgid "points a week"
+msgstr "баллов в неделю"
+
+msgid "Target"
+msgstr "Цель"
+
+msgid "At this pace you reach your target. Keep the rhythm."
+msgstr "В таком темпе вы дойдёте до цели. Держите ритм."
+
+msgid "Set a target score in your goal to see how far you are."
+msgstr "Укажите целевой балл в своей цели, чтобы видеть, сколько осталось."
+
+msgid ""
+"An estimate from your last practice tests, not an official score. It gets "
+"more accurate with every test."
+msgstr ""
+"Оценка по последним пробным тестам, а не официальный балл. С каждым тестом "
+"она точнее."
+
+msgid "My decks"
+msgstr "Мои колоды"
+
+#, python-format
+msgid "%(n)s learning"
+msgstr "учится: %(n)s"
+
+msgid "words"
+msgstr "слов"
+
+msgid "mastered"
+msgstr "выучено"
+
+msgid "due"
+msgstr "повторить"
+
+#, python-format
+msgid "%(n)s percent mastered"
+msgstr "выучено %(n)s%%"
+
+#, python-format
+msgid "Show %(t)s"
+msgstr "Показать %(t)s"
+
+#, python-format
+msgid "%(n)s decks"
+msgstr "колод: %(n)s"
+
+#, python-format
+msgid "%(n)s words"
+msgstr "слов: %(n)s"
+
+msgid "Add"
+msgstr "Добавить"
+
+#, python-format
+msgid "%(n)s pts"
+msgstr "%(n)s очк."
+
+msgid "Start learning to rank"
+msgstr "Начните учить, чтобы попасть в рейтинг"
+
+#, python-format
+msgid "Top %(n)s%%"
+msgstr "Топ %(n)s%%"
+
+msgid "No ranked learners yet"
+msgstr "В рейтинге пока никого"
+
+#, python-format
+msgid "%(n)s active learners"
+msgstr "активных учеников: %(n)s"
+
+#, python-format
+msgid "+%(n)s pts"
+msgstr "+%(n)s очк."
+
+#, python-format
+msgid "Master %(n)s words today"
+msgstr "Выучите сегодня %(n)s слов"
+
+msgid "Complete for today"
+msgstr "На сегодня выполнено"
+
+#, python-format
+msgid "%(n)s to go"
+msgstr "осталось %(n)s"
+
+#, python-format
+msgid "%(a)s / %(b)s mastered today"
+msgstr "сегодня выучено %(a)s / %(b)s"
+
+msgid "Review today to start a streak"
+msgstr "Повторите сегодня, чтобы начать серию"
+
+#, python-format
+msgid "%(n)s-day streak"
+msgstr "серия %(n)s дн."
+
+#, python-format
+msgid "%(a)s to %(b)s-day badge"
+msgstr "ещё %(a)s до значка за %(b)s дн."
+
+#, python-format
+msgid "%(a)s words · %(b)s due"
+msgstr "слов: %(a)s · повторить: %(b)s"
+
+msgid "Library"
+msgstr "Библиотека"
+
+msgid "cards waiting for you today"
+msgstr "карточек ждут вас сегодня"
+
+msgid "Start a deck to build your queue"
+msgstr "Начните колоду, чтобы появилась очередь"
+
+msgid "Start studying"
+msgstr "Начать занятие"
+
+msgid "Choose a deck"
+msgstr "Выберите колоду"
+
+msgid ""
+"Back the next day after a miss, three days after the first right answer, and"
+" a week after you master it."
+msgstr ""
+"Возвращаются на следующий день после ошибки, через три дня после первого "
+"верного ответа и через неделю после того, как слово выучено."
+
+msgid "Review words"
+msgstr "Повторить слова"
+
+msgid "Your decks"
+msgstr "Ваши колоды"
+
+msgid "Deck carousel controls"
+msgstr "Переключение колод"
+
+msgid "Previous deck"
+msgstr "Предыдущая колода"
+
+msgid "Next deck"
+msgstr "Следующая колода"
+
+msgid "Ready to study"
+msgstr "Можно учить"
+
+msgid "Deck progress"
+msgstr "Прогресс колоды"
+
+msgid "Open deck"
+msgstr "Открыть колоду"
+
+msgid "Study now"
+msgstr "Учить сейчас"
+
+msgid "Build your vocabulary shelf."
+msgstr "Соберите свою полку слов."
+
+msgid ""
+"Add an official MakonBook set or create a private deck with your own words."
+msgstr ""
+"Добавьте официальный набор MakonBook или создайте личную колоду со своими "
+"словами."
+
+msgid "Browse library"
+msgstr "Открыть библиотеку"
+
+msgid "Create deck"
+msgstr "Создать колоду"
+
+msgid "New"
+msgstr "Новая"
+
+msgid "deck"
+msgstr "колода"
+
+msgid "Choose deck"
+msgstr "Выбрать колоду"
+
+msgid "Study modes"
+msgstr "Режимы занятий"
+
+msgid "Pick the type of recall you want, then choose a deck."
+msgstr "Выберите способ повторения, затем колоду."
+
+msgid "Memory Layers"
+msgstr "Слои памяти"
+
+msgid "Flip, recall, repeat"
+msgstr "Переверни, вспомни, повтори"
+
+msgid "Animated Immersion"
+msgstr "Анимированное погружение"
+
+msgid "Meaning and example in guided steps"
+msgstr "Значение и пример по шагам"
+
+msgid "Word Bounce"
+msgstr "Собери слово"
+
+msgid "Rebuild the word from memory"
+msgstr "Соберите слово по памяти"
+
+msgid "Meaning Match"
+msgstr "Подбери значение"
+
+msgid "Choose the precise definition"
+msgstr "Выберите точное определение"
+
+msgid "Your progress"
+msgstr "Ваш прогресс"
+
+msgid "Only saved personal-deck reviews are counted here."
+msgstr "Здесь считаются только сохранённые повторения личных колод."
+
+msgid "View decks"
+msgstr "Смотреть колоды"
+
+msgid "From the MakonBook Library"
+msgstr "Из библиотеки MakonBook"
+
+msgid "Add a ready-made deck without leaving this page."
+msgstr "Добавьте готовую колоду, не уходя с этой страницы."
+
+msgid "Browse all"
+msgstr "Смотреть все"
+
+msgid "Official"
+msgstr "Официальная"
+
+msgid "Vocabulary rank"
+msgstr "Рейтинг по словам"
+
+msgid "Daily challenge"
+msgstr "Задание дня"
+
+msgid "This week"
+msgstr "Эта неделя"
+
+msgid "Leaderboard"
+msgstr "Таблица лидеров"
+
+msgid "Complete reviews to start the board."
+msgstr "Повторяйте слова, чтобы попасть в таблицу."
+
+msgid "You"
+msgstr "Вы"
+
+msgid "Study mode"
+msgstr "Режим занятия"
+
+msgid "Pick the deck you want to use."
+msgstr "Выберите колоду."
+
+msgid "No decks yet."
+msgstr "Колод пока нет."
+
+msgid "Add a library deck first."
+msgstr "Сначала добавьте колоду из библиотеки."
+
+msgid "Open Library"
+msgstr "Открыть библиотеку"
+
+msgid "Complete 5 learning activities"
+msgstr "Выполните 5 учебных действий"
+
+msgid "Review 10 vocabulary cards"
+msgstr "Повторите 10 карточек слов"
+
+msgid "Master 3 vocabulary words"
+msgstr "Выучите 3 слова"
+
+msgid "Complete 25 learning activities"
+msgstr "Выполните 25 учебных действий"
+
+msgid "Review 50 vocabulary cards"
+msgstr "Повторите 50 карточек слов"
+
+msgid "Master 15 vocabulary words"
+msgstr "Выучите 15 слов"
+
+msgid "Starter"
+msgstr "Новичок"
+
+msgid "Learner"
+msgstr "Ученик"
+
+msgid "Scholar"
+msgstr "Знаток"
+
+msgid "Strategist"
+msgstr "Стратег"
+
+msgid "Specialist"
+msgstr "Специалист"
+
+msgid "Expert"
+msgstr "Эксперт"
+
+msgid "Master"
+msgstr "Мастер"
+
+msgid "First Step"
+msgstr "Первый шаг"
+
+msgid "Earn your first MakonBook XP."
+msgstr "Получите первые XP в MakonBook."
+
+msgid "Momentum"
+msgstr "Разгон"
+
+msgid "Earn 500 MakonBook XP."
+msgstr "Наберите 500 XP в MakonBook."
+
+msgid "Four Digits"
+msgstr "Четыре цифры"
+
+msgid "Earn 1,000 MakonBook XP."
+msgstr "Наберите 1000 XP в MakonBook."
+
+msgid "Reach MakonBook Level 5."
+msgstr "Достигните 5-го уровня MakonBook."
+
+msgid "Double Digits"
+msgstr "Двузначный уровень"
+
+msgid "Reach MakonBook Level 10."
+msgstr "Достигните 10-го уровня MakonBook."
+
+msgid "Three-Day Spark"
+msgstr "Три дня подряд"
+
+msgid "Stay active for 3 days in a row."
+msgstr "Занимайтесь 3 дня подряд."
+
+msgid "Week Warrior"
+msgstr "Неделя без пропусков"
+
+msgid "Stay active for 7 days in a row."
+msgstr "Занимайтесь 7 дней подряд."
+
+msgid "Month of Momentum"
+msgstr "Месяц без пропусков"
+
+msgid "Reach a 30-day learning streak."
+msgstr "Наберите серию из 30 дней."
+
+msgid "Word Builder"
+msgstr "Собиратель слов"
+
+msgid "Master 10 vocabulary words."
+msgstr "Выучите 10 слов."
+
+msgid "Lexicon Builder"
+msgstr "Знаток лексики"
+
+msgid "Master 50 vocabulary words."
+msgstr "Выучите 50 слов."
+
+msgid "Century of Words"
+msgstr "Сотня слов"
+
+msgid "Master 100 vocabulary words."
+msgstr "Выучите 100 слов."
+
+msgid "Quest Habit"
+msgstr "Привычка к заданиям"
+
+msgid "Complete 5 MakonBook quests."
+msgstr "Выполните 5 заданий MakonBook."
+
+msgid "Quest Regular"
+msgstr "Постоянный участник"
+
+msgid "Complete 25 MakonBook quests."
+msgstr "Выполните 25 заданий MakonBook."
+
+msgid "Started a vocabulary word"
+msgstr "Начато новое слово"
+
+msgid "Mastered a vocabulary word"
+msgstr "Слово выучено"
+
+msgid "Correct"
+msgstr "Верно"
+
+msgid "Not quite"
+msgstr "Не совсем"
+
+msgid "Correct answer: "
+msgstr "Правильный ответ: "
+
+msgid "Choose or type an answer first."
+msgstr "Сначала выберите или введите ответ."
+
+msgid "Check failed"
+msgstr "Не удалось проверить"
+
+msgid "Could not check this answer. Try again."
+msgstr "Не удалось проверить ответ. Попробуйте ещё раз."
+
+msgid "Hidden"
+msgstr "Скрыт"
+
+msgid "Visible"
+msgstr "Виден"
+
+msgid "Drag to reorder, or use the arrows"
+msgstr "Перетащите или используйте стрелки"
+
+msgid "Move up"
+msgstr "Выше"
+
+msgid "Move down"
+msgstr "Ниже"
+
+msgid "Your SAT exam date"
+msgstr "Дата вашего SAT"
+
+msgid "Turn on notifications"
+msgstr "Включить уведомления"
+
+msgid ""
+"On iPhone, first add MakonBook to the Home Screen, then turn notifications "
+"on there."
+msgstr ""
+"На iPhone сначала добавьте MakonBook на экран «Домой», затем включите "
+"уведомления там."
+
+msgid "This browser cannot show notifications."
+msgstr "Этот браузер не умеет показывать уведомления."
+
+msgid "Notifications are blocked for MakonBook in the browser settings."
+msgstr "Уведомления MakonBook заблокированы в настройках браузера."
+
+msgid "Notifications are on for this device."
+msgstr "Уведомления на этом устройстве включены."
+
+msgid "Notifications are off on this device."
+msgstr "Уведомления на этом устройстве выключены."
+
+msgid "Could not turn notifications on. Try again."
+msgstr "Не удалось включить уведомления. Попробуйте ещё раз."
+
+msgid "Notifications are not available here."
+msgstr "Здесь уведомления недоступны."
+
+msgid "Duel challenge"
+msgstr "Вызов на дуэль"
+
+msgid "FRIEND CHALLENGE"
+msgstr "ВЫЗОВ ОТ ДРУГА"
+
+msgid "REMATCH REQUEST"
+msgstr "ПРЕДЛОЖЕНИЕ РЕВАНША"
+
+msgid "<span data-challenge-name>Friend</span> wants a duel"
+msgstr "<span data-challenge-name>Friend</span> вызывает вас на дуэль"
+
+msgid "Accept"
+msgstr "Принять"
+
+msgid "SAT test day"
+msgstr "День SAT"
+
+#, python-format
+msgid "Step %(n)s"
+msgstr "Шаг %(n)s"
+
+msgid "Your SAT plan preview"
+msgstr "Ваш план SAT"
+
+msgid "Your SAT plan"
+msgstr "Ваш план SAT"
+
+msgid "Target score"
+msgstr "Целевой балл"
+
+msgid "Exam date"
+msgstr "Дата экзамена"
+
+msgid "Days to prepare"
+msgstr "Дней на подготовку"
+
+msgid ""
+"Students with a written target, a dream university and a fixed exam date "
+"practice more often. Your card fills in as you go."
+msgstr ""
+"Ученики с записанной целью, университетом мечты и датой экзамена занимаются "
+"чаще. Карточка заполняется по ходу."
+
+msgid "MAKONBOOK · YOUR SAT PLAN"
+msgstr "MAKONBOOK · ВАШ ПЛАН SAT"
+
+msgid "Close goal setup"
+msgstr "Закрыть настройку цели"
+
+msgid "EDIT YOUR SAT PLAN"
+msgstr "ИЗМЕНИТЬ ПЛАН SAT"
+
+msgid "What should we call you?"
+msgstr "Как вас зовут?"
+
+msgid ""
+"Your teachers and classmates will see your real name. Your login and "
+"password stay unchanged."
+msgstr ""
+"Учителя и одноклассники увидят ваше настоящее имя. Логин и пароль не "
+"меняются."
+
+msgid "First name"
+msgstr "Имя"
+
+msgid "Last name"
+msgstr "Фамилия"
+
+msgid "Pick your target score."
+msgstr "Выберите целевой балл."
+
+msgid "You can change it any time from your dashboard."
+msgstr "Его можно изменить в любой момент на главной."
+
+msgid "Your target SAT score"
+msgstr "Ваш целевой балл SAT"
+
+msgid "1200: Solid foundation"
+msgstr "1200: прочная база"
+
+msgid "Opens many universities"
+msgstr "Открывает многие университеты"
+
+msgid "1350: Competitive"
+msgstr "1350: конкурентный"
+
+msgid "Strong scholarship chances"
+msgstr "Хорошие шансы на стипендию"
+
+msgid "1450: Highly competitive"
+msgstr "1450: очень конкурентный"
+
+msgid "Top 100 universities"
+msgstr "Топ-100 университетов"
+
+msgid "1520: Ambitious target"
+msgstr "1520: амбициозная цель"
+
+msgid "For highly selective institutions"
+msgstr "Для самых избирательных вузов"
+
+msgid "Your personal SAT target"
+msgstr "Ваша личная цель SAT"
+
+msgid "Find your dream university."
+msgstr "Найдите университет мечты."
+
+msgid ""
+"Spin the globe or search the list. Choose from the actual MakonBook "
+"university catalogue."
+msgstr ""
+"Вращайте глобус или ищите в списке. Выбирайте из каталога университетов "
+"MakonBook."
+
+msgid "Interactive globe with university locations"
+msgstr "Интерактивный глобус с университетами"
+
+msgid "Zoom in"
+msgstr "Приблизить"
+
+msgid "Zoom out"
+msgstr "Отдалить"
+
+msgid "Drag to spin, scroll to zoom, tap a university marker."
+msgstr ""
+"Тяните, чтобы вращать, прокручивайте для масштаба, нажмите на метку "
+"университета."
+
+msgid "Choose your university"
+msgstr "Выберите университет"
+
+msgid "Search universities or countries"
+msgstr "Поиск университетов или стран"
+
+msgid "Search universities"
+msgstr "Поиск университетов"
+
+msgid "University (accessible list)"
+msgstr "Университет (список)"
+
+msgid "University not listed"
+msgstr "Университета нет в списке"
+
+msgid "University name"
+msgstr "Название университета"
+
+msgid "Country"
+msgstr "Страна"
+
+msgid "Reference SAT score"
+msgstr "Ориентировочный балл SAT"
+
+msgid "When is your SAT?"
+msgstr "Когда ваш SAT?"
+
+msgid ""
+"Pick an official SAT administration. Your dashboard will count down to the "
+"exam."
+msgstr "Выберите официальную дату SAT. На главной будет отсчёт до экзамена."
+
+msgid "Official SAT date"
+msgstr "Официальная дата SAT"
+
+msgid "Personalize your weekly study pace"
+msgstr "Настройте свой недельный темп"
+
+msgid "Daily study minutes"
+msgstr "Минут занятий в день"
+
+msgid "Days per week"
+msgstr "Дней в неделю"
+
+msgid "You’re all set,"
+msgstr "Всё готово,"
+
+msgid "student."
+msgstr "ученик."
+
+msgid "Your personal SAT plan is ready."
+msgstr "Ваш личный план SAT готов."
+
+msgid "Open Practice after saving →"
+msgstr "После сохранения открыть практику →"
+
+msgid "← Back"
+msgstr "← Назад"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "You can update your plan later."
+msgstr "План можно изменить позже."
+
+msgid "Continue →"
+msgstr "Далее →"
+
+msgid "Open my dashboard →"
+msgstr "Открыть главную →"
+
+msgid "Other university"
+msgstr "Другой университет"
+
+msgid "Choose a date"
+msgstr "Выберите дату"
+
+msgid "Student"
+msgstr "Ученик"
+
+msgid "Step {n}"
+msgstr "Шаг {n}"
+
+msgid "Step {a} of {b}"
+msgstr "Шаг {a} из {b}"
+
+msgid ""
+"Target {score}, dream university {university}, and {days} days to prepare. "
+"Your first practice test will show your real starting score."
+msgstr ""
+"Цель {score}, университет мечты {university}, дней на подготовку: {days}. "
+"Первый пробный тест покажет ваш реальный стартовый балл."
+
+msgid "Your SAT plan is ready"
+msgstr "Ваш план SAT готов"
+
+msgid "Finish setup →"
+msgstr "Завершить →"
+
+msgid "SAT exam date"
+msgstr "Дата экзамена SAT"
+
+msgid ""
+"The SAT score you are working towards. Your dashboard progress is measured "
+"against it."
+msgstr "Балл SAT, к которому вы идёте. По нему считается прогресс на главной."
+
+msgid ""
+"Choose from the QS World University Rankings list, or enter a university "
+"that is not listed."
+msgstr ""
+"Выберите из рейтинга QS World University Rankings или введите университет, "
+"которого нет в списке."
+
+msgid "Pick an official SAT date. Your countdown and weekly plan follow it."
+msgstr ""
+"Выберите официальную дату SAT. По ней строятся отсчёт и недельный план."
+
+msgid "Enter your first and last name (at least 2 letters each)."
+msgstr "Введите имя и фамилию (не меньше 2 букв каждое)."
+
+msgid "Saving…"
+msgstr "Сохраняем…"
+
+msgid "Could not save your name. Try again."
+msgstr "Не удалось сохранить имя. Попробуйте ещё раз."
+
+msgid "Network error. Check your connection and try again."
+msgstr "Ошибка сети. Проверьте подключение и попробуйте ещё раз."
+
+msgid "Choose a SAT score from 400 to 1600, in steps of 10."
+msgstr "Выберите балл SAT от 400 до 1600 с шагом 10."
+
+msgid "Choose a university from the catalogue."
+msgstr "Выберите университет из каталога."
+
+msgid "Enter the {field}."
+msgstr "Укажите: {field}."
+
+msgid "university name"
+msgstr "название университета"
+
+msgid "country"
+msgstr "страна"
+
+msgid "SAT reference score"
+msgstr "ориентировочный балл SAT"
+
+msgid "Your target must be at least the university SAT reference ({sat})."
+msgstr "Цель должна быть не ниже ориентира университета по SAT ({sat})."
+
+msgid "Choose an official SAT administration date."
+msgstr "Выберите официальную дату SAT."
+
+msgid "Choose 15–360 study minutes and 1–7 days per week."
+msgstr "Выберите 15–360 минут в день и 1–7 дней в неделю."
+
+msgid "Please save your name first."
+msgstr "Сначала сохраните имя."
+
+msgid "Please review this step."
+msgstr "Проверьте этот шаг."
+
+msgid "Whole world"
+msgstr "Весь мир"
+
+msgid "USA"
+msgstr "США"
+
+msgid "UK"
+msgstr "Великобритания"
+
+msgid "Europe"
+msgstr "Европа"
+
+msgid "Asia"
+msgstr "Азия"
+
+msgid "Oceania"
+msgstr "Океания"
+
+msgid "Americas"
+msgstr "Америка"
+
+msgid "Middle East & Central Asia"
+msgstr "Ближний Восток и Центральная Азия"
+
+msgid "Africa"
+msgstr "Африка"
+
+msgid "{a} of {b} shown"
+msgstr "показано {a} из {b}"
+
+msgid "My university is not listed"
+msgstr "Моего университета нет в списке"
+
+msgid "Enter it manually"
+msgstr "Введите вручную"
+
+msgid "No matching universities. Try another country or name."
+msgstr "Ничего не найдено. Попробуйте другую страну или название."
+
+msgid "Average SAT (verified): "
+msgstr "Средний SAT (проверено): "
+
+msgid "Map marker: approximate city location, not the exact campus"
+msgstr "Метка на карте: примерное место города, а не сам кампус"
+
+msgid "{n} days to prepare"
+msgstr "{n} дн. на подготовку"
+
+msgid "provisional date"
+msgstr "предварительная дата"
+
+msgid ""
+"The next SAT dates have not been announced yet. You can save your plan now "
+"and add the date later."
+msgstr ""
+"Следующие даты SAT ещё не объявлены. Сохраните план сейчас, а дату добавьте "
+"позже."
+
+msgid ""
+"University globe: drag to rotate. Select a marker or choose a university "
+"from the list."
+msgstr ""
+"Глобус университетов: тяните, чтобы вращать. Выберите метку или университет "
+"из списка."
+
+msgid "Due within 24 hours."
+msgstr "Срок — в ближайшие 24 часа."
+
+#, python-format
+msgid "Next deadline · %(when)s"
+msgstr "Ближайший срок · %(when)s"
+
+#, python-format
+msgid "Practise %(topic)s"
+msgstr "Потренируйте %(topic)s"
+
+#, python-format
+msgid "%(accuracy)s%% correct over %(total)s %(section)s answers."
+msgstr "%(accuracy)s%% верно из %(total)s ответов по %(section)s."
+
+msgid "Review vocabulary"
+msgstr "Повторите слова"
+
+msgid "Learn new words"
+msgstr "Учите новые слова"
+
+msgid "Set your SAT goal"
+msgstr "Поставьте цель SAT"
+
+msgid "A target score and date let MakonBook plan your weeks."
+msgstr "С целевым баллом и датой MakonBook распланирует ваши недели."
+
+msgid "Your teacher's tests and homework unlock after approval."
+msgstr "Тесты и ДЗ учителя откроются после одобрения."
+
+msgid "Finish today's quests"
+msgstr "Выполните задания дня"
+
+#, python-format
+msgid "%(done)s/%(total)s done today."
+msgstr "Сегодня выполнено %(done)s/%(total)s."
+
+#, python-format
+msgid "Level %(level)s unlocked!"
+msgstr "Открыт уровень %(level)s!"
+
+#, python-format
+msgid "You reached %(title)s today. Keep the momentum going."
+msgstr "Сегодня вы достигли уровня «%(title)s». Не сбавляйте темп."
+
+msgid "A deadline is close"
+msgstr "Срок совсем близко"
+
+#, python-format
+msgid "“%(title)s” is due within 24 hours. Let's get it done first."
+msgstr "«%(title)s» нужно сдать в ближайшие 24 часа. Давайте начнём с него."
+
+msgid "All daily quests done!"
+msgstr "Все задания дня выполнены!"
+
+msgid "Every quest for today is complete. Anything extra is a bonus."
+msgstr "Все задания на сегодня выполнены. Всё остальное — бонус."
+
+#, python-format
+msgid "Keep your %(n)s-day streak"
+msgstr "Сохраните серию в %(n)s дн."
+
+msgid "One short session today keeps your streak alive."
+msgstr "Одно короткое занятие сегодня сохранит серию."
+
+#, python-format
+msgid "Let's fix %(topic)s"
+msgstr "Разберём %(topic)s"
+
+#, python-format
+msgid ""
+"It is your lowest topic right now at %(accuracy)s%% correct. A focused round"
+" helps most."
+msgstr ""
+"Сейчас это ваша самая слабая тема: %(accuracy)s%% верных. Лучше всего "
+"поможет отдельная тренировка."
+
+msgid "Hi, I'm Mako!"
+msgstr "Привет, я Мако!"
+
+msgid "I'll point you to the most useful next step as you study."
+msgstr "Я подскажу самый полезный следующий шаг."
+
+msgid "Nice and steady"
+msgstr "Ровно и уверенно"
+
+#, python-format
+msgid "You earned %(xp)s XP today."
+msgstr "Сегодня вы заработали %(xp)s XP."
+
+msgid "Pick any next step below to start today's session."
+msgstr "Выберите любой шаг ниже, чтобы начать занятие."
+
+msgid "Mako the panda"
+msgstr "Панда Мако"
+
+msgid "Example: Purdue University"
+msgstr "Например: Purdue University"
+
+msgid "Example: United States"
+msgstr "Например: США"
+
+msgid "Example: 1450"
+msgstr "Например: 1450"
+
+msgid "Choose a university"
+msgstr "Выберите университет"
+
+msgid "Others — university not listed"
+msgstr "Другой — университета нет в списке"
+
+msgid "Choose an official SAT date"
+msgstr "Выберите официальную дату SAT"
+
+msgid "today"
+msgstr "сегодня"
+
+msgid "provisional"
+msgstr "предварительно"
+
+msgid "Choose a university or select Others."
+msgstr "Выберите университет или пункт «Другой»."
+
+msgid "Student navigation"
+msgstr "Меню ученика"
+
+msgid "MakonBook home"
+msgstr "Главная MakonBook"
+
+msgid "Main menu"
+msgstr "Главное меню"
+
+msgid "Hide Mako"
+msgstr "Спрятать Мако"
+
+msgid "Show Mako the panda"
+msgstr "Показать панду Мако"
+
+msgid "Mako the panda. Press to say hi."
+msgstr "Панда Мако. Нажмите, чтобы поздороваться."
+
+msgid "Hehe, that tickles!"
+msgstr "Хи-хи, щекотно!"
+
+msgid "Ready for a quick practice set?"
+msgstr "Решим небольшой блок задач?"
+
+msgid "Small steps, big score."
+msgstr "Маленькие шаги — большой балл."
+
+msgid "Bilim — kuch! Knowledge is power."
+msgstr "Bilim — kuch! Знание — сила."
+
+msgid "One more question? I believe in you."
+msgstr "Ещё один вопрос? Я в тебя верю."
+
+msgid "Water, a stretch, then one more module?"
+msgstr "Вода, разминка — и ещё один модуль?"
+
+msgid "Your future self says thanks."
+msgstr "Ты из будущего говорит спасибо."
+
+msgid "Mistakes are just answers in disguise."
+msgstr "Ошибки — это ответы под маской."
+
+msgid "Focus mode: on. Snacks: later."
+msgstr "Режим фокуса: вкл. Перекус: потом."
+
+msgid "Aww. I like studying with you."
+msgstr "Ой. Мне нравится заниматься с тобой."
+
+msgid "Best study buddy ever."
+msgstr "Лучший напарник по учёбе."
+
+msgid "You make this panda proud."
+msgstr "Эта панда тобой гордится."
+
+msgid "Hey! Stop poking me!"
+msgstr "Эй! Хватит тыкать!"
+
+msgid "Okay, okay — too many pokes!"
+msgstr "Ладно, ладно — слишком много тычков!"
+
+msgid "Grr. I am a serious panda."
+msgstr "Р-р. Я серьёзная панда."
+
+msgid "…fine. Friends again?"
+msgstr "…ладно. Снова друзья?"
+
+msgid "Hmph. Apology accepted."
+msgstr "Хм. Извинения приняты."
+
+msgid "Let’s get back to studying."
+msgstr "Вернёмся к учёбе."
+
+msgid "Psst… still there?"
+msgstr "Пс-с… ты здесь?"
+
+msgid "I counted every pixel twice."
+msgstr "Я дважды пересчитал все пиксели."
+
+msgid "Bamboo break is over, right?"
+msgstr "Бамбуковый перерыв окончен, да?"
+
+msgid "Zzz… wake me up for the next question…"
+msgstr "Хр-р… разбуди меня на следующем вопросе…"
+
+msgid "Just resting my eyes…"
+msgstr "Просто глаза отдыхают…"
+
+msgid "Oh! I’m awake, I’m awake!"
+msgstr "Ой! Я не сплю, не сплю!"
+
+msgid "Huh? Yes! Studying!"
+msgstr "А? Да! Учимся!"
+
+msgid "Back already? Great!"
+msgstr "Уже вернулся? Отлично!"
+
+msgid "Welcome back!"
+msgstr "С возвращением!"
+
+msgid "There you are! Shall we continue?"
+msgstr "Вот и ты! Продолжим?"
+
+msgid "Missed you. Let’s go!"
+msgstr "Скучал по тебе. Поехали!"
+
+msgid "Ooh, dark mode. Very night-owl."
+msgstr "О, тёмная тема. Настоящая сова."
+
+msgid "Lights off — focus on."
+msgstr "Свет выключен — фокус включён."
+
+msgid "Bright and clear. Nice!"
+msgstr "Светло и ясно. Здорово!"
+
+msgid "Light mode — fresh start."
+msgstr "Светлая тема — свежий старт."
+
+msgid "Done! Nicely handled."
+msgstr "Готово! Отлично справился."
+
+msgid "Saved. You’re on a roll!"
+msgstr "Сохранено. Ты в ударе!"
+
+msgid "That worked. 🎉"
+msgstr "Получилось. 🎉"
+
+msgid "Hmm, something went wrong. Let’s try again."
+msgstr "Хм, что-то пошло не так. Попробуем ещё раз."
+
+msgid "Oops — check that once more?"
+msgstr "Упс — проверишь ещё раз?"
+
+msgid "Uh-oh, the internet just left."
+msgstr "Ой-ой, интернет ушёл."
+
+msgid "We’re offline. I’ll wait here."
+msgstr "Мы офлайн. Я подожду здесь."
+
+msgid "We’re back online!"
+msgstr "Мы снова онлайн!"
+
+msgid "Internet’s back. Phew!"
+msgstr "Интернет вернулся. Фух!"
+
+msgid "Bahor keldi! Spring is the best time to grow."
+msgstr "Bahor keldi! Весна — лучшее время расти."
+
+msgid "Yoz! Stay cool, stay curious."
+msgstr "Yoz! Сохраняй прохладу и любопытство."
+
+msgid "Kuz — the season of harvest. Let’s harvest some points."
+msgstr "Kuz — время урожая. Соберём немного баллов."
+
+msgid "Qish! Warm tea, warm brain."
+msgstr "Qish! Тёплый чай — тёплая голова."
+
+msgid "{holiday} {who}let’s make it a great day."
+msgstr "{holiday} {who}пусть этот день будет отличным."
+
+msgid "Late study session{who}? Don’t forget to sleep — rest helps memory."
+msgstr "Поздно занимаешься{who}? Не забудь поспать — отдых помогает памяти."
+
+msgid "Xayrli tong{who}! Fresh mind, fresh start."
+msgstr "Доброе утро{who}! Свежая голова — свежий старт."
+
+msgid "Assalomu alaykum{who}! Ready to learn something new?"
+msgstr "Привет{who}! Готов узнать что-то новое?"
+
+msgid "Xayrli kech{who}! A short session still counts."
+msgstr "Добрый вечер{who}! Даже короткое занятие считается."
+
+#, python-format
+msgid "%(n)s day away"
+msgid_plural "%(n)s days away"
+msgstr[0] "через %(n)s день"
+msgstr[1] "через %(n)s дня"
+msgstr[2] "через %(n)s дней"
+
+msgid "day in a row"
+msgid_plural "days in a row"
+msgstr[0] "день подряд"
+msgstr[1] "дня подряд"
+msgstr[2] "дней подряд"
+
+#, python-format
+msgid "%(n)s question"
+msgid_plural "%(n)s questions"
+msgstr[0] "%(n)s вопрос"
+msgstr[1] "%(n)s вопроса"
+msgstr[2] "%(n)s вопросов"
+
+#, python-format
+msgid "%(n)s card"
+msgid_plural "%(n)s cards"
+msgstr[0] "%(n)s карточка"
+msgstr[1] "%(n)s карточки"
+msgstr[2] "%(n)s карточек"
+
+#, python-format
+msgid "%(n)s event"
+msgid_plural "%(n)s events"
+msgstr[0] "%(n)s событие"
+msgstr[1] "%(n)s события"
+msgstr[2] "%(n)s событий"
+
+#, python-format
+msgid "%(n)s miss"
+msgid_plural "%(n)s misses"
+msgstr[0] "%(n)s ошибка"
+msgstr[1] "%(n)s ошибки"
+msgstr[2] "%(n)s ошибок"
+
+#, python-format
+msgid "%(n)s test"
+msgid_plural "%(n)s tests"
+msgstr[0] "%(n)s тест"
+msgstr[1] "%(n)s теста"
+msgstr[2] "%(n)s тестов"
+
+msgid "word from units to review today"
+msgid_plural "words from units to review today"
+msgstr[0] "слово из юнитов повторить сегодня"
+msgstr[1] "слова из юнитов повторить сегодня"
+msgstr[2] "слов из юнитов повторить сегодня"
+
+#, python-format
+msgid "%(n)s word still in learning."
+msgid_plural "%(n)s words still in learning."
+msgstr[0] "%(n)s слово ещё на изучении."
+msgstr[1] "%(n)s слова ещё на изучении."
+msgstr[2] "%(n)s слов ещё на изучении."
+
+#, python-format
+msgid "%(n)s word you have not opened yet."
+msgid_plural "%(n)s words you have not opened yet."
+msgstr[0] "%(n)s слово вы ещё не открывали."
+msgstr[1] "%(n)s слова вы ещё не открывали."
+msgstr[2] "%(n)s слов вы ещё не открывали."
+
+msgctxt "Monday"
+msgid "M"
+msgstr "Пн"
+
+msgctxt "Tuesday"
+msgid "T"
+msgstr "Вт"
+
+msgctxt "Wednesday"
+msgid "W"
+msgstr "Ср"
+
+msgctxt "Thursday"
+msgid "T"
+msgstr "Чт"
+
+msgctxt "Friday"
+msgid "F"
+msgstr "Пт"
+
+msgctxt "Saturday"
+msgid "S"
+msgstr "Сб"
+
+msgctxt "Sunday"
+msgid "S"
+msgstr "Вс"
+
+msgctxt "placement tests"
+msgid "Explore"
+msgstr "Пройти"
+
+msgctxt "deadline"
+msgid "Open"
+msgstr "Открытые"
+
+msgctxt "keyboard"
+msgid "move"
+msgstr "выбрать"
+
+msgctxt "keyboard"
+msgid "open"
+msgstr "открыть"
+
+msgctxt "keyboard"
+msgid "close"
+msgstr "закрыть"

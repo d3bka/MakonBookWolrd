@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en"{% if season.key %} data-season="{{ season.key }}"{% endif %}>
+<!DOCTYPE html>{% load i18n makon_i18n %}{% get_current_language as mb_lang %}
+<html lang="{{ mb_lang|default:'en' }}"{% if season.key %} data-season="{{ season.key }}"{% endif %}>
 
 <head>
   {% load static %}
@@ -116,6 +116,7 @@
   <link rel="stylesheet" href="{% static 'assets/css/makon-small-device.css' %}">
   {% include 'base/responsive_css.html' %}
   {% block workspace_final_styles %}{% endblock workspace_final_styles %}
+  {% if request.user.is_authenticated %}{% mb_js_catalog %}{% endif %}
 </head>
 
 <body>
@@ -200,7 +201,7 @@
   {% endblock base_runtime_scripts %}
 
   {% block scripts %}{% endblock scripts %}
-  {% if request.user.is_authenticated %}<script src="{% static 'assets/js/makon-pwa-v125.js' %}?v=12500" defer></script>{% endif %}
+  {% if request.user.is_authenticated %}<script src="{% static 'assets/js/makon-pwa-v125.js' %}?v=12700" defer></script>{% endif %}
   {% block issue_report_widget %}{% include 'base/issue_report_widget.html' %}{% endblock issue_report_widget %}
 </body>
 

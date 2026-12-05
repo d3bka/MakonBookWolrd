@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  function t(s){return window.mbT?window.mbT(s):s;}
   var root = document.querySelector('[data-topic-drill]');
   if (!root) return;
   var slides = Array.prototype.slice.call(root.querySelectorAll('[data-question-slide]'));
@@ -41,11 +42,11 @@
     box.className = 'v523-answer-feedback ' + (payload.correct ? 'is-correct' : 'is-wrong');
     box.innerHTML = '';
     var title = document.createElement('strong');
-    title.textContent = payload.correct ? 'Correct' : 'Not quite';
+    title.textContent = t(payload.correct ? 'Correct' : 'Not quite');
     box.appendChild(title);
     if (!payload.correct) {
       var answer = document.createElement('span');
-      answer.textContent = 'Correct answer: ' + String(payload.answer || '');
+      answer.textContent = t('Correct answer: ') + String(payload.answer || '');
       box.appendChild(answer);
     }
     if (payload.review) {  // V123: when the question comes back
@@ -99,7 +100,7 @@
       var emptyFeedback = slide.querySelector('[data-feedback]');
       emptyFeedback.hidden = false;
       emptyFeedback.className = 'v523-answer-feedback is-wrong';
-      emptyFeedback.textContent = 'Choose or type an answer first.';
+      emptyFeedback.textContent = t('Choose or type an answer first.');
       return;
     }
     check.disabled = true;
@@ -121,7 +122,7 @@
       var feedback = slide.querySelector('[data-feedback]');
       feedback.hidden = false;
       feedback.className = 'v523-answer-feedback is-wrong';
-      feedback.textContent = 'Could not check this answer. Try again.';
+      feedback.textContent = t('Could not check this answer. Try again.');
     }).finally(function () { check.disabled = false; });
   });
 

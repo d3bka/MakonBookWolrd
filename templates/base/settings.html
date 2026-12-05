@@ -1,60 +1,64 @@
 {% extends settings_base_template|default:'sat/student_workspace.html' %}
-{% load static %}
+{% load static %}{% load i18n %}
 {% block page_title %}Settings · MakonBook{% endblock %}
 {% block content %}
 <div class="v523-page v523-settings-page">
   <section class="v523-hero v523-settings-hero v523-reveal">
     <span class="v523-kicker"><i class="bi bi-gear"></i> Settings</span>
-    <h1>Settings, not another profile page.</h1>
-    <p>Appearance, workspace controls, maintenance, support and account links are kept separate from your personal information.</p>
+    <h1>{% translate "Settings, not another profile page." %}</h1>
+    <p>{% translate "Appearance, workspace controls, maintenance, support and account links are kept separate from your personal information." %}</p>
   </section>
 
   <section class="v523-settings-stack">
     <article class="v523-settings-card v523-reveal" style="--reveal-index:1">
-      <header><span class="v523-settings-icon"><i class="bi bi-circle-half"></i></span><div><h2>Appearance</h2><p>Theme changes apply to the whole MakonBook workspace, including the sidebar.</p></div></header>
-      <div class="v523-setting-row"><div><strong>Color theme</strong><small>System, Light or Dark</small></div><div class="v523-theme-inline">{% include 'base/theme_toggle.html' %}</div></div>
-      <div class="v523-setting-row"><div><strong>Sidebar layout</strong><small>Reorder or hide optional navigation items.</small></div><button class="mb50-secondary-btn" type="button" data-workspace-sidebar-customize-open><i class="bi bi-sliders2"></i> Customize sidebar</button></div>
+      <header><span class="v523-settings-icon"><i class="bi bi-circle-half"></i></span><div><h2>{% translate "Appearance" %}</h2><p>{% translate "Theme changes apply to the whole MakonBook workspace, including the sidebar." %}</p></div></header>
+      <form class="v523-setting-row" method="post">{% csrf_token %}<input type="hidden" name="action" value="language">
+        <div><strong>{% translate "Language" %}</strong><small>{% translate "Menus, notifications and messages. Tests stay in English, like the SAT." %}</small></div>
+        <div style="display:flex;gap:8px;align-items:center"><select name="language" aria-label="{% translate "Language" %}" style="padding:8px 10px;border-radius:10px;border:1px solid var(--mb50-border);background:var(--mb50-panel);color:var(--mb50-text);font:inherit">{% for code, name in interface_languages %}<option value="{{ code }}"{% if code == interface_language %} selected{% endif %}>{{ name }}</option>{% endfor %}</select><button class="mb50-secondary-btn">{% translate "Save" %}</button></div>
+      </form>
+      <div class="v523-setting-row"><div><strong>{% translate "Color theme" %}</strong><small>{% translate "System, Light or Dark" %}</small></div><div class="v523-theme-inline">{% include 'base/theme_toggle.html' %}</div></div>
+      <div class="v523-setting-row"><div><strong>{% translate "Sidebar layout" %}</strong><small>{% translate "Reorder or hide optional navigation items." %}</small></div><button class="mb50-secondary-btn" type="button" data-workspace-sidebar-customize-open><i class="bi bi-sliders2"></i> Customize sidebar</button></div>
       {% if season.key %}<div class="v523-setting-row"><div><strong>Seasonal effects</strong><small>{{ season.label }} · {{ season.uz }} — falling {{ season.particles }}. The season itself is chosen by MakonBook.</small></div><button class="mb50-secondary-btn mbs-fx-toggle" type="button" role="switch" aria-checked="true" data-season-fx-toggle><i class="bi bi-stars"></i> <span data-season-fx-label>On</span></button></div>{% endif %}
     </article>
 
     <article class="v523-settings-card v523-reveal" id="maintenance" style="--reveal-index:2">
-      <header><span class="v523-settings-icon"><i class="bi bi-arrow-clockwise"></i></span><div><h2>App maintenance</h2><p>Use these controls only when the interface is stuck or cached incorrectly.</p></div></header>
-      <div class="v523-setting-row"><div><strong>Reset local workspace data</strong><small>Clears sidebar layout and local UI preferences. Your server progress is not deleted.</small></div><button class="mb50-secondary-btn" type="button" data-v523-clear-local><i class="bi bi-trash3"></i> Clear local UI data</button></div>
+      <header><span class="v523-settings-icon"><i class="bi bi-arrow-clockwise"></i></span><div><h2>{% translate "App maintenance" %}</h2><p>{% translate "Use these controls only when the interface is stuck or cached incorrectly." %}</p></div></header>
+      <div class="v523-setting-row"><div><strong>{% translate "Reset local workspace data" %}</strong><small>{% translate "Clears sidebar layout and local UI preferences. Your server progress is not deleted." %}</small></div><button class="mb50-secondary-btn" type="button" data-v523-clear-local><i class="bi bi-trash3"></i> Clear local UI data</button></div>
     </article>
 
     <article class="v523-settings-card v523-reveal" id="support" style="--reveal-index:3">
-      <header><span class="v523-settings-icon"><i class="bi bi-headset"></i></span><div><h2>Help &amp; Support</h2><p>Support lives here. Test-runner reporting stays inside tests, where question context can be attached automatically.</p></div></header>
-      <a class="v523-setting-link" href="mailto:support@makonbook.uz"><span><strong>Contact support</strong><small>Email the MakonBook team</small></span><i class="bi bi-arrow-right"></i></a>
-      <button class="v523-setting-link" type="button" data-v524-support-toggle="bug"><span><strong>Report a bug</strong><small>Describe the issue and optionally attach a screenshot or PDF</small></span><i class="bi bi-arrow-right"></i></button>
+      <header><span class="v523-settings-icon"><i class="bi bi-headset"></i></span><div><h2>Help &amp; Support</h2><p>{% translate "Support lives here. Test-runner reporting stays inside tests, where question context can be attached automatically." %}</p></div></header>
+      <a class="v523-setting-link" href="mailto:support@makonbook.uz"><span><strong>{% translate "Contact support" %}</strong><small>{% translate "Email the MakonBook team" %}</small></span><i class="bi bi-arrow-right"></i></a>
+      <button class="v523-setting-link" type="button" data-v524-support-toggle="bug"><span><strong>{% translate "Report a bug" %}</strong><small>{% translate "Describe the issue and optionally attach a screenshot or PDF" %}</small></span><i class="bi bi-arrow-right"></i></button>
       <form class="v523-support-report" action="{% url 'submit_general_issue_report' %}" method="post" enctype="multipart/form-data" data-v524-support-form="bug" hidden>
         {% csrf_token %}<input type="hidden" name="category" value="technical"><input type="hidden" name="page_url" value="{{ request.build_absolute_uri }}"><input type="hidden" name="page_title" value="Workspace settings"><input type="text" name="website" tabindex="-1" autocomplete="off" class="v523-honeypot" aria-hidden="true">
         <label>What went wrong?<textarea name="message" rows="5" minlength="10" maxlength="4000" required placeholder="Describe what happened, what you clicked, and what you expected."></textarea></label>
         <label class="v524-file-field"><span>Attachment <small>optional · PNG, JPG, WEBP, GIF or PDF · max 8 MB</small></span><input type="file" name="attachment" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"><b data-v524-file-name>No file selected</b></label>
         <div class="v523-support-report-actions"><span data-v524-support-status aria-live="polite"></span><button class="mb50-primary-btn" type="submit"><i class="bi bi-send"></i> Send report</button></div>
       </form>
-      <button class="v523-setting-link" type="button" data-v524-support-toggle="suggestion"><span><strong>Suggest a feature</strong><small>Tell us what MakonBook should do next and why it would help</small></span><i class="bi bi-arrow-right"></i></button>
+      <button class="v523-setting-link" type="button" data-v524-support-toggle="suggestion"><span><strong>{% translate "Suggest a feature" %}</strong><small>{% translate "Tell us what MakonBook should do next and why it would help" %}</small></span><i class="bi bi-arrow-right"></i></button>
       <form class="v523-support-report" action="{% url 'submit_general_issue_report' %}" method="post" data-v524-support-form="suggestion" hidden>
         {% csrf_token %}<input type="hidden" name="category" value="suggestion"><input type="hidden" name="page_url" value="{{ request.build_absolute_uri }}"><input type="hidden" name="page_title" value="Workspace feature suggestion"><input type="text" name="website" tabindex="-1" autocomplete="off" class="v523-honeypot" aria-hidden="true">
         <label>What should we improve?<textarea name="message" rows="5" minlength="10" maxlength="4000" required placeholder="Describe the feature, the problem it solves, and where you expect to use it."></textarea></label>
         <div class="v523-support-report-actions"><span data-v524-support-status aria-live="polite"></span><button class="mb50-primary-btn" type="submit"><i class="bi bi-lightbulb"></i> Send suggestion</button></div>
       </form>
-      <button class="v523-setting-link" type="button" data-v523-copy-version data-version="{{ makonbook_version }}"><span><strong>Platform version</strong><small>MakonBook {{ makonbook_version }}</small></span><i class="bi bi-copy"></i></button>
+      <button class="v523-setting-link" type="button" data-v523-copy-version data-version="{{ makonbook_version }}"><span><strong>{% translate "Platform version" %}</strong><small>MakonBook {{ makonbook_version }}</small></span><i class="bi bi-copy"></i></button>
     </article>
 
     <article class="v523-settings-card v523-reveal" style="--reveal-index:4">
-      <header><span class="v523-settings-icon"><i class="bi bi-phone"></i></span><div><h2>MakonBook on your phone</h2><p>Install it like an app and get notifications about homework, results and reminders.</p></div></header>
-      <div class="v523-setting-link" style="cursor:default"><span><strong>Notifications on this device</strong><small data-push-state>Checking…</small></span><button class="mb50-primary-btn" data-push-toggle data-on-label="Turn on" data-off-label="Turn off" hidden style="flex:0 0 auto">Turn on</button></div>
-      <div class="v523-setting-link" style="cursor:default" data-pwa-install hidden><span><strong>Install MakonBook</strong><small>An icon on your home screen, opens without the browser bar</small></span><button class="mb50-secondary-btn" data-pwa-install style="flex:0 0 auto">Install</button></div>
-      <div class="v523-setting-link" style="cursor:default" data-pwa-ios hidden><span><strong>Install on iPhone</strong><small>In Safari press Share <i class="bi bi-box-arrow-up"></i>, then “Add to Home Screen”. Open MakonBook from the icon and turn notifications on there.</small></span></div>
-      <div class="v523-setting-link" style="cursor:default" data-pwa-installed hidden><span><strong>Installed</strong><small>You are using the MakonBook app.</small></span><i class="bi bi-check2-circle"></i></div>
+      <header><span class="v523-settings-icon"><i class="bi bi-phone"></i></span><div><h2>{% translate "MakonBook on your phone" %}</h2><p>{% translate "Install it like an app and get notifications about homework, results and reminders." %}</p></div></header>
+      <div class="v523-setting-link" style="cursor:default"><span><strong>{% translate "Notifications on this device" %}</strong><small data-push-state>{% translate "Checking…" %}</small></span><button class="mb50-primary-btn" data-push-toggle data-on-label="Turn on" data-off-label="Turn off" hidden style="flex:0 0 auto">{% translate "Turn on" %}</button></div>
+      <div class="v523-setting-link" style="cursor:default" data-pwa-install hidden><span><strong>{% translate "Install MakonBook" %}</strong><small>{% translate "An icon on your home screen, opens without the browser bar" %}</small></span><button class="mb50-secondary-btn" data-pwa-install style="flex:0 0 auto">{% translate "Install" %}</button></div>
+      <div class="v523-setting-link" style="cursor:default" data-pwa-ios hidden><span><strong>{% translate "Install on iPhone" %}</strong><small>In Safari press Share <i class="bi bi-box-arrow-up"></i>, then “Add to Home Screen”. Open MakonBook from the icon and turn notifications on there.</small></span></div>
+      <div class="v523-setting-link" style="cursor:default" data-pwa-installed hidden><span><strong>{% translate "Installed" %}</strong><small>{% translate "You are using the MakonBook app." %}</small></span><i class="bi bi-check2-circle"></i></div>
     </article>
 
     <article class="v523-settings-card v523-reveal" style="--reveal-index:5">
-      <header><span class="v523-settings-icon"><i class="bi bi-person-gear"></i></span><div><h2>Account</h2><p>Identity and security actions.</p></div></header>
-      <a class="v523-setting-link" href="{% url 'edit_profile' %}{% if settings_base_template == 'sat/staff_workspace.html' %}?workspace={{ staff_workspace_mode }}{% endif %}"><span><strong>Profile</strong><small>Name, email and account identity</small></span><i class="bi bi-arrow-right"></i></a>
-      {% if settings_base_template != 'sat/staff_workspace.html' %}<a class="v523-setting-link" href="{% url 'rating_parent_share_code' %}"><span><strong>Family access code</strong><small>Share private practice, term grades and attendance with a parent</small></span><i class="bi bi-shield-lock"></i></a>{% endif %}
-      <a class="v523-setting-link" href="{% url 'forgot_password' %}"><span><strong>Password &amp; recovery</strong><small>Reset your password using the verified recovery flow</small></span><i class="bi bi-arrow-right"></i></a>
-      <a class="v523-setting-link is-danger" href="{% url 'logout' %}"><span><strong>Log out</strong><small>Sign out of this device</small></span><i class="bi bi-box-arrow-right"></i></a>
+      <header><span class="v523-settings-icon"><i class="bi bi-person-gear"></i></span><div><h2>{% translate "Account" %}</h2><p>{% translate "Identity and security actions." %}</p></div></header>
+      <a class="v523-setting-link" href="{% url 'edit_profile' %}{% if settings_base_template == 'sat/staff_workspace.html' %}?workspace={{ staff_workspace_mode }}{% endif %}"><span><strong>{% translate "Profile" %}</strong><small>{% translate "Name, email and account identity" %}</small></span><i class="bi bi-arrow-right"></i></a>
+      {% if settings_base_template != 'sat/staff_workspace.html' %}<a class="v523-setting-link" href="{% url 'rating_parent_share_code' %}"><span><strong>{% translate "Family access code" %}</strong><small>{% translate "Share private practice, term grades and attendance with a parent" %}</small></span><i class="bi bi-shield-lock"></i></a>{% endif %}
+      <a class="v523-setting-link" href="{% url 'forgot_password' %}"><span><strong>{% translate "Password & recovery" %}</strong><small>{% translate "Reset your password using the verified recovery flow" %}</small></span><i class="bi bi-arrow-right"></i></a>
+      <a class="v523-setting-link is-danger" href="{% url 'logout' %}"><span><strong>{% translate "Log out" %}</strong><small>{% translate "Sign out of this device" %}</small></span><i class="bi bi-box-arrow-right"></i></a>
     </article>
   </section>
 </div>

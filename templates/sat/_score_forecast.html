@@ -1,4 +1,4 @@
-{# V124: SAT score forecast card (Progress page). Expects f = score_forecast. #}
+{% load i18n %}{# V124: SAT score forecast card (Progress page). Expects f = score_forecast. #}
 <article class="v523-card v523-span-12 v523-reveal sf124" style="--reveal-index:2" aria-labelledby="sf124-title">
   <style>
     .sf124-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -18,28 +18,28 @@
     html[data-theme="dark"] .sf124-msg.ok{color:#86efac}html[data-theme="dark"] .sf124-msg.warn{color:#fcd34d}
   </style>
   <div class="sf124-top">
-    <div><span class="v523-card-label">Forecast</span><h2 id="sf124-title">{% if f.ready %}Where your SAT score is heading{% else %}Your SAT forecast{% endif %}</h2></div>
-    {% if f.ready %}<span class="v523-chip">{{ f.confidence|capfirst }} confidence · {{ f.tests_used }} test{{ f.tests_used|pluralize }}</span>{% endif %}
+    <div><span class="v523-card-label">{% translate "Forecast" %}</span><h2 id="sf124-title">{% if f.ready %}{% translate "Where your SAT score is heading" %}{% else %}{% translate "Your SAT forecast" %}{% endif %}</h2></div>
+    {% if f.ready %}<span class="v523-chip">{% if f.confidence == 'high' %}{% translate "High confidence" %}{% elif f.confidence == 'medium' %}{% translate "Medium confidence" %}{% else %}{% translate "Low confidence" %}{% endif %} · {% blocktranslate count n=f.tests_used %}{{ n }} test{% plural %}{{ n }} tests{% endblocktranslate %}</span>{% endif %}
   </div>
   {% if f.ready %}
     <div class="sf124-nums">
-      <div><span>Now</span><strong>~{{ f.current }}</strong><small>R&amp;W {{ f.sections.english.now }} · Math {{ f.sections.math.now }}</small></div>
-      <div><span>{% if f.exam_date %}By your SAT, {{ f.exam_date|date:"j M" }}{% else %}In 8 weeks{% endif %}</span><strong>~{{ f.forecast }}</strong><small>likely {{ f.low }}–{{ f.high }}</small></div>
-      <div><span>Your pace</span><strong>{% if f.pace_per_week > 0 %}+{% endif %}{{ f.pace_per_week }}</strong><small>points a week</small></div>
-      {% if f.target %}<div><span>Target</span><strong>{{ f.target }}</strong><small>{% if f.on_track %}within reach{% else %}{{ f.gap }} points to go{% endif %}</small></div>{% endif %}
+      <div><span>{% translate "Now" %}</span><strong>~{{ f.current }}</strong><small>{% blocktranslate with e=f.sections.english.now m=f.sections.math.now %}R&amp;W {{ e }} · Math {{ m }}{% endblocktranslate %}</small></div>
+      <div><span>{% if f.exam_date %}{% blocktranslate with d=f.exam_date|date:"j M" %}By your SAT, {{ d }}{% endblocktranslate %}{% else %}{% translate "In 8 weeks" %}{% endif %}</span><strong>~{{ f.forecast }}</strong><small>{% blocktranslate with a=f.low b=f.high %}likely {{ a }}–{{ b }}{% endblocktranslate %}</small></div>
+      <div><span>{% translate "Your pace" %}</span><strong>{% if f.pace_per_week > 0 %}+{% endif %}{{ f.pace_per_week }}</strong><small>{% translate "points a week" %}</small></div>
+      {% if f.target %}<div><span>{% translate "Target" %}</span><strong>{{ f.target }}</strong><small>{% if f.on_track %}{% translate "within reach" %}{% else %}{% blocktranslate with n=f.gap %}{{ n }} points to go{% endblocktranslate %}{% endif %}</small></div>{% endif %}
     </div>
     {% if f.target %}
     <div class="sf124-bar" aria-hidden="true">
       <i style="left:calc(({{ f.low }} - 400) / 12 * 1%);width:calc(({{ f.high }} - {{ f.low }}) / 12 * 1%)"></i>
-      <b style="left:calc(({{ f.current }} - 400) / 12 * 1%)" title="Now"></b>
-      <em style="left:calc(({{ f.target }} - 400) / 12 * 1%)" title="Target"></em>
+      <b style="left:calc(({{ f.current }} - 400) / 12 * 1%)" title="{% translate "Now" %}"></b>
+      <em style="left:calc(({{ f.target }} - 400) / 12 * 1%)" title="{% translate "Target" %}"></em>
     </div>
-    <div class="sf124-scale"><span>400</span><span>now · forecast range · <b style="color:#16a34a">target</b></span><span>1600</span></div>
-    {% if f.on_track %}<p class="sf124-msg ok">At this pace you reach your target. Keep the rhythm.</p>
-    {% else %}<p class="sf124-msg warn">To reach {{ f.target }} you need about +{{ f.needed_per_week }} points a week; now you {% if f.pace_per_week > 0 %}gain +{{ f.pace_per_week }}{% else %}are not moving up yet{% endif %}. Fix your mistakes and take a full test every week.</p>{% endif %}
-    {% else %}<p class="sf124-msg">Set a target score in your goal to see how far you are.</p>{% endif %}
-    <p style="margin:10px 0 0;color:var(--mb50-muted);font-size:12.5px">An estimate from your last practice tests, not an official score. It gets more accurate with every test.</p>
+    <div class="sf124-scale"><span>400</span><span>{% translate "now · forecast range ·" %} <b style="color:#16a34a">{% translate "target" %}</b></span><span>1600</span></div>
+    {% if f.on_track %}<p class="sf124-msg ok">{% translate "At this pace you reach your target. Keep the rhythm." %}</p>
+    {% else %}<p class="sf124-msg warn">{% if f.pace_per_week > 0 %}{% blocktranslate with t=f.target n=f.needed_per_week p=f.pace_per_week %}To reach {{ t }} you need about +{{ n }} points a week; now you gain +{{ p }}. Fix your mistakes and take a full test every week.{% endblocktranslate %}{% else %}{% blocktranslate with t=f.target n=f.needed_per_week %}To reach {{ t }} you need about +{{ n }} points a week; now you are not moving up yet. Fix your mistakes and take a full test every week.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    {% else %}<p class="sf124-msg">{% translate "Set a target score in your goal to see how far you are." %}</p>{% endif %}
+    <p style="margin:10px 0 0;color:var(--mb50-muted);font-size:12.5px">{% translate "An estimate from your last practice tests, not an official score. It gets more accurate with every test." %}</p>
   {% else %}
-    <p style="margin:6px 0 0;color:var(--mb50-muted)">{% if f.sections.english or f.sections.math %}You have scores in only one section. Finish a {% if f.sections.english %}Math{% else %}Reading &amp; Writing{% endif %} test (or a full test) and the forecast appears here.{% else %}Finish two or three practice tests and your forecast appears here: where your score is heading by your SAT date.{% endif %}</p>
+    <p style="margin:6px 0 0;color:var(--mb50-muted)">{% if f.sections.english or f.sections.math %}{% if f.sections.english %}{% translate "You have scores in only one section. Finish a Math test (or a full test) and the forecast appears here." %}{% else %}{% translate "You have scores in only one section. Finish a Reading & Writing test (or a full test) and the forecast appears here." %}{% endif %}{% else %}{% translate "Finish two or three practice tests and your forecast appears here: where your score is heading by your SAT date." %}{% endif %}</p>
   {% endif %}
 </article>

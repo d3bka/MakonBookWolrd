@@ -7,11 +7,12 @@
   const title=root.querySelector('[data-mode-title]');
   const kicker=root.querySelector('[data-mode-kicker]');
   const choices=[...root.querySelectorAll('[data-vocab-deck-choice]')];
+  function t(s){return window.mbT?window.mbT(s):s;}
   const config={
-    memory:['Memory Layers','memoryUrl'],
-    animated:['Animated Immersion','animatedUrl'],
-    bounce:['Word Bounce','bounceUrl'],
-    meaning:['Meaning Match','meaningUrl'],
+    memory:[t('Memory Layers'),'memoryUrl'],
+    animated:[t('Animated Immersion'),'animatedUrl'],
+    bounce:[t('Word Bounce'),'bounceUrl'],
+    meaning:[t('Meaning Match'),'meaningUrl'],
   };
 
   function restartClass(el,className,duration=220){

@@ -2,7 +2,7 @@
    Every part is its own element so CSS/JS can animate it: ears, brows, lids,
    pupils (they follow the pointer), six mouths, arms, cheeks and FX.
    `pid` keeps clip-path ids unique when two pandas share a page.{% endcomment %}
-<svg class="pd" viewBox="0 0 240 250" data-panda data-emotion="idle" role="img" aria-label="Mako the panda" focusable="false">
+{% load i18n %}<svg class="pd" viewBox="0 0 240 250" data-panda data-emotion="idle" role="img" aria-label="{% translate "Mako the panda" %}" focusable="false">
   <defs>
     <clipPath id="pdBody{{ pid }}"><ellipse cx="120" cy="132" rx="88" ry="90"/></clipPath>
     <clipPath id="pdEyeL{{ pid }}"><circle cx="80" cy="112" r="25.5"/></clipPath>

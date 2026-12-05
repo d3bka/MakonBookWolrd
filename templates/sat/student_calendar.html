@@ -1,5 +1,6 @@
 {% extends 'sat/student_workspace.html' %}
-{% block page_title %}Calendar · MakonBook{% endblock %}
+{% load i18n makon_i18n %}
+{% block page_title %}{% translate "Calendar" %} · MakonBook{% endblock %}
 {% block student_workspace_style %}
 <style>
 /* V116: student calendar */
@@ -70,63 +71,63 @@ html[data-theme="dark"] .k-lesson{--k-fg:#c4b5fd}html[data-theme="dark"] .k-home
 {% block content %}
 <div class="v523-page cal116">
   <section class="v523-hero v523-reveal">
-    <span class="v523-kicker"><i class="bi bi-calendar3"></i> Calendar</span>
-    <h1>Your week at a glance.</h1>
-    <p>Lessons, homework deadlines, mock exams, support lessons and SAT dates in one place. Add it to Google or Apple Calendar and it stays up to date by itself.</p>
+    <span class="v523-kicker"><i class="bi bi-calendar3"></i> {% translate "Calendar" %}</span>
+    <h1>{% translate "Your week at a glance." %}</h1>
+    <p>{% translate "Lessons, homework deadlines, mock exams, support lessons and SAT dates in one place. Add it to Google or Apple Calendar and it stays up to date by itself." %}</p>
   </section>
 
   <div class="cal116-layout">
     <section class="cal116-card v523-reveal" style="--reveal-index:1" aria-labelledby="cal116-month">
       <div class="cal116-head">
         <h2 id="cal116-month">{{ calendar_month|date:"F Y" }}</h2>
-        <nav class="cal116-nav" aria-label="Month">
-          <a href="?month={{ calendar_prev }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
-          {% if not calendar_this_month %}<a href="{% url 'student_calendar_root' %}">Today</a>{% endif %}
-          <a href="?month={{ calendar_next }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+        <nav class="cal116-nav" aria-label="{% translate "Month" %}">
+          <a href="?month={{ calendar_prev }}" aria-label="{% translate "Previous month" %}"><i class="bi bi-chevron-left"></i></a>
+          {% if not calendar_this_month %}<a href="{% url 'student_calendar_root' %}">{% translate "Today" %}</a>{% endif %}
+          <a href="?month={{ calendar_next }}" aria-label="{% translate "Next month" %}"><i class="bi bi-chevron-right"></i></a>
         </nav>
       </div>
       <div class="cal116-grid" role="grid" aria-label="{{ calendar_month|date:'F Y' }}">
-        {% for wd in calendar_weekdays %}<div class="cal116-wd" role="columnheader">{{ wd }}</div>{% endfor %}
+        {% for wd in calendar_weekdays %}<div class="cal116-wd" role="columnheader">{{ wd|tr }}</div>{% endfor %}
         {% for week in calendar_weeks %}{% for d in week %}
-        <div class="cal116-day{% if not d.in_month %} out{% endif %}{% if d.today %} today{% endif %}" role="gridcell" aria-label="{{ d.date|date:'l j F' }}{% if d.events %}: {{ d.events|length }} event{{ d.events|length|pluralize }}{% endif %}">
+        <div class="cal116-day{% if not d.in_month %} out{% endif %}{% if d.today %} today{% endif %}" role="gridcell" aria-label="{{ d.date|date:'l j E' }}{% if d.events %}: {% blocktranslate count n=d.events|length %}{{ n }} event{% plural %}{{ n }} events{% endblocktranslate %}{% endif %}">
           <span class="cal116-num">{{ d.date.day }}</span>
-          {% for e in d.events|slice:":3" %}<span class="cal116-chip k-{{ e.kind }}{% if e.done %} done{% endif %}" title="{{ e.label }}: {{ e.title }}{% if e.subtitle %} · {{ e.subtitle }}{% endif %}">{% if e.start %}{{ e.start|time:"H:i" }} {% endif %}<span>{{ e.title }}</span></span>{% endfor %}
-          {% if d.events|length > 3 %}<span class="cal116-more">+{{ d.events|length|add:"-3" }} more</span>{% endif %}
+          {% for e in d.events|slice:":3" %}<span class="cal116-chip k-{{ e.kind }}{% if e.done %} done{% endif %}" title="{{ e.label|tr }}: {{ e.title|tr }}{% if e.subtitle %} · {{ e.subtitle|tr }}{% endif %}">{% if e.start %}{{ e.start|time:"H:i" }} {% endif %}<span>{{ e.title|tr }}</span></span>{% endfor %}
+          {% if d.events|length > 3 %}<span class="cal116-more">{% blocktranslate with n=d.events|length|add:"-3" %}+{{ n }} more{% endblocktranslate %}</span>{% endif %}
           {% if d.events %}<span class="cal116-dots" aria-hidden="true">{% for e in d.events|slice:":4" %}<i class="cal116-dot k-{{ e.kind }}"></i>{% endfor %}</span>{% endif %}
         </div>
         {% endfor %}{% endfor %}
       </div>
-      <div class="cal116-legend" aria-label="Legend">{% for key, label, icon in calendar_kinds %}<span class="k-{{ key }}"><i></i>{{ label }}</span>{% endfor %}</div>
+      <div class="cal116-legend" aria-label="{% translate "Legend" %}">{% for key, label, icon in calendar_kinds %}<span class="k-{{ key }}"><i></i>{{ label|tr }}</span>{% endfor %}</div>
     </section>
 
     <div class="cal116">
       <section class="cal116-card cal116-agenda v523-reveal" style="--reveal-index:2" aria-labelledby="cal116-next">
-        <h2 id="cal116-next">Next {{ calendar_upcoming_days }} days</h2>
-        <p>What is coming up, day by day.</p>
+        <h2 id="cal116-next">{% blocktranslate with n=calendar_upcoming_days %}Next {{ n }} days{% endblocktranslate %}</h2>
+        <p>{% translate "What is coming up, day by day." %}</p>
         {% for day in calendar_upcoming %}
         <div class="cal116-aday">
-          <h3>{% if forloop.first and day.date == today_date %}<b>Today</b> · {% endif %}{{ day.date|date:"l, j M" }}</h3>
+          <h3>{% if forloop.first and day.date == today_date %}<b>{% translate "Today" %}</b> · {% endif %}{{ day.date|date:"l, j M" }}</h3>
           {% for e in day.events %}
           <a class="cal116-item k-{{ e.kind }}{% if e.done %} done{% endif %}" href="{{ e.url|default:'#' }}">
             <i class="bi {{ e.icon }}" aria-hidden="true"></i>
-            <span><strong>{{ e.title }}</strong><small>{{ e.label }}{% if e.start %} · {{ e.start|time:"H:i" }}{% if e.end and e.kind != 'homework' %}–{{ e.end|time:"H:i" }}{% endif %}{% endif %}{% if e.subtitle %} · {{ e.subtitle }}{% endif %}{% if e.done and e.kind == 'homework' %} · submitted{% endif %}</small></span>
+            <span><strong>{{ e.title|tr }}</strong><small>{{ e.label|tr }}{% if e.start %} · {{ e.start|time:"H:i" }}{% if e.end and e.kind != 'homework' %}–{{ e.end|time:"H:i" }}{% endif %}{% endif %}{% if e.subtitle %} · {{ e.subtitle|tr }}{% endif %}{% if e.done and e.kind == 'homework' %} · {% translate "submitted" %}{% endif %}</small></span>
           </a>
           {% endfor %}
         </div>
         {% empty %}
-        <div class="cal116-empty">Nothing planned in the next {{ calendar_upcoming_days }} days.</div>
+        <div class="cal116-empty">{% blocktranslate with n=calendar_upcoming_days %}Nothing planned in the next {{ n }} days.{% endblocktranslate %}</div>
         {% endfor %}
       </section>
 
       <section class="cal116-card cal116-sync v523-reveal" style="--reveal-index:3" aria-labelledby="cal116-sync">
-        <h2 id="cal116-sync">Add to your phone</h2>
-        <p>Your calendar app checks MakonBook a few times a day, so new homework and lesson changes appear by themselves. The link is personal: do not share it.</p>
+        <h2 id="cal116-sync">{% translate "Add to your phone" %}</h2>
+        <p>{% translate "Your calendar app checks MakonBook a few times a day, so new homework and lesson changes appear by themselves. The link is personal: do not share it." %}</p>
         <div class="cal116-sync-actions">
           <a class="mb50-primary-btn" href="{{ feed_google_url }}" target="_blank" rel="noopener"><i class="bi bi-google"></i> Google Calendar</a>
           <a class="mb50-secondary-btn" href="{{ feed_webcal_url }}"><i class="bi bi-apple"></i> Apple Calendar</a>
         </div>
-        <div class="cal116-link"><input id="cal116-url" value="{{ feed_url }}" readonly aria-label="Calendar link for other apps"><button class="mb50-secondary-btn" type="button" data-copy-feed><i class="bi bi-clipboard"></i> <span>Copy</span></button></div>
-        <form class="cal116-reset" method="post" onsubmit="return confirm('Make a new link? The old one stops working in every calendar app.')">{% csrf_token %}<input type="hidden" name="action" value="reset_link"><button>Shared the link by mistake? Make a new one</button></form>
+        <div class="cal116-link"><input id="cal116-url" value="{{ feed_url }}" readonly aria-label="{% translate "Calendar link for other apps" %}"><button class="mb50-secondary-btn" type="button" data-copy-feed><i class="bi bi-clipboard"></i> <span>{% translate "Copy" %}</span></button></div>
+        <form class="cal116-reset" method="post" data-confirm="{% translate "Make a new link? The old one stops working in every calendar app." %}" onsubmit="return confirm(this.dataset.confirm)">{% csrf_token %}<input type="hidden" name="action" value="reset_link"><button>{% translate "Shared the link by mistake? Make a new one" %}</button></form>
       </section>
     </div>
   </div>
@@ -140,7 +141,7 @@ html[data-theme="dark"] .k-lesson{--k-fg:#c4b5fd}html[data-theme="dark"] .k-home
   if (!button || !input) return;
   button.addEventListener('click', function () {
     var label = button.querySelector('span');
-    var done = function () { label.textContent = 'Copied'; setTimeout(function () { label.textContent = 'Copy'; }, 1800); };
+    var done = function () { var was = label.textContent; label.textContent = window.mbT ? window.mbT('Copied') : 'Copied'; setTimeout(function () { label.textContent = was; }, 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
     } else { input.select(); try { document.execCommand('copy'); done(); } catch (e) {} }

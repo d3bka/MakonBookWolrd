@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V125"
+MAKONBOOK_VERSION = "V127"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -120,6 +120,7 @@ MIDDLEWARE = [
     "apps.base.middleware.MakonErrorPageMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.base.middleware_language.UserLanguageMiddleware",
     "apps.base.middleware.TemporaryPasswordChangeMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "apps.ratings.activity_middleware.UserActivityMiddleware",
@@ -297,7 +298,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+# V126: the student's interface language (Settings); see apps/base/i18n.py.
+LANGUAGES = [("en", "English"), ("ru", "Русский"), ("uz", "Oʻzbekcha")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = ["satmakon.formats"]  # V127: ru/uz keep a decimal point and ISO date inputs
 TIME_ZONE = "Asia/Tashkent"
 USE_I18N = True
 USE_TZ = True
