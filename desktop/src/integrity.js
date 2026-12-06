@@ -47,7 +47,7 @@ async function checkComputer({ run, displays, platform }) {
         problems.push({ kind: "remote_tool", message: `Close these programs: ${tools.join(", ")}.` });
       }
     } catch (error) {
-      // tasklist missing is not the student's fault: the teacher in the room still watches.
+      // tasklist missing is not the student's fault: the person in the room still watches.
     }
     try {
       const system = await run("powershell", ["-NoProfile", "-Command",

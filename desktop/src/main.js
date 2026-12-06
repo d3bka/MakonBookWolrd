@@ -62,7 +62,7 @@ async function flush() {
     send("connection", { online: true });
   } catch (error) {
     if (error.status === 409 || error.status === 404) {
-      queue.clear(currentSession); // time is up or the teacher closed the session
+      queue.clear(currentSession); // time is up or the exam coordinator closed the session
       send("exam-closed", { reason: error.message });
     } else {
       send("connection", { online: false });
@@ -209,7 +209,7 @@ ipcMain.handle("app:finish", async () => {
 });
 
 ipcMain.handle("app:leave", async () => {
-  // Called after the server closed the exam (time up / teacher closed it).
+  // Called after the server closed the exam (time up / the exam coordinator closed it).
   clearInterval(flushTimer);
   currentSession = null;
   setExamMode(false);

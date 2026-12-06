@@ -239,7 +239,7 @@
     clearTimeout(warn.timer);
     warn.timer = setTimeout(() => { box.hidden = true; }, 8000);
   }
-  window.exam.on("focus-lost", () => warn("You left the exam window. Your teacher sees this."));
+  window.exam.on("focus-lost", () => warn("You left the exam window. The exam coordinator sees this."));
   window.exam.on("quit-blocked", () => warn("The app cannot be closed during the exam. Press Finish when you are done."));
   window.exam.on("integrity", (data) => warn(data.problems.map((p) => p.message).join(" ")));
   document.addEventListener("contextmenu", (event) => event.preventDefault());

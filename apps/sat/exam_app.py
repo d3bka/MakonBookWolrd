@@ -1,15 +1,16 @@
 """V121: the server side of the MakonBook desktop exam app (Mid/Final written on a computer).
 
 Flow:
-  teacher opens the session → a room code appears on the teacher's screen
+  the Exam Coordinator opens the session → a room code appears on their screen
   student signs in in the app → sees the session → types the room code → gets the questions
   every answer is saved on the server at once (the app keeps an encrypted copy while offline)
   the server keeps the time: answers after the end (+2 minutes for a slow network) are refused
-  student presses Finish, or the time runs out, or the teacher closes the session
-  answers land in the same sheet as paper answers → the teacher checks → the manager publishes
+  student presses Finish, or the time runs out, or the coordinator closes the session
+  (V133) the session closes by itself after the time: who wrote is checked, who never joined is absent;
+  the coordinator publishes
 
 Only requests from the app are served (header X-MakonBook-App). This keeps ordinary browsers
-out; it is not cryptographic proof — the teacher in the room is still part of the protection.
+out; it is not cryptographic proof — the person in the room is still part of the protection.
 """
 from __future__ import annotations
 
@@ -145,7 +146,7 @@ def join(user, session_id, code, client):
     seat = _seat_for(user, session_id)
     session = seat.session
     if (code or "").strip().upper().replace(" ", "") != session.room_code:
-        raise AppError("Wrong room code. Ask your teacher.", status=403)
+        raise AppError("Wrong room code. Check the code on the board and try again.", status=403)
     now = timezone.now()
     if now < session.starts_at - timezone.timedelta(minutes=10):
         raise AppError("The exam has not started yet.", status=403)
