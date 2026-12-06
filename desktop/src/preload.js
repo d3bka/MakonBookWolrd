@@ -14,7 +14,7 @@ contextBridge.exposeInMainWorld("exam", {
   leave: () => call("app:leave"),
   time: () => call("app:time"),
   on: (channel, handler) => {
-    const allowed = ["connection", "exam-closed", "focus-lost", "quit-blocked", "integrity"];
+    const allowed = ["connection", "exam-closed", "focus-lost", "quit-blocked", "integrity", "text-size"];
     if (allowed.includes(channel)) ipcRenderer.on(channel, (_event, payload) => handler(payload));
   },
 });

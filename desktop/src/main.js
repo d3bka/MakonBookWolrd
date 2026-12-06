@@ -112,7 +112,7 @@ function setExamMode(on) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 900, minHeight: 640,
-    backgroundColor: "#0f0d17", show: false, autoHideMenuBar: true, title: "MakonBook Exam",
+    backgroundColor: "#f4f5f7", show: false, autoHideMenuBar: true, title: "MakonBook Exam",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: false, spellcheck: false,
@@ -134,6 +134,12 @@ function createWindow() {
   win.webContents.on("before-input-event", (event, input) => {
     const key = (input.key || "").toLowerCase();
     const ctrl = input.control || input.meta;
+    // Ctrl + / Ctrl − / Ctrl 0 change the size of the question text; the page itself never zooms.
+    if (ctrl && !input.alt && ["+", "=", "-", "_", "0"].includes(key)) {
+      event.preventDefault();
+      if (input.type === "keyDown") send("text-size", { step: key === "0" ? 0 : (key === "-" || key === "_" ? -1 : 1) });
+      return;
+    }
     const blocked = key === "f5" || key === "f12" || key === "f11" || (input.alt && key === "f4")
       || (ctrl && ["r", "p", "s", "c", "x", "v", "a", "+", "-", "=", "0"].includes(key))
       || (ctrl && input.shift && ["i", "j", "c"].includes(key));

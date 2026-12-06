@@ -29,6 +29,7 @@
 .sh118-journal li{padding:6px 0;border-top:1px solid var(--mb50-border,#e8e4f0);font-size:13px}
 .sh118-journal ul{list-style:none;margin:8px 0 0;padding:0}
 html[data-theme="dark"] .sh118-key td{color:#86efac}
+.xt135-fold{margin:6px 0 14px}.xt135-fold summary{cursor:pointer;font-weight:750;color:var(--mb50-accent,#7438da)}.xt135-fold form{margin-top:10px}
 .sh121-code{font-size:44px;font-weight:900;letter-spacing:.18em;padding:6px 18px;border-radius:16px;background:rgba(116,56,218,.1);color:var(--mb50-accent,#7438da);font-family:ui-monospace,monospace}
 .sh121-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .sh121-state{display:inline-flex;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800}
@@ -46,6 +47,14 @@ html[data-theme] .mb50-shell .sh118 input.sh118-reason{width:140px!important;min
     <span class="ex117-kicker" style="margin-top:12px"><i class="bi bi-laptop"></i> Room and results</span>
     <h1>{{ session.exam.display_title }} · {{ session.get_subject_display }}{% if session.is_retake %} (retake){% endif %}</h1>
     <p class="ex117-sub">{{ session.starts_at|date:"D d.m.Y H:i" }} · {{ session.duration_minutes }} min{% if session.room %} · {{ session.room }}{% endif %} · variant {{ session.test.name }}. Students write in the MakonBook Exam app; nobody types answers. When the time is over the session closes by itself: who wrote is checked, who never joined is absent.</p>
+    {% if session.subject == 'math' %}<p class="ex117-sub">In the app: Desmos calculator <strong>{% if session.test.exam_calculator %}on{% else %}off{% endif %}</strong>, reference sheet <strong>{% if session.test.exam_reference_sheet %}on{% else %}off{% endif %}</strong>.</p>
+    <details class="xt135-fold"><summary>Change the tools of variant {{ session.test.name }}</summary>
+      <form method="post" action="{% url 'manager_managed_test_exam_tools_root' session.test.pk %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% include 'sat/test_import/_exam_tools_fields.html' with calculator=session.test.exam_calculator reference=session.test.exam_reference_sheet %}
+        <button class="ex117-btn primary" type="submit"><i class="bi bi-save2"></i> Save tools</button>
+      </form>
+    </details>{% endif %}
   </header>
 
   <section class="sh118-stats" aria-label="Summary">

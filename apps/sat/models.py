@@ -203,6 +203,10 @@ class Test(BaseModel):
         blank=True,
         help_text='Upload an icon or photo for this test.'
     )
+    # V135: what the MakonBook Exam app offers in the Math part of an exam variant.
+    # The exam coordinator answers when publishing the variant and can change it on its page.
+    exam_calculator = models.BooleanField('Desmos calculator in the exam app', default=True, db_default=True)
+    exam_reference_sheet = models.BooleanField('Reference sheet in the exam app', default=True, db_default=True)
 
     def get_number(self):
         return int(self.name)

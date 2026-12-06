@@ -10,6 +10,7 @@ from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
@@ -57,6 +58,20 @@ def _manager_allowed(user, job=None):
 
 def _is_exam_job(job):
     return getattr(job, "target_test_type", "") == Test.TYPE_EXAM
+
+
+EXAM_TOOL_FIELDS = (("exam_calculator", "calculator"), ("exam_reference_sheet", "reference"))
+
+
+def _exam_tools_from(post):
+    """V135: {"calculator": bool, "reference": bool} from the Yes/No questions, None while one is unanswered."""
+    tools = {}
+    for field, key in EXAM_TOOL_FIELDS:
+        value = (post.get(field) or "").strip().lower()
+        if value not in {"yes", "no"}:
+            return None
+        tools[key] = value == "yes"
+    return tools
 
 
 def _import_allowed(user):
@@ -340,6 +355,27 @@ def managed_test_edit(request, test_name):
         "english_count": len(english),
         "math_count": len(math),
     })
+
+
+@login_required(login_url="/login/")
+@require_POST
+def managed_test_exam_tools(request, test_name):
+    """V135: the Desmos calculator and the reference sheet of an exam variant in the MakonBook Exam app."""
+    test = get_object_or_404(Test, pk=test_name, test_type=Test.TYPE_EXAM)
+    if not can_run_exams(request.user):
+        return HttpResponseForbidden("Exam variants belong to the exam coordinator.")
+    tools = _exam_tools_from(request.POST)
+    if tools is None:
+        messages.error(request, "Choose Yes or No for both tools.")
+    else:
+        Test.objects.filter(pk=test.pk).update(exam_calculator=tools["calculator"], exam_reference_sheet=tools["reference"])
+        messages.success(request, "Exam app tools saved. They apply to students who start the exam from now on.")
+    back = request.POST.get("next") or ""
+    if url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(back)
+    if _manager_allowed(request.user):
+        return redirect(f"{reverse('manager_managed_test_edit_root', args=[test.pk])}#exam-tools")
+    return redirect("manager_exams_root")
 
 
 @login_required(login_url="/login/")
@@ -756,6 +792,8 @@ def test_import_detail(request, job_id):
         ),
         "can_manage": _manager_allowed(request.user, job),
         "can_publish": _manager_allowed(request.user, job) and job.status == TestImportJob.STATUS_READY_TO_PUBLISH and not job.has_blocking_errors,
+        "asks_exam_tools": _is_exam_job(job) and any(q.section == "math" for q in questions),  # V135
+        "exam_variant": job.published_test if (job.published_test and job.published_test.test_type == Test.TYPE_EXAM) else None,
     })
 
 
@@ -1082,8 +1120,15 @@ def test_import_publish(request, job_id):
     job = get_object_or_404(TestImportJob, pk=job_id)
     if not _manager_allowed(request.user, job):
         return HttpResponseForbidden("Manager access required.")
+    exam_tools = None
+    if _is_exam_job(job) and job.questions.filter(section="math").exists():
+        # V135: the coordinator decides what the exam app gives in the Math part.
+        exam_tools = _exam_tools_from(request.POST)
+        if exam_tools is None:
+            messages.error(request, "Answer both questions about the exam app: the Desmos calculator and the reference sheet.")
+            return redirect(f"{reverse('manager_test_import_detail_root', args=[job.pk])}#exam-tools")
     try:
-        test = publish_import_job(job.pk, published_by=request.user)
+        test = publish_import_job(job.pk, published_by=request.user, exam_tools=exam_tools)
         messages.success(request, f"{test.name} is published and visible according to existing access rules.")
     except Exception as exc:
         messages.error(request, f"Could not publish: {exc}")

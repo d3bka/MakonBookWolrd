@@ -2,34 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://www.desmos.com; style-src 'self' 'unsafe-inline' https://www.desmos.com; img-src 'self' https: data: blob:; font-src 'self' data: https://www.desmos.com; connect-src https://www.desmos.com; worker-src 'self' blob:; media-src data:">
   <title>MakonBook Exam</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- ============================================================ sign in -->
   <main id="screen-login" class="screen center">
     <section class="card narrow">
-      <div class="brand">MakonBook <span>Exam</span></div>
+      <div class="brand"><span class="logo">M</span>MakonBook <em>Exam</em></div>
       <h1>Sign in</h1>
       <p class="muted">Use your MakonBook login and password.</p>
       <form id="login-form" autocomplete="off">
         <label>Login, e-mail or phone<input id="login-user" required autofocus></label>
         <label>Password<input id="login-pass" type="password" required></label>
-        <button class="primary" type="submit">Sign in</button>
+        <button class="btn primary wide" type="submit">Sign in</button>
         <p class="error" id="login-error" hidden></p>
       </form>
       <p class="tiny muted" id="app-version"></p>
     </section>
   </main>
 
+  <!-- ============================================================ the student's exams -->
   <main id="screen-sessions" class="screen center" hidden>
     <section class="card">
-      <div class="row between"><div class="brand">MakonBook <span>Exam</span></div><span class="muted" id="who"></span></div>
+      <div class="row between"><div class="brand"><span class="logo">M</span>MakonBook <em>Exam</em></div><span class="muted" id="who"></span></div>
       <h1>Your exam</h1>
       <p class="muted">Wait until the exam coordinator opens the session and shows the room code.</p>
       <div id="session-list"></div>
-      <button id="refresh" class="ghost">Check again</button>
+      <button id="refresh" class="btn ghost">Check again</button>
       <p class="error" id="sessions-error" hidden></p>
     </section>
   </main>
@@ -38,44 +40,180 @@
     <section class="card narrow">
       <h1>This computer is not ready</h1>
       <ul id="problems"></ul>
-      <button id="recheck" class="primary">Check again</button>
-      <button id="back-to-sessions" class="ghost">Back</button>
+      <button id="recheck" class="btn primary">Check again</button>
+      <button id="back-to-sessions" class="btn ghost">Back</button>
     </section>
   </main>
 
-  <main id="screen-exam" class="screen" hidden>
-    <header class="exam-head">
-      <div><strong id="exam-title"></strong><span class="muted" id="exam-progress"></span></div>
-      <div class="row">
-        <span id="net" class="pill ok">Saved</span>
-        <span id="timer" class="timer">--:--</span>
-        <button id="finish" class="danger">Finish</button>
+  <!-- ============================================================ the exam -->
+  <main id="screen-exam" class="screen exam" hidden>
+    <header class="xh">
+      <div class="xh-start">
+        <h2 id="exam-title" class="xh-title"></h2>
+        <button id="directions-btn" class="link" aria-expanded="false">Directions <span class="chev">▾</span></button>
+      </div>
+      <div class="xh-clock">
+        <span id="timer" class="timer" role="timer" aria-label="Time remaining">--:--</span>
+        <button id="timer-toggle" class="mini">Hide</button>
+      </div>
+      <div class="xh-tools">
+        <button id="tool-highlight" class="tool" aria-pressed="false" title="Highlight text in the question">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span>Highlight</span>
+        </button>
+        <button id="tool-calc" class="tool" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg><span>Calculator</span>
+        </button>
+        <button id="tool-ref" class="tool" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Reference</span>
+        </button>
+        <button id="tool-text" class="tool" aria-expanded="false" title="Text size and font">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8 5l5 14M4.7 14.5h6.6M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg><span>Text</span>
+        </button>
       </div>
     </header>
-    <div id="warning" class="warning" hidden></div>
-    <div class="exam-body">
-      <nav id="nav" class="nav" aria-label="Questions"></nav>
-      <article class="question">
-        <div id="q-passage" class="passage"></div>
-        <img id="q-image" alt="" hidden>
-        <div id="q-text" class="q-text"></div>
-        <div id="q-choices" class="choices"></div>
-        <label id="q-written" class="written" hidden>Your answer<input id="q-input" maxlength="12" autocomplete="off"></label>
-        <div class="row between steps">
-          <button id="prev" class="ghost">← Back</button>
-          <span class="muted" id="q-number"></span>
-          <button id="next" class="primary">Next →</button>
+    <div class="xh-stripe" aria-hidden="true"></div>
+    <div id="warning" class="warning" role="alert" hidden></div>
+
+    <div class="xmain">
+    <!-- Desmos calculator: a pane docked on the left, as in Bluebook; its right edge resizes it -->
+    <aside id="calc" class="calc-dock" aria-label="Calculator" hidden>
+      <div class="calc-head">
+        <strong>Calculator</strong><span class="grow"></span>
+        <button id="calc-size" class="icon-btn" aria-label="Expand the calculator" title="Expand">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ex" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/><path class="co" d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+        </button>
+        <button class="icon-btn" data-close-tool="calc" aria-label="Close the calculator" title="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="calc-body" class="calc-body"><p class="calc-note">Loading the calculator…</p></div>
+      <div id="calc-grip" class="calc-grip" role="separator" aria-orientation="vertical" aria-label="Resize the calculator" tabindex="0"><span></span></div>
+    </aside>
+
+    <div id="x-body" class="xbody">
+      <section id="pane-left" class="pane pane-left">
+        <div class="pane-inner hl-zone" id="q-passage"></div>
+        <div class="pane-inner"><img id="q-image" alt="" hidden></div>
+      </section>
+      <div id="divider" class="divider" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to resize"><span></span></div>
+      <section id="pane-right" class="pane pane-right">
+        <div class="pane-inner">
+          <div class="qbar">
+            <span id="q-badge" class="qbadge">1</span>
+            <button id="mark" class="mark" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              <span>Mark for Review</span>
+            </button>
+            <span class="grow"></span>
+            <button id="elim" class="elim" aria-pressed="false" title="Cross out answer choices"><s>ABC</s></button>
+          </div>
+          <div id="q-inline-passage" class="hl-zone inline-passage" hidden></div>
+          <img id="q-inline-image" class="inline-image" alt="" hidden>
+          <div id="q-text" class="q-text hl-zone"></div>
+          <div id="q-choices" class="choices"></div>
+          <div id="q-written" class="written" hidden>
+            <label for="q-input">Your answer</label>
+            <input id="q-input" maxlength="12" autocomplete="off" spellcheck="false" placeholder="e.g. 2.5 or 5/2">
+            <div class="preview"><span>Answer preview:</span> <b id="q-preview"></b></div>
+            <p class="tiny muted">Type a number or a fraction (5/2). Don't type a mixed number: 3 1/2 is 7/2 or 3.5.</p>
+          </div>
         </div>
-      </article>
+      </section>
     </div>
+
+    <!-- Check your work (after the last question) -->
+    <section id="review" class="review" hidden>
+      <div class="review-inner">
+        <h2>Check your work</h2>
+        <p class="muted">Questions without an answer and questions marked for review are shown here. Choose a question to go back to it. When you are ready, press <b>Finish</b>. After Finish you cannot come back.</p>
+        <div class="review-card">
+          <div class="nav-head"><strong id="review-title"></strong><span class="legend"><i class="lg-cur"></i>Current <i class="lg-empty"></i>Unanswered <i class="lg-mark"></i>For review</span></div>
+          <div id="review-grid" class="qgrid"></div>
+        </div>
+        <button id="finish" class="btn primary">Finish the exam</button>
+      </div>
+    </section>
+    </div>
+
+    <footer class="xf">
+      <div class="xf-start"><strong id="student-name"></strong><span id="net" class="pill ok">Saved</span></div>
+      <button id="nav-toggle" class="nav-toggle" aria-expanded="false"><span id="q-number">Question 1 of 1</span> <span class="chev">▴</span></button>
+      <div class="xf-end">
+        <button id="prev" class="btn outline">Back</button>
+        <button id="next" class="btn primary">Next</button>
+      </div>
+    </footer>
+
+    <!-- question navigator -->
+    <div id="nav-pop" class="pop nav-pop" hidden>
+      <div class="nav-head"><strong id="nav-title"></strong><button class="x" data-close="nav-pop" aria-label="Close">×</button></div>
+      <div class="legend"><i class="lg-cur"></i>Current <i class="lg-empty"></i>Unanswered <i class="lg-mark"></i>For review</div>
+      <div id="nav" class="qgrid"></div>
+      <button id="go-review" class="btn outline">Go to review page</button>
+    </div>
+
+    <!-- directions -->
+    <div id="dir-pop" class="pop dir-pop" hidden>
+      <div class="nav-head"><strong>Directions</strong><button class="x" data-close="dir-pop" aria-label="Close">×</button></div>
+      <div id="dir-text"></div>
+      <button class="btn primary" data-close="dir-pop">Close</button>
+    </div>
+
+    <!-- text size, font, line reader -->
+    <div id="text-pop" class="pop text-pop" hidden>
+      <div class="nav-head"><strong>Text</strong><button class="x" data-close="text-pop" aria-label="Close">×</button></div>
+      <p class="label">Text size <span class="tiny muted">(Ctrl + / Ctrl −)</span></p>
+      <div class="seg" id="size-seg">
+        <button data-size="0" style="font-size:12px">A</button><button data-size="1" style="font-size:14px">A</button><button data-size="2" style="font-size:16px">A</button><button data-size="3" style="font-size:19px">A</button><button data-size="4" style="font-size:22px">A</button>
+      </div>
+      <p class="label">Font</p>
+      <div class="seg" id="font-seg">
+        <button data-font="sans">Sans</button><button data-font="serif" style="font-family:Georgia,serif">Serif</button>
+      </div>
+      <p class="label">Line spacing</p>
+      <div class="seg" id="line-seg">
+        <button data-line="normal">Normal</button><button data-line="wide">Wide</button>
+      </div>
+      <label class="switch"><input type="checkbox" id="line-reader"> Line reader <span class="tiny muted">(a strip that follows the mouse)</span></label>
+    </div>
+
+    <!-- reference sheet -->
+    <div id="ref" class="float ref" hidden>
+      <div class="float-head" data-drag="ref"><strong>Reference sheet</strong><span class="grow"></span><button class="x" data-close-tool="ref" aria-label="Close">×</button></div>
+      <div class="ref-body">
+        <div class="ref-grid">
+          <figure><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35"/><circle cx="50" cy="50" r="2" class="dot"/><line x1="50" y1="50" x2="85" y2="50"/><text x="66" y="45">r</text></svg><figcaption>A = πr²<br>C = 2πr</figcaption></figure>
+          <figure><svg viewBox="0 0 100 100"><rect x="20" y="35" width="60" height="35"/><text x="48" y="29">ℓ</text><text x="85" y="57">w</text></svg><figcaption>A = ℓw</figcaption></figure>
+          <figure><svg viewBox="0 0 100 100"><polygon points="20,70 80,70 45,25"/><line x1="45" y1="25" x2="45" y2="70" class="dash"/><rect x="45" y="65" width="5" height="5" class="thin"/><text x="50" y="52">h</text><text x="48" y="86">b</text></svg><figcaption>A = ½bh</figcaption></figure>
+          <figure><svg viewBox="0 0 100 100"><polygon points="25,70 85,70 25,30"/><rect x="25" y="65" width="5" height="5" class="thin"/><text x="13" y="54">b</text><text x="53" y="86">a</text><text x="57" y="45">c</text></svg><figcaption>c² = a² + b²</figcaption></figure>
+          <figure class="wide"><div class="special">
+            <svg viewBox="0 0 240 170" style="width:150px"><polygon points="20,130 193,130 193,30"/><polyline points="183,130 183,120 193,120" class="thin"/><text x="100" y="160">x√3</text><text x="203" y="85">x</text><text x="82" y="68">2x</text><text x="158" y="62" class="deg">60°</text><text x="55" y="123" class="deg">30°</text></svg>
+            <svg viewBox="0 0 180 170" style="width:110px"><polygon points="30,130 130,130 30,30"/><polyline points="30,118 42,118 42,130" class="thin"/><text x="75" y="160">s</text><text x="6" y="85">s</text><text x="92" y="68">s√2</text><text x="84" y="123" class="deg">45°</text><text x="37" y="75" class="deg">45°</text></svg>
+          </div><figcaption>Special right triangles</figcaption></figure>
+          <figure><svg viewBox="0 0 120 100"><polygon points="25,65 75,65 75,40 25,40"/><polygon points="25,40 75,40 95,25 45,25"/><polygon points="75,65 95,50 95,25 75,40"/><text x="48" y="80">ℓ</text><text x="88" y="70">w</text><text x="100" y="45">h</text></svg><figcaption>V = ℓwh</figcaption></figure>
+          <figure><svg viewBox="0 0 100 100"><ellipse cx="50" cy="30" rx="30" ry="10"/><circle cx="50" cy="30" r="2" class="dot"/><line x1="50" y1="30" x2="80" y2="30"/><text x="63" y="25">r</text><path d="M 20,30 L 20,70 A 30,10 0 0,0 80,70 L 80,30"/><text x="85" y="55">h</text></svg><figcaption>V = πr²h</figcaption></figure>
+          <figure><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30"/><path d="M 20,50 A 30,10 0 0,1 80,50" class="dash"/><path d="M 20,50 A 30,10 0 0,0 80,50"/><circle cx="50" cy="50" r="2" class="dot"/><line x1="50" y1="50" x2="80" y2="50" class="dash"/><text x="63" y="45">r</text></svg><figcaption>V = ⁴⁄₃πr³</figcaption></figure>
+          <figure><svg viewBox="0 0 100 100"><path d="M 20,70 A 30,10 0 0,1 80,70" class="dash"/><path d="M 20,70 A 30,10 0 0,0 80,70"/><line x1="20" y1="70" x2="50" y2="20"/><line x1="80" y1="70" x2="50" y2="20"/><line x1="50" y1="20" x2="50" y2="70" class="dash"/><circle cx="50" cy="70" r="2" class="dot"/><line x1="50" y1="70" x2="80" y2="70" class="dash"/><rect x="50" y="65" width="5" height="5" class="thin"/><text x="63" y="65">r</text><text x="40" y="50">h</text></svg><figcaption>V = ⅓πr²h</figcaption></figure>
+          <figure><svg viewBox="0 0 110 100"><polygon points="20,75 70,75 90,60"/><polyline points="20,75 40,60 90,60" class="dash"/><line x1="20" y1="75" x2="55" y2="25"/><line x1="70" y1="75" x2="55" y2="25"/><line x1="90" y1="60" x2="55" y2="25"/><line x1="40" y1="60" x2="55" y2="25" class="dash"/><line x1="55" y1="25" x2="55" y2="67.5" class="dash"/><rect x="55" y="62.5" width="4" height="4" class="thin"/><text x="46" y="50">h</text><text x="43" y="88">ℓ</text><text x="85" y="75">w</text></svg><figcaption>V = ⅓ℓwh</figcaption></figure>
+        </div>
+        <div class="ref-notes">
+          <p>The number of degrees of arc in a circle is 360.</p>
+          <p>The number of radians of arc in a circle is 2π.</p>
+          <p>The sum of the measures in degrees of the angles of a triangle is 180.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="line-band" class="line-band" hidden></div>
     <div id="watermark" class="watermark" aria-hidden="true"></div>
   </main>
 
   <main id="screen-done" class="screen center" hidden>
     <section class="card narrow">
+      <div class="done-icon" aria-hidden="true">✓</div>
       <h1 id="done-title">Done</h1>
       <p class="muted" id="done-text">Your answers are saved. The results appear in MakonBook once they are published.</p>
-      <button id="done-back" class="ghost">Back to exams</button>
+      <button id="done-back" class="btn ghost">Back to exams</button>
     </section>
   </main>
 

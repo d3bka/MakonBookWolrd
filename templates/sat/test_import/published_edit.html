@@ -19,6 +19,16 @@
         </form>
       </section>
 
+      {% if test.test_type == 'exam' and math_count %}
+      <section class="tic-card" id="exam-tools">
+        <div class="tic-card-head"><div><span class="tic-kicker">MakonBook Exam app</span><h2>Tools in the Math part</h2><p>A change applies to students who start the exam after it.</p></div></div>
+        <form method="post" action="{% url 'manager_managed_test_exam_tools_root' test.pk %}">{% csrf_token %}
+          {% include 'sat/test_import/_exam_tools_fields.html' with calculator=test.exam_calculator reference=test.exam_reference_sheet %}
+          <button class="tic-btn primary" type="submit"><i class="bi bi-save2"></i> Save tools</button>
+        </form>
+      </section>
+      {% endif %}
+
       {% for label, questions, section in question_groups %}
       <section class="tic-card tic-module">
         <div class="tic-card-head"><div><span class="tic-kicker">Published questions</span><h2>{{ label }}</h2></div><span>{{ questions|length }} questions</span></div>

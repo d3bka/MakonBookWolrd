@@ -14,6 +14,34 @@ The app students write Mid-term and Final exams in. The server side lives in
    **Close the session** stops everyone. Otherwise the session closes by itself 10 minutes after the time:
    who wrote is checked by the key, who never joined is absent. The coordinator publishes the results.
 
+## The exam screen (0.2.0)
+
+Light only, laid out like the digital SAT, in MakonBook colours:
+
+- Reading and Writing: the passage on the left, the question on the right; the divider can be dragged.
+  Math: one centred column (a figure sits above the question).
+- Header: the section and its **Directions**, the clock (**Hide** / **Show**; it comes back by itself at
+  5 minutes), and the tools: **Highlight**, **Calculator**, **Reference**, **Text**.
+- **Highlight**: select words in the passage or the question; click a highlight to remove it.
+- **Text**: five text sizes (also Ctrl + / Ctrl − / Ctrl 0), Sans or Serif, normal or wide line spacing,
+  and a **Line reader** (a strip that follows the mouse). Kept on this computer.
+- Each question: **Mark for Review** and **ABC** (cross out choices; **Undo** brings one back). An answer
+  box shows an **Answer preview** (5/2 as a fraction).
+- Footer: the student's name, whether the answers are saved, **Question N of M** (the question map:
+  answered, unanswered, marked), **Back** / **Next**. After the last question comes **Check your work**,
+  where the student presses **Finish the exam**.
+- **Calculator** (Desmos) and **Reference** (the SAT formula sheet) appear only in a Math session, and only
+  when the exam variant allows them. The coordinator answers two Yes/No questions when publishing the
+  variant (Import center) and can change them on the variant's import page or in the session room.
+  The calculator is Desmos set up as in Bluebook (which is Desmos too): a pane docked on the left of the
+  question (drag its edge to resize, **Expand** / **Collapse**), graphs, tables, sliders, the keypad and
+  degree/radian settings, without images, folders, notes or links. The student's work stays for the whole
+  exam (closing the pane or restarting the app keeps it). Desmos is loaded from desmos.com when the exam
+  starts (needs the internet) with `DESMOS_API_KEY`; without the key Desmos shows a "trial key" note.
+
+Marks, crossed-out choices and highlights stay on the computer until the exam ends; answers go to the
+server as before.
+
 ## What the app does against cheating
 
 - Full screen (kiosk), always on top, no menu, cannot be closed during the exam.
@@ -40,7 +68,7 @@ npm run dist:win     # Windows installer in dist/
 ```
 
 GitHub Actions (`.github/workflows/desktop.yml`) runs the tests on every change in `desktop/`.
-A manual run builds the installer as an artifact; a tag `desktop-v0.1.0` also attaches it to a release,
+A manual run builds the installer as an artifact; a tag `desktop-v0.2.0` also attaches it to a release,
 which is what students download (`MAKONBOOK_EXAM_APP_URL`, default the latest release page).
 
 The installer is not code-signed yet, so Windows SmartScreen shows “Unknown publisher → Run anyway”.

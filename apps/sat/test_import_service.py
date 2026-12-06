@@ -1648,7 +1648,8 @@ def _process_legacy_import_job(job_id: int, *, run_audit=False, progress_callbac
         raise
 
 
-def publish_import_job(job_id: int, *, published_by=None):
+def publish_import_job(job_id: int, *, published_by=None, exam_tools=None):
+    """exam_tools (V135): {"calculator": bool, "reference": bool} for an exam variant's Math part."""
     with transaction.atomic():
         job = TestImportJob.objects.select_for_update().get(pk=job_id)
         job.refresh_review_status(save=False)
@@ -1665,7 +1666,11 @@ def publish_import_job(job_id: int, *, published_by=None):
         job.save(update_fields=["status", "updated_at"])
         published_at = timezone.now()
         test_type = job.target_test_type or Test.TYPE_REGULAR
-        test = Test.objects.create(name=job.name, published_at=published_at, test_type=test_type)
+        extra = {}
+        if test_type == Test.TYPE_EXAM and exam_tools:
+            extra = {"exam_calculator": bool(exam_tools.get("calculator")),
+                     "exam_reference_sheet": bool(exam_tools.get("reference"))}
+        test = Test.objects.create(name=job.name, published_at=published_at, test_type=test_type, **extra)
 
         english, math = [], []
         taxonomy = {}

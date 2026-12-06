@@ -145,6 +145,7 @@ urlpatterns = [
     path('manager/tests-import/published/<path:test_name>/questions/<str:section>/<int:question_id>/edit/', sat_test_import_views.managed_test_question_edit, name='manager_managed_test_question_edit_root'),
     path('manager/tests-import/published/<path:test_name>/availability/', sat_test_import_views.managed_test_toggle_availability, name='manager_managed_test_toggle_availability_root'),
     path('manager/tests-import/published/<path:test_name>/edit/', sat_test_import_views.managed_test_edit, name='manager_managed_test_edit_root'),
+    path('manager/tests-import/published/<path:test_name>/exam-tools/', sat_test_import_views.managed_test_exam_tools, name='manager_managed_test_exam_tools_root'),
     path('manager/tests-import/published/<path:test_name>/delete/', sat_test_import_views.managed_test_delete, name='manager_managed_test_delete_root'),
     path('manager/tests-import/notifications/read/', sat_test_import_views.test_import_notifications_read, name='manager_test_import_notifications_read_root'),
     path('manager/tests-import/clear-failed/', sat_test_import_views.test_import_clear_failed, name='manager_test_import_clear_failed_root'),

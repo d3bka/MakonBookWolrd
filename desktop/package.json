@@ -1,7 +1,7 @@
 {
   "name": "makonbook-exam",
   "productName": "MakonBook Exam",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "MakonBook Mid-term and Final exams on a computer",
   "main": "src/main.js",
   "private": true,

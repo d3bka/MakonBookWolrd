@@ -21,7 +21,9 @@
         <button class="tic-btn ghost" type="submit"><i class="bi bi-arrow-repeat"></i> {% if job.questions.exists %}Re-run parser{% else %}Run parser{% endif %}</button>
       </form>
       {% endif %}
-      {% if can_publish %}
+      {% if can_publish and asks_exam_tools %}
+      <a class="tic-btn primary" href="#exam-tools"><i class="bi bi-send-check"></i> Publish</a>
+      {% elif can_publish %}
       <form method="post" action="{% url 'manager_test_import_publish_root' job.id %}" onsubmit="return confirm('Publish {{ job.name|escapejs }} to the live test bank?');">{% csrf_token %}
         <button class="tic-btn primary" type="submit"><i class="bi bi-send-check"></i> Publish</button>
       </form>
@@ -48,6 +50,26 @@
       <div><strong>{{ job.approval_count }}/{{ job.approval_target }}</strong><span>Approvals</span></div>
     </div>
   </section>
+
+  {% if exam_variant and asks_exam_tools and can_manage %}
+  <section class="tic-card" id="exam-tools">
+    <div class="tic-card-head"><div><span class="tic-kicker">Published exam variant</span><h2>Tools in the MakonBook Exam app</h2><p>What students may open during the Math part. A change applies to students who start the exam after it.</p></div></div>
+    <form method="post" action="{% url 'manager_managed_test_exam_tools_root' exam_variant.pk %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}#exam-tools">
+      {% include 'sat/test_import/_exam_tools_fields.html' with calculator=exam_variant.exam_calculator reference=exam_variant.exam_reference_sheet %}
+      <button class="tic-btn primary" type="submit"><i class="bi bi-save2"></i> Save tools</button>
+    </form>
+  </section>
+  {% endif %}
+  {% if can_publish and asks_exam_tools %}
+  <section class="tic-card" id="exam-tools">
+    <div class="tic-card-head"><div><span class="tic-kicker">Before publishing</span><h2>Tools in the MakonBook Exam app</h2><p>What students may open during the Math part of this exam. You can change it later here or in a session's room.</p></div></div>
+    <form method="post" action="{% url 'manager_test_import_publish_root' job.id %}" onsubmit="return confirm('Publish {{ job.name|escapejs }} as an exam variant?');">{% csrf_token %}
+      {% include 'sat/test_import/_exam_tools_fields.html' with calculator=None reference=None %}
+      <button class="tic-btn primary" type="submit"><i class="bi bi-send-check"></i> Publish</button>
+    </form>
+  </section>
+  {% endif %}
 
   {% if job.status == 'processing' %}
   <div class="tic-alert warning"><strong>Local parser is running.</strong> Another request is currently parsing this staging import. Wait for it to finish before editing or reviewing.</div>
