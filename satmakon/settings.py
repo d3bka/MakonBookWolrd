@@ -838,7 +838,9 @@ CELERY_BEAT_SCHEDULE["makon-hollihop-sat-history"] = {
 }
 
 # V129: real SAT results from the private Telegram results chat (the bot must be its admin).
-SAT_RESULTS_TELEGRAM_CHAT_ID = env_str("SAT_RESULTS_TELEGRAM_CHAT_ID", "")
+# V134: the link of the topic with the score reports (right-click the topic → Copy link),
+# e.g. https://t.me/c/1987654321/5 — it names both the group and the topic.
+SAT_RESULTS_TELEGRAM_TOPIC_ID = env_str("SAT_RESULTS_TELEGRAM_TOPIC_ID", "")
 SAT_RESULTS_DEEPSEEK_MODEL = env_str("SAT_RESULTS_DEEPSEEK_MODEL", "deepseek-flash")
 # After the Hollihop history (04:40): incomplete results are checked again.
 CELERY_BEAT_SCHEDULE["makon-sat-results-refresh"] = {

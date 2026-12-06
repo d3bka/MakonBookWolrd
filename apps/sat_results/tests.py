@@ -540,3 +540,38 @@ class PdfReportTests(TestCase):
                 counts = run_import(folder)
         self.assertEqual((counts["photos"], counts["new"], counts["other"]), (1, 1, 1))
         self.assertTrue(SatResultPost.objects.get(message_id=21).image.name.endswith(".png"))
+
+
+class ResultsTopicTests(TestCase):
+    def test_the_topic_link_names_the_group_and_the_topic(self):
+        from apps.telegram_bot.sat_results_chat import results_topic
+
+        for value, expected in [
+            ("https://t.me/c/1987654321/5", (-1001987654321, 5)),
+            ("t.me/c/1987654321/5/120", (-1001987654321, 5)),  # a message link inside the topic
+            ("-1001987654321/7", (-1001987654321, 7)),
+            ("", None), ("-1001987654321", None), ("https://t.me/somegroup/5", None),
+        ]:
+            with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID=value):
+                self.assertEqual(results_topic(), expected, value)
+
+    def test_only_the_chosen_topic_counts(self):
+        from types import SimpleNamespace
+
+        from apps.telegram_bot.sat_results_chat import message_topic
+
+        self.assertEqual(message_topic(SimpleNamespace(is_topic_message=True, message_thread_id=5)), 5)
+        self.assertEqual(message_topic(SimpleNamespace(is_topic_message=None, message_thread_id=None)), 1)  # General
+        self.assertEqual(message_topic(SimpleNamespace(is_topic_message=False, message_thread_id=88)), 1)  # a reply thread
+
+    def test_nothing_is_connected_without_the_setting(self):
+        from aiogram import Dispatcher
+
+        from apps.telegram_bot.sat_results_chat import register
+
+        with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID=""):
+            self.assertFalse(register(Dispatcher()))
+        with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID="https://t.me/c/1987654321/5"):
+            dp = Dispatcher()
+            self.assertTrue(register(dp))
+            self.assertEqual(len(dp.message.handlers), 1)

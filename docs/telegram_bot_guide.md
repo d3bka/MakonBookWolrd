@@ -5,8 +5,8 @@
 The MakonBook Telegram Bot is now **running successfully** and ready to create bulk users!
 
 ### 🔧 **Bot Information**
-- **Bot Username**: `@makonbook_bot`
-- **Bot ID**: `8212951087`
+- **Bot Username**: `@MakonBookAdminBot` (since 06.12.2026; the old `@makonbook_bot` is not ours and is off)
+- **Token**: `TELEGRAM_BOT_TOKEN` in the server `.env`
 - **Status**: ✅ Active and polling
 - **Location**: Running on server at `/home/satmakon/makonbook/`
 
@@ -21,7 +21,7 @@ The following Telegram user IDs have **full admin access**:
 
 ### **Step 1: Start the Bot**
 1. Open Telegram
-2. Search for `@makonbook_bot`
+2. Search for `@MakonBookAdminBot`
 3. Send `/start` command
 4. You should see the welcome message with menu buttons
 
