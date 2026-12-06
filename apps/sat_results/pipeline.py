@@ -10,6 +10,7 @@ updates it instead of adding a duplicate.
 """
 from __future__ import annotations
 
+import logging
 from datetime import date
 
 from django.contrib.auth import get_user_model
@@ -26,14 +27,37 @@ from .models import SatResult, SatResultPost
 from .names import best_match, normalized, split_caption_names
 
 SUBJECTS = ("math", "english")
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
 # Receiving
 # ---------------------------------------------------------------------------
+def report_image(data, filename="report.jpg"):
+    """V134: a PDF score report becomes a PNG of its first page (the page with the scores);
+    pictures pass unchanged. Returns (bytes or None when the PDF cannot be opened, filename)."""
+    if not data or b"%PDF-" not in data[:1024]:
+        return data, filename
+    import fitz  # PyMuPDF
+
+    try:
+        with fitz.open(stream=data, filetype="pdf") as document:
+            if document.needs_pass or document.page_count == 0:
+                return None, filename
+            page = document[0]
+            zoom = min(2.0, 2200 / max(page.rect.width, page.rect.height, 1))
+            png = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False).tobytes("png")
+    except Exception:  # noqa: BLE001 - a broken file is skipped, not fatal
+        logger.warning("SAT results: could not open the PDF %s", filename)
+        return None, filename
+    stem = filename.rsplit(".", 1)[0] if "." in filename else filename
+    return png, f"{stem or 'report'}.png"
+
+
 def receive_post(*, chat_id, message_id, image_bytes=None, filename="report.jpg", caption="", posted_at=None,
                  file_unique_id="", source="telegram"):
-    """Store (or update, for an edited message) one photo. Returns (post, needs_processing)."""
+    """Store (or update, for an edited message) one photo or PDF. Returns (post, needs_processing)."""
+    image_bytes, filename = report_image(image_bytes, filename)
     with transaction.atomic():
         post, created = SatResultPost.objects.select_for_update().get_or_create(
             chat_id=chat_id, message_id=message_id,

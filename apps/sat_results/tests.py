@@ -488,3 +488,55 @@ class ImportTests(TestCase):
         with mock.patch("apps.sat_results.pipeline.read_score_report", return_value={"is_score_report": False}):
             process_post(SatResultPost.objects.get(message_id=11))
         self.assertFalse(MakonNotification.objects.filter(user=manager).exists())
+
+
+# ---------------------------------------------------------------------------
+# V134: score reports sent as PDF files
+# ---------------------------------------------------------------------------
+def make_pdf(text="Your Total Score 1350"):
+    import fitz
+
+    with fitz.open() as document:
+        document.new_page().insert_text((72, 72), text)
+        return document.tobytes()
+
+
+class PdfReportTests(TestCase):
+    def test_a_pdf_is_stored_as_a_picture_of_its_first_page(self):
+        post, needs = receive_post(chat_id=-100, message_id=1, image_bytes=make_pdf(), filename="score report.pdf")
+        self.assertTrue(needs)
+        self.assertTrue(post.image.name.endswith(".png"))
+        with post.image.open("rb") as stored:
+            self.assertEqual(stored.read(8), b"\x89PNG\r\n\x1a\n")
+
+    def test_a_broken_pdf_is_ignored(self):
+        post, needs = receive_post(chat_id=-100, message_id=2, image_bytes=b"%PDF-1.7 broken", filename="x.pdf")
+        self.assertFalse(needs)
+        self.assertEqual(post.status, SatResultPost.STATUS_IGNORED)
+
+    def test_the_bot_takes_pdf_documents(self):
+        from types import SimpleNamespace
+
+        from apps.telegram_bot.sat_results_chat import _picture
+
+        pdf = SimpleNamespace(photo=None, document=SimpleNamespace(
+            file_id="f", file_unique_id="u", file_name="report.pdf", mime_type="application/pdf"))
+        self.assertEqual(_picture(pdf), ("f", "u", "report.pdf"))
+        other = SimpleNamespace(photo=None, document=SimpleNamespace(
+            file_id="f", file_unique_id="u", file_name="list.docx", mime_type="application/msword"))
+        self.assertIsNone(_picture(other))
+
+    def test_the_export_imports_pdf_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = make_export(Path(tmp) / "ChatExport", [
+                {"id": 21, "type": "message", "date": "2025-05-01T10:00:00", "file": "files/score.pdf",
+                 "mime_type": "application/pdf", "text": "Bekzod Olimov"},
+                {"id": 22, "type": "message", "date": "2025-05-01T10:01:00", "file": "files/list.docx",
+                 "mime_type": "application/msword", "text": ""},
+            ])
+            (folder / "files").mkdir()
+            (folder / "files" / "score.pdf").write_bytes(make_pdf())
+            with mock.patch.object(process_sat_result_post, "apply_async"):
+                counts = run_import(folder)
+        self.assertEqual((counts["photos"], counts["new"], counts["other"]), (1, 1, 1))
+        self.assertTrue(SatResultPost.objects.get(message_id=21).image.name.endswith(".png"))

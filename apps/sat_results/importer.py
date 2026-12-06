@@ -24,6 +24,7 @@ from .models import SatResultPost
 from .pipeline import receive_post
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+REPORT_TYPES = IMAGE_TYPES | {"application/pdf"}  # V134: score reports sent as PDF files
 _CHANNEL_TYPES = {"private_channel", "public_channel", "private_supergroup", "public_supergroup"}
 
 
@@ -96,7 +97,7 @@ def _posted_at(message):
 def _picture_path(message):
     if message.get("photo"):
         return message["photo"]
-    if message.get("file") and str(message.get("mime_type", "")).lower() in IMAGE_TYPES:
+    if message.get("file") and str(message.get("mime_type", "")).lower() in REPORT_TYPES:
         return message["file"]
     return None
 

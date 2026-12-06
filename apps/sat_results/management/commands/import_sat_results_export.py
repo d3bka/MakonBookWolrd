@@ -7,7 +7,7 @@ from apps.sat_results.importer import ExportError, run_import
 
 
 class Command(BaseCommand):
-    help = "Import SAT score report photos from a Telegram Desktop export (result.json + photos/), once per message."
+    help = "Import SAT score report photos and PDFs from a Telegram Desktop export (result.json + photos/ + files/), once per message."
 
     def add_arguments(self, parser):
         parser.add_argument("path", help="Export folder or ZIP")

@@ -1,7 +1,7 @@
 """V129: the private SAT results chat (a channel or a group) -> MakonBook.
 
 The bot must be an admin of that chat; SAT_RESULTS_TELEGRAM_CHAT_ID in .env names it.
-For every photo (or image file) the bot downloads the picture, stores it once per message and
+For every photo, image file or PDF (V134) the bot downloads the file, stores it once per message and
 queues the reading (apps.sat_results.tasks). An edited post (new caption or picture) is read again.
 Messages in any other chat never reach these handlers.
 """
@@ -26,13 +26,15 @@ def results_chat_id():
 
 
 def _picture(message: types.Message):
-    """(file_id, file_unique_id, filename) of the photo or image document, else None."""
+    """(file_id, file_unique_id, filename) of the photo, image document or PDF, else None."""
     if message.photo:
         best = message.photo[-1]
         return best.file_id, best.file_unique_id, "report.jpg"
     document = message.document
     if document and (document.mime_type or "").startswith("image/"):
         return document.file_id, document.file_unique_id, document.file_name or "report.jpg"
+    if document and ((document.mime_type or "") == "application/pdf" or (document.file_name or "").lower().endswith(".pdf")):
+        return document.file_id, document.file_unique_id, document.file_name or "report.pdf"
     return None
 
 
