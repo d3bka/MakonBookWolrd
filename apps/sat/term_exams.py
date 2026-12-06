@@ -1,4 +1,8 @@
-"""V117: Mid-term / Final exams — sessions, seats and exam test variants."""
+"""V117: Mid-term / Final exams — sessions, seats and exam test variants.
+
+V133: run by the Exam Coordinator (and the platform owner) only. Students write in the MakonBook Exam
+app; nobody types answers. When a session ends it closes by itself: who wrote is checked, who never
+joined is absent. Teachers and managers see only published totals."""
 from __future__ import annotations
 
 from django.contrib.auth.models import User
@@ -101,8 +105,7 @@ def add_retake_students(session, student_ids):
 
 
 @transaction.atomic
-def create_session(exam, *, subject, test, starts_at, duration_minutes, room="", teacher=None, is_retake=False,
-                   mode=ExamSession.MODE_PAPER):
+def create_session(exam, *, subject, test, starts_at, duration_minutes, room="", is_retake=False):
     if subject not in QUESTION_MODELS:
         raise ExamError("Choose Math or Reading and Writing.")
     if test.test_type != Test.TYPE_EXAM:
@@ -122,8 +125,7 @@ def create_session(exam, *, subject, test, starts_at, duration_minutes, room="",
         raise ExamError(f"{test.name} was already used in another exam. Use a new variant.")
     session = ExamSession.objects.create(
         exam=exam, subject=subject, test=test, starts_at=starts_at, duration_minutes=duration_minutes,
-        room=room.strip()[:120], teacher=teacher, is_retake=is_retake,
-        mode=mode if mode in dict(ExamSession.MODE_CHOICES) else ExamSession.MODE_PAPER,
+        room=room.strip()[:120], is_retake=is_retake, mode=ExamSession.MODE_APP,  # V133: always in the app
     )
     fill_main_seats(session)
     return session
@@ -143,12 +145,16 @@ def teacher_classroom_ids(user):
     return list(_teacher_managed_classrooms(user).values_list("pk", flat=True))
 
 
-def sessions_for_teacher(user):
-    class_ids = teacher_classroom_ids(user)
-    return (
-        ExamSession.objects.filter(Q(exam__classrooms__in=class_ids) | Q(teacher=user))
-        .select_related("exam", "test", "teacher").distinct().order_by("-starts_at")
-    )
+def published_results_for(user):
+    """V133: published results a teacher (their classes) or a manager (all) may see: totals only."""
+    from .roles import is_manager, is_platform_admin
+
+    seats = (ExamSeat.objects.filter(session__published_at__isnull=False, status=ExamSeat.STATUS_CHECKED)
+             .select_related("student", "classroom", "session", "session__exam")
+             .order_by("-session__starts_at", "classroom__name", "student__last_name", "student__first_name"))
+    if is_manager(user) or is_platform_admin(user):
+        return seats
+    return seats.filter(classroom_id__in=teacher_classroom_ids(user))
 
 
 def seats_for_student(user):
@@ -173,11 +179,6 @@ def student_result_state(seat, now=None):
     return "waiting"
 
 
-def staff_teachers():
-    return list(User.objects.filter(is_active=True, groups__name="Teacher").distinct()
-                .order_by("first_name", "last_name", "username"))
-
-
 def create_exam(*, kind, academic_year, classrooms, title="", created_by=None):
     if kind not in dict(TermExam.KIND_CHOICES):
         raise ExamError("Choose Mid-term or Final.")
@@ -197,24 +198,19 @@ SCORED_STATUSES = {ExamSeat.STATUS_PENDING, ExamSeat.STATUS_CHECKED}
 
 
 def _is_manager(user):
-    from .roles import is_manager, is_platform_admin
+    """Kept under its old name: who runs exams (V133: the Exam Coordinator and the platform owner)."""
+    from .roles import can_run_exams
 
-    return is_manager(user) or is_platform_admin(user)
+    return can_run_exams(user)
 
 
 def can_open_session(user, session):
-    if _is_manager(user) or session.teacher_id == user.pk:
-        return True
-    class_ids = set(teacher_classroom_ids(user))
-    return session.exam.classrooms.filter(pk__in=class_ids).exists()
+    return _is_manager(user)
 
 
 def seats_for_sheet(user, session):
-    """Managers and the teacher in the room see every seat; a class teacher sees their classes."""
     seats = session.seats.select_related("student", "classroom", "checked_by")
-    if _is_manager(user) or session.teacher_id == user.pk:
-        return list(seats)
-    return list(seats.filter(classroom_id__in=teacher_classroom_ids(user)))
+    return list(seats) if _is_manager(user) else []
 
 
 def normalize_answer(value):
@@ -253,83 +249,66 @@ def apply_score(seat, questions):
 
 
 @transaction.atomic
-def save_sheet(session, user, posted, seats):
-    """Save the answers and statuses the teacher typed for ``seats``.
-
-    ``posted`` is the POST data: ``a_<seat>_<n>`` answers, ``s_<seat>`` status, ``r_<seat>`` reason.
-    Changes to answers already entered, and every status change, go to the journal.
-    Returns {"saved": seats changed, "errors": [messages]}.
-    """
+def set_status(seat, user, status, reason=""):
+    """V133: the coordinator marks a seat (e.g. annulled with a reason) before publication."""
     from .exam_models import ExamAnswerChange
 
-    if session.is_published:
-        raise ExamError("The results are published. Corrections after publication come in the next version.")
-    if timezone.now() < session.starts_at:
-        raise ExamError("The exam has not started yet.")
+    if seat.session.is_published:
+        raise ExamError("The results are published: use “Correct”.")
+    reason = (reason or "").strip()[:300]
+    if status not in dict(ExamSeat.STATUS_CHOICES) or status == ExamSeat.STATUS_MOVED:
+        raise ExamError("Choose a status.")
+    if status in STATUS_NEEDS_REASON and not reason:
+        raise ExamError("Write why the work is annulled.")
+    if status == seat.status and reason == seat.status_reason:
+        return False
+    ExamAnswerChange.objects.create(seat=seat, changed_by=user, field="status", old_value=seat.status,
+                                    new_value=status, reason=reason)
+    seat.status = status
+    seat.status_reason = reason if status in STATUS_NEEDS_REASON else ""
+    if status == ExamSeat.STATUS_CHECKED:
+        seat.checked_at, seat.checked_by = timezone.now(), user
+    else:
+        seat.checked_at = seat.checked_by = None
+    apply_score(seat, questions_for(seat.session.test, seat.session.subject))
+    seat.save()
+    return True
+
+
+def finalize_session(session, now=None):
+    """V133: after the app session is over, nobody types anything: who wrote is checked, who never joined is absent."""
+    now = now or timezone.now()
     questions = questions_for(session.test, session.subject)
-    valid_status = dict(ExamSeat.STATUS_CHOICES)
-    saved, errors, journal = 0, [], []
-    now = timezone.now()
-    for seat in seats:
-        prefix = f"a_{seat.pk}_"
-        if f"s_{seat.pk}" not in posted:
-            continue  # this row was not on the submitted page
-        answers = {str(n): normalize_answer(posted.get(f"{prefix}{n}", "")) for n in range(1, len(questions) + 1)}
-        answers = {k: v for k, v in answers.items() if v}
-        status = posted.get(f"s_{seat.pk}", seat.status)
-        reason = (posted.get(f"r_{seat.pk}", "") or "").strip()[:300]
-        name = seat.student.get_full_name() or seat.student.username
-        if status not in valid_status or status == ExamSeat.STATUS_MOVED:
-            status = seat.status
-        if status in STATUS_NEEDS_REASON and not reason:
-            errors.append(f"{name}: write why the work is annulled.")
-            status = seat.status
-        old_answers = seat.answers or {}
-        answers_changed = answers != old_answers
-        status_changed = status != seat.status or (status in STATUS_NEEDS_REASON and reason != seat.status_reason)
-        if not answers_changed and not status_changed:
-            continue  # nothing typed for this student
-        # A blank paper marked "Checked" counts as entered: every question skipped.
-        if answers_changed and seat.entered_at:
-            for n in sorted(set(old_answers) | set(answers), key=int):
-                if old_answers.get(n, "") != answers.get(n, ""):
-                    journal.append(ExamAnswerChange(seat=seat, changed_by=user, field=n,
-                                                    old_value=old_answers.get(n, ""), new_value=answers.get(n, "")))
-        if status_changed:
-            journal.append(ExamAnswerChange(seat=seat, changed_by=user, field="status", old_value=seat.status,
-                                            new_value=status, reason=reason))
-        seat.answers = answers
-        if not seat.entered_at:
-            seat.entered_at, seat.entered_by = now, user
-        seat.status = status
-        seat.status_reason = reason if status in STATUS_NEEDS_REASON else ""
-        if status == ExamSeat.STATUS_CHECKED:
-            if status_changed or answers_changed:
-                seat.checked_at, seat.checked_by = now, user
+    checked = absent = 0
+    for seat in session.seats.filter(status=ExamSeat.STATUS_PENDING):
+        if seat.app_started_at or seat.entered_at:
+            seat.status, seat.checked_at = ExamSeat.STATUS_CHECKED, now
+            seat.entered_at = seat.entered_at or now
+            checked += 1
         else:
-            seat.checked_at = seat.checked_by = None
+            seat.status = ExamSeat.STATUS_ABSENT
+            absent += 1
         apply_score(seat, questions)
         seat.save()
-        saved += 1
-    ExamAnswerChange.objects.bulk_create(journal)
-    return {"saved": saved, "errors": errors}
+    return {"checked": checked, "absent": absent}
 
 
-@transaction.atomic
-def mark_entered_as_checked(session, user, seats):
-    from .exam_models import ExamAnswerChange
+CLOSE_GRACE_MINUTES = 10
 
-    if session.is_published:
-        raise ExamError("The results are published.")
-    now, count = timezone.now(), 0
-    for seat in seats:
-        if seat.status == ExamSeat.STATUS_PENDING and seat.entered_at:
-            ExamAnswerChange.objects.create(seat=seat, changed_by=user, field="status",
-                                            old_value=seat.status, new_value=ExamSeat.STATUS_CHECKED)
-            seat.status, seat.checked_at, seat.checked_by = ExamSeat.STATUS_CHECKED, now, user
-            seat.save(update_fields=["status", "checked_at", "checked_by", "updated_at"])
-            count += 1
-    return count
+
+def close_due_sessions(now=None):
+    """Celery: sessions whose time is over (plus a grace for answers still on the way) close by themselves."""
+    from datetime import timedelta
+
+    from . import exam_app
+
+    now = now or timezone.now()
+    closed = 0
+    for session in ExamSession.objects.filter(closed_at__isnull=True, published_at__isnull=True).select_related("test"):
+        if now >= session.ends_at + timedelta(minutes=CLOSE_GRACE_MINUTES):
+            exam_app.close_session(session, now=now)
+            closed += 1
+    return closed
 
 
 def sheet_summary(seats):
@@ -339,7 +318,7 @@ def sheet_summary(seats):
     scored = [float(s.percent) for s in seats if s.percent is not None and s.status == ExamSeat.STATUS_CHECKED]
     return {
         "counts": counts,
-        "entered": sum(1 for s in seats if s.entered_at),
+        "entered": sum(1 for s in seats if s.app_started_at or s.answers),  # V133: who actually wrote in the app
         "total": len(seats),
         "average": round(sum(scored) / len(scored), 1) if scored else None,
         "ready": all(s.status != ExamSeat.STATUS_PENDING for s in seats) and bool(seats),
@@ -545,8 +524,10 @@ def create_appeal(seat, reason):
     appeal = ExamAppeal.objects.create(seat=seat, reason=reason)
     name = seat.student.get_full_name() or seat.student.username
     what = f"{seat.session.exam.get_kind_display()} · {seat.session.get_subject_display()}"
-    for teacher in {seat.classroom.teacher, seat.session.teacher} - {None}:
-        _notify(teacher, f"Re-check requested: {name}", f"{what}: {reason[:200]}", reverse("teacher_exam_appeals_root"))
+    from .roles import EXAM_COORDINATOR_GROUP
+
+    for coordinator in User.objects.filter(groups__name=EXAM_COORDINATOR_GROUP, is_active=True).distinct():
+        _notify(coordinator, f"Re-check requested: {name}", f"{what}: {reason[:200]}", reverse("teacher_exam_appeals_root"))
     return appeal
 
 
@@ -555,9 +536,7 @@ def appeals_for(user):
 
     qs = ExamAppeal.objects.select_related("seat", "seat__student", "seat__classroom", "seat__session",
                                            "seat__session__exam", "resolved_by")
-    if _is_manager(user):
-        return qs
-    return qs.filter(Q(seat__classroom_id__in=teacher_classroom_ids(user)) | Q(seat__session__teacher=user)).distinct()
+    return qs if _is_manager(user) else qs.none()
 
 
 def resolve_appeal(appeal, user, *, accepted, response):

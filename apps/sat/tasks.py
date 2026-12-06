@@ -86,6 +86,14 @@ def publish_due_exam_sessions():
     return {"published": publish_due()}
 
 
+@shared_task(name="apps.sat.tasks.close_due_exam_sessions")
+def close_due_exam_sessions():
+    """V133: Mid/Final sessions close by themselves when the time is over; seats are checked or absent."""
+    from .term_exams import close_due_sessions
+
+    return {"closed": close_due_sessions()}
+
+
 @shared_task(name="apps.sat.tasks.send_exam_reminders")
 def send_exam_reminders():
     """V120: Mid/Final reminders the day before and an hour before (cabinet and e-mail)."""

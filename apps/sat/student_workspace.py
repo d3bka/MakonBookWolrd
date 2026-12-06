@@ -13,6 +13,7 @@ from .roles import (
     ADMIN_GROUP,
     MANAGER_GROUP,
     SUPPORT_TEACHER_GROUP,
+    EXAM_COORDINATOR_GROUP,
     TEACHER_GROUP,
 )
 
@@ -46,6 +47,7 @@ def should_use_student_workspace(user):
         MANAGER_GROUP.casefold(),
         TEACHER_GROUP.casefold(),
         SUPPORT_TEACHER_GROUP.casefold(),
+        EXAM_COORDINATOR_GROUP.casefold(),  # V133
     }
     return not bool(role_names & staff_roles)
 

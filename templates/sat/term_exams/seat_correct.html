@@ -27,7 +27,7 @@ html[data-theme] .mb50-shell .cr119-grid input{text-align:center;font-weight:800
     <div class="cr119-grid">{% for number, given, right, ok in marks %}<label class="{% if given %}{% if ok %}ok{% else %}no{% endif %}{% endif %}">Q{{ number }} · key {{ right|truncatechars:6 }}<input name="a_{{ number }}" value="{{ given }}" maxlength="12" autocomplete="off"></label>{% endfor %}</div>
     <div class="ex117-form">
       <label>Status<select name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if value == seat.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-      <label class="wide">Reason (required)<input name="reason" maxlength="300" required placeholder="e.g. Answer 12 was typed wrong from the paper; appeal of 28.11"></label>
+      <label class="wide">Reason (required)<input name="reason" maxlength="300" required placeholder="e.g. Question 12 has two right answers; appeal of 28.11"></label>
       <div><button class="ex117-btn primary"><i class="bi bi-check2"></i> Save the correction</button></div>
     </div>
   </form>

@@ -1,29 +1,36 @@
 {% extends 'sat/staff_workspace.html' %}
-{% block page_title %}Mid/Final exams | MakonBook{% endblock %}
+{% block page_title %}Exam results | MakonBook{% endblock %}
 {% block staff_workspace_style %}{% include 'sat/term_exams/_staff_style.html' %}{% endblock staff_workspace_style %}
 {% block content %}
 <div class="ex117">
   <header>
-    <span class="ex117-kicker"><i class="bi bi-journal-check"></i> Your classes</span>
-    <h1>Mid-term and Final exams</h1>
-    <p class="ex117-sub">Exam sessions of your classes and the sessions where you are the teacher in the room. After the exam you enter the paper answers here and check every student; the manager publishes the results.</p>
-    <a class="ex117-btn" style="margin-top:10px" href="{% url 'teacher_exam_appeals_root' %}"><i class="bi bi-chat-left-text"></i> Re-check requests{% if open_appeals %} <span class="ex117-tag warn">{{ open_appeals }}</span>{% endif %}</a>
+    <span class="ex117-kicker"><i class="bi bi-journal-check"></i> Mid-term and Final</span>
+    <h1>Exam results</h1>
+    <p class="ex117-sub">Published results{% if staff_workspace_mode == 'manager' %} of every class{% else %} of your classes{% endif %}. The exam coordinator runs the exams; the questions and the answer key stay with them.</p>
   </header>
+
+  {% if exams|length > 1 %}
+  <form method="get" class="ex117-row">
+    <label class="ex117-muted" for="ex133-exam">Exam</label>
+    <select id="ex133-exam" name="exam" onchange="this.form.submit()"><option value="">All exams</option>{% for e in exams %}<option value="{{ e.pk }}"{% if e.pk == exam_filter %} selected{% endif %}>{{ e.display_title }}</option>{% endfor %}</select>
+  </form>
+  {% endif %}
+
   <section class="ex117-panel">
-    {% if session_rows %}
+    {% if seats %}
     <div class="ex117-scroll"><table class="ex117-table">
-      <thead><tr><th>Exam</th><th>Subject</th><th>When and where</th><th>Students</th><th>Status</th><th></th></tr></thead>
-      <tbody>{% for r in session_rows %}{% with s=r.session %}<tr>
-        <td><strong>{{ s.exam.display_title }}</strong></td>
-        <td>{{ s.get_subject_display }}{% if s.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}</td>
-        <td>{{ s.starts_at|date:"D d.m.Y H:i" }} · {{ s.duration_minutes }} min<br><small class="ex117-muted">{{ s.room|default:"Room not set" }}{% if s.teacher %} · {{ s.teacher.get_full_name|default:s.teacher.username }}{% endif %}</small></td>
-        <td>{{ r.total }}<br><small class="ex117-muted">{{ r.entered }} entered · {{ r.pending }} not checked</small></td>
-        <td>{% if s.is_published %}<span class="ex117-tag ok">Published</span>{% elif s.starts_at > now %}<span class="ex117-tag">Upcoming</span>{% else %}<span class="ex117-tag warn">Answers to enter</span>{% endif %}</td>
-        <td>{% if s.starts_at <= now %}<a class="ex117-btn small primary" href="{% url 'teacher_exam_sheet_root' s.pk %}"><i class="bi bi-pencil-square"></i> {% if s.is_published %}Open{% else %}Answer sheet{% endif %}</a>{% endif %}</td>
-      </tr>{% endwith %}{% endfor %}</tbody>
+      <thead><tr><th>Student</th><th>Class</th><th>Exam</th><th>Subject</th><th>Score</th><th>SAT scale</th></tr></thead>
+      <tbody>{% for seat in seats %}<tr>
+        <td><strong>{{ seat.student.get_full_name|default:seat.student.username }}</strong></td>
+        <td>{{ seat.classroom.name }}</td>
+        <td>{{ seat.session.exam.display_title }}</td>
+        <td>{{ seat.session.get_subject_display }}{% if seat.session.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}</td>
+        <td><strong>{{ seat.percent|floatformat:0 }}%</strong> <small class="ex117-muted">{{ seat.correct }}/{{ seat.total }}</small></td>
+        <td>~{{ seat.sat_score|default:"—" }}</td>
+      </tr>{% endfor %}</tbody>
     </table></div>
     {% else %}
-    <div class="ex117-empty"><h2>No exams yet</h2><p class="ex117-muted">When the manager plans a Mid-term or Final for your classes, it appears here.</p></div>
+    <div class="ex117-empty"><h2>No results yet</h2><p class="ex117-muted">Results appear here once the exam coordinator publishes them.</p></div>
     {% endif %}
   </section>
 </div>

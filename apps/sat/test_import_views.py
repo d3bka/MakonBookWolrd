@@ -28,7 +28,7 @@ from .test_import_service import (
 )
 from .question_audit import ai_audit_required
 from .rich_text import FORMAT_MAKON, render_makon_text
-from .roles import is_support_teacher
+from .roles import can_run_exams, is_support_teacher
 from .test_import_rate_limit import check_test_import_submit_limit
 from .test_management_service import (
     delete_published_test,
@@ -39,7 +39,11 @@ from .test_management_service import (
 from .test_import_cleanup import delete_import_job
 
 
-def _manager_allowed(user):
+def _manager_allowed(user, job=None):
+    """Managers and admins run the Import center. V133: an exam variant (``job``) belongs to the Exam Coordinator
+    and the platform owner only — managers and support teachers never see its questions."""
+    if job is not None and _is_exam_job(job):
+        return can_run_exams(user)
     return bool(
         user.is_authenticated
         and (
@@ -49,6 +53,15 @@ def _manager_allowed(user):
             or user.groups.filter(name__iexact="Manager").exists()
         )
     )
+
+
+def _is_exam_job(job):
+    return getattr(job, "target_test_type", "") == Test.TYPE_EXAM
+
+
+def _import_allowed(user):
+    """Who may open the Import center at all: managers/admins, and (V133) the Exam Coordinator for exam variants."""
+    return _manager_allowed(user) or can_run_exams(user)
 
 
 def _wants_json(request):
@@ -103,12 +116,14 @@ def _reviewer_allowed(user, job):
 
 
 def _job_allowed(user, job):
+    if _is_exam_job(job):
+        return can_run_exams(user)
     return _manager_allowed(user) or _reviewer_allowed(user, job)
 
 
 def _review_ui_url(request, manager_route, support_route, *, args=None, kwargs=None):
     """Return the canonical staff URL for the current reviewer workspace."""
-    route = manager_route if _manager_allowed(request.user) else support_route
+    route = manager_route if _import_allowed(request.user) else support_route
     return reverse(route, args=args, kwargs=kwargs)
 
 
@@ -134,13 +149,17 @@ def test_import_list(request):
     # This screen is a staging/publishing queue, not an archive of imports that
     # are already live. Published staging records remain in the DB for audit
     # history but are intentionally hidden from the queue.
-    can_manage = _manager_allowed(request.user)
+    can_manage = _import_allowed(request.user)
     if can_manage:
         jobs_qs = (
             TestImportJob.objects
             .select_related("created_by", "published_test")
             .exclude(status=TestImportJob.STATUS_PUBLISHED)
         )
+        if not can_run_exams(request.user):  # V133: managers never see exam variants
+            jobs_qs = jobs_qs.exclude(target_test_type=Test.TYPE_EXAM)
+        elif not _manager_allowed(request.user):  # the Exam Coordinator sees only exam variants
+            jobs_qs = jobs_qs.filter(target_test_type=Test.TYPE_EXAM)
     elif is_support_teacher(request.user):
         jobs_qs = (
             TestImportJob.objects
@@ -208,6 +227,8 @@ def managed_test_list(request):
             has_import_source=Exists(imported_sq),
         )
     )
+    if not can_run_exams(request.user):
+        queryset = queryset.exclude(test_type=Test.TYPE_EXAM)  # V133
     if query:
         queryset = queryset.filter(Q(name__icontains=query))
     if state == "open":
@@ -244,6 +265,8 @@ def managed_test_toggle_availability(request, test_name):
         return HttpResponseForbidden("Manager access required.")
 
     test = get_object_or_404(Test, pk=test_name)
+    if test.test_type == Test.TYPE_EXAM and not can_run_exams(request.user):  # V133
+        return HttpResponseForbidden("Exam variants belong to the exam coordinator.")
     requested = str(request.POST.get("state") or "").strip().lower()
     if requested not in {"open", "closed"}:
         if _wants_json(request):
@@ -283,6 +306,8 @@ def managed_test_edit(request, test_name):
     if not _manager_allowed(request.user):
         return HttpResponseForbidden("Manager access required.")
     test = get_object_or_404(Test.objects.prefetch_related("groups"), pk=test_name)
+    if test.test_type == Test.TYPE_EXAM and not can_run_exams(request.user):  # V133
+        return HttpResponseForbidden("Exam variants belong to the exam coordinator.")
     form = ManagedTestForm(request.POST or None, request.FILES or None, test=test)
     if request.method == "POST" and form.is_valid():
         try:
@@ -322,6 +347,8 @@ def managed_test_question_edit(request, test_name, section, question_id):
     if not _manager_allowed(request.user):
         return HttpResponseForbidden("Manager access required.")
     test = get_object_or_404(Test, pk=test_name)
+    if test.test_type == Test.TYPE_EXAM and not can_run_exams(request.user):  # V133
+        return HttpResponseForbidden("Exam variants belong to the exam coordinator.")
     if section == "english":
         question = get_object_or_404(English_Question, pk=question_id, test=test)
         form_class = ManagedEnglishQuestionForm
@@ -352,6 +379,8 @@ def managed_test_delete(request, test_name):
     if not _manager_allowed(request.user):
         return HttpResponseForbidden("Manager access required.")
     test = get_object_or_404(Test, pk=test_name)
+    if test.test_type == Test.TYPE_EXAM and not can_run_exams(request.user):  # V133
+        return HttpResponseForbidden("Exam variants belong to the exam coordinator.")
     impact = None
     error = ""
     if request.method == "POST":
@@ -394,7 +423,7 @@ def managed_test_delete(request, test_name):
 @login_required(login_url="/login/")
 @require_POST
 def test_import_delete(request, job_id):
-    if not _manager_allowed(request.user):
+    if not _manager_allowed(request.user, get_object_or_404(TestImportJob, pk=job_id)):
         return HttpResponseForbidden("Manager access required.")
     try:
         result = delete_import_job(job_id)
@@ -431,6 +460,7 @@ def test_import_clear_failed(request):
     job_ids = list(
         TestImportJob.objects
         .filter(status=TestImportJob.STATUS_FAILED)
+        .exclude(target_test_type=Test.TYPE_EXAM)  # V133: exam variants are the coordinator's
         .values_list("pk", flat=True)
     )
     deleted = 0
@@ -466,7 +496,7 @@ def test_import_clear_failed(request):
 
 @login_required(login_url="/login/")
 def test_import_create(request):
-    if not _manager_allowed(request.user):
+    if not _import_allowed(request.user):
         return HttpResponseForbidden("Manager access required.")
     form = TestImportUploadForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
@@ -500,6 +530,8 @@ def test_import_create(request):
         job = form.save(commit=False)
         job.created_by = request.user
         job.status = TestImportJob.STATUS_UPLOADED
+        if not _manager_allowed(request.user):  # V133: the Exam Coordinator uploads exam variants only
+            job.target_test_type = Test.TYPE_EXAM
         job.save()
         job.refresh_from_db(fields=["english_pdf", "math_pdf", "source_pdf", "status"])
         has_structured_pdf = bool(
@@ -531,10 +563,13 @@ def test_import_create_json(request):
     """V97: a JSON test file becomes a staging import (apps.sat.json_test_import)."""
     from .json_test_import import JsonImportError, import_uploaded_json
 
-    if not _manager_allowed(request.user):
+    if not _import_allowed(request.user):
         return HttpResponseForbidden("Manager access required.")
     try:
         job = import_uploaded_json(request.FILES.get("file"), created_by=request.user)
+        if not _manager_allowed(request.user):  # V133: the Exam Coordinator uploads exam variants only
+            job.target_test_type = Test.TYPE_EXAM
+            job.save(update_fields=["target_test_type", "updated_at"])
     except JsonImportError as exc:
         messages.error(request, f"Nothing was imported: {exc}")
         return redirect("manager_test_import_create_root")
@@ -631,14 +666,14 @@ def test_import_preview(request, job_id):
         "questions_payload": payload,
         "module_options": module_options,
         "source_urls": source_urls,
-        "can_manage": _manager_allowed(request.user),
+        "can_manage": _manager_allowed(request.user, job),
     })
 
 
 @login_required(login_url="/login/")
 def test_import_detail(request, job_id):
     job = get_object_or_404(TestImportJob.objects.select_related("created_by", "published_test"), pk=job_id)
-    if _manager_allowed(request.user):
+    if _manager_allowed(request.user, job):
         _recover_stale_local_processing(job)
     if not _job_allowed(request.user, job):
         return HttpResponseForbidden("Test review access required.")
@@ -714,22 +749,22 @@ def test_import_detail(request, job_id):
         "flagged_questions": flagged_questions,
         "suggestion_questions": suggestion_questions,
         "ai_auto_start": (
-            _manager_allowed(request.user)
+            _manager_allowed(request.user, job)
             and ai_state == TestImportJob.AI_PENDING
             and job.status not in {TestImportJob.STATUS_PROCESSING, TestImportJob.STATUS_PUBLISHING, TestImportJob.STATUS_PUBLISHED}
             and job.progress_stage != "audit_failed"
         ),
-        "can_manage": _manager_allowed(request.user),
-        "can_publish": _manager_allowed(request.user) and job.status == TestImportJob.STATUS_READY_TO_PUBLISH and not job.has_blocking_errors,
+        "can_manage": _manager_allowed(request.user, job),
+        "can_publish": _manager_allowed(request.user, job) and job.status == TestImportJob.STATUS_READY_TO_PUBLISH and not job.has_blocking_errors,
     })
 
 
 @login_required(login_url="/login/")
 @require_POST
 def test_import_process(request, job_id):
-    if not _manager_allowed(request.user):
-        return HttpResponseForbidden("Manager access required.")
     job = get_object_or_404(TestImportJob, pk=job_id)
+    if not _manager_allowed(request.user, job):
+        return HttpResponseForbidden("Manager access required.")
     if job.status in {TestImportJob.STATUS_PUBLISHED, TestImportJob.STATUS_PUBLISHING}:
         messages.error(request, "A published import cannot be processed again.")
         return redirect("manager_test_import_detail_root", job_id=job.pk)
@@ -776,7 +811,7 @@ def test_import_audit_batch(request, job_id):
     result backend is required. The first call resets previous audit findings
     and human approvals; later calls continue with the next unaudited batch.
     """
-    if not _manager_allowed(request.user):
+    if not _manager_allowed(request.user, get_object_or_404(TestImportJob, pk=job_id)):
         return JsonResponse({"detail": "Manager access required."}, status=403)
 
     restart = request.POST.get("restart") == "1"
@@ -965,7 +1000,7 @@ def _editable_job_or_redirect(request, job_id):
 @require_POST
 def test_import_ai_decision(request, job_id, question_id):
     """V98: Approve applies the AI's suggested fix; Decline keeps the question as it is."""
-    if not _manager_allowed(request.user):
+    if not _manager_allowed(request.user, get_object_or_404(TestImportJob, pk=job_id)):
         return HttpResponseForbidden("Manager access required.")
     job, blocked = _editable_job_or_redirect(request, job_id)
     if blocked:
@@ -990,7 +1025,7 @@ def test_import_ai_decision(request, job_id, question_id):
 @require_POST
 def test_import_ai_approve_suggestions(request, job_id):
     """V98: approve every pending category / explanation suggestion at once."""
-    if not _manager_allowed(request.user):
+    if not _manager_allowed(request.user, get_object_or_404(TestImportJob, pk=job_id)):
         return HttpResponseForbidden("Manager access required.")
     job, blocked = _editable_job_or_redirect(request, job_id)
     if blocked:
@@ -1013,9 +1048,11 @@ def test_import_review(request, job_id):
         messages.error(request, "Wait for local PDF parsing to finish before reviewing this import.")
         return redirect(_review_ui_url(request, "manager_test_import_detail_root", "support_teacher_review_detail_root", kwargs={"job_id": job.pk}))
     review = job.reviews.filter(reviewer=request.user).first()
-    if not _manager_allowed(request.user) and not is_support_teacher(request.user):
+    if _is_exam_job(job) and not can_run_exams(request.user):
+        return HttpResponseForbidden("Exam variants are reviewed by the exam coordinator.")
+    if not _manager_allowed(request.user, job) and not is_support_teacher(request.user):
         return HttpResponseForbidden("Support Teacher group membership is required to review tests.")
-    if not review and not _manager_allowed(request.user):
+    if not review and not _manager_allowed(request.user, job):
         return HttpResponseForbidden("You are not assigned to review this import.")
     if not review:
         review, _ = TestImportReview.objects.get_or_create(job=job, reviewer=request.user)
@@ -1042,9 +1079,9 @@ def test_import_review(request, job_id):
 @login_required(login_url="/login/")
 @require_POST
 def test_import_publish(request, job_id):
-    if not _manager_allowed(request.user):
-        return HttpResponseForbidden("Manager access required.")
     job = get_object_or_404(TestImportJob, pk=job_id)
+    if not _manager_allowed(request.user, job):
+        return HttpResponseForbidden("Manager access required.")
     try:
         test = publish_import_job(job.pk, published_by=request.user)
         messages.success(request, f"{test.name} is published and visible according to existing access rules.")

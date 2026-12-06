@@ -28,6 +28,9 @@ class TermExamBase(TestCase):
     def setUp(self):
         self.manager = User.objects.create_user("v117_manager", password="x")
         self.manager.groups.add(Group.objects.get_or_create(name="Manager")[0])
+        # V133: Mid/Final are run by the Exam Coordinator.
+        self.coordinator = User.objects.create_user("v117_coordinator", password="x")
+        self.coordinator.groups.add(Group.objects.get_or_create(name="Exam Coordinator")[0])
         self.teacher = User.objects.create_user("v117_teacher", password="x", first_name="Dilnoza")
         self.teacher.groups.add(Group.objects.get_or_create(name="Teacher")[0])
         self.a = Classroom.objects.create(teacher=self.teacher, name="SAT A")
@@ -45,7 +48,7 @@ class TermExamBase(TestCase):
 
     def main_session(self, subject="math"):
         return svc.create_session(self.exam, subject=subject, test=self.variant, starts_at=self.when,
-                                  duration_minutes=70, room="Room 3", teacher=self.teacher)
+                                  duration_minutes=70, room="Room 3")
 
 
 class RulesTests(TermExamBase):
@@ -124,8 +127,8 @@ class RulesTests(TermExamBase):
 
 
 class PagesTests(TermExamBase):
-    def test_manager_creates_exam_and_session_on_the_pages(self):
-        self.client.force_login(self.manager)
+    def test_coordinator_creates_exam_and_session_on_the_pages(self):
+        self.client.force_login(self.coordinator)
         response = self.client.post(reverse("manager_exams_root"), {
             "kind": "final", "academic_year": "2026/2027", "classrooms": [self.a.pk],
         })
@@ -134,17 +137,19 @@ class PagesTests(TermExamBase):
         day = (timezone.localdate() + timedelta(days=5)).isoformat()
         response = self.client.post(reverse("manager_exam_detail_root", args=[exam.pk]), {
             "action": "add_session", "subject": "english", "test": self.variant.pk, "date": day, "time": "16:00",
-            "duration": "64", "room": "Room 1", "teacher": self.teacher.pk, "is_retake": "0",
+            "duration": "64", "room": "Room 1", "is_retake": "0",
         }, follow=True)
         self.assertContains(response, "Session added: Reading and Writing, 2 students.")
         session = ExamSession.objects.get(exam=exam)
         self.assertEqual(timezone.localtime(session.starts_at).strftime("%H:%M"), "16:00")
-        self.assertContains(response, 'data-nav-key="term-exams"')
+        self.assertEqual(session.mode, ExamSession.MODE_APP)  # V133: always in the app
+        self.assertContains(response, "Exam office")
+        self.assertNotContains(response, "How students write")
 
     def test_teacher_and_student_pages_and_calendar(self):
         session = self.main_session()
         self.client.force_login(self.teacher)
-        self.assertContains(self.client.get(reverse("teacher_exams_root")), "Mid-term 2026/2027")
+        self.assertContains(self.client.get(reverse("teacher_exams_root")), "Exam results")  # V133: totals only
         self.client.force_login(self.kids[2])
         page = self.client.get(reverse("student_exams_root"))
         self.assertContains(page, "Mid-term · Math")
@@ -164,5 +169,8 @@ class PagesTests(TermExamBase):
         self.client.force_login(self.kids[0])
         self.assertEqual(self.client.get(reverse("manager_exams_root")).status_code, 403)
         self.assertEqual(self.client.get(reverse("teacher_exams_root")).status_code, 403)
-        self.client.force_login(self.teacher)
-        self.assertEqual(self.client.get(reverse("manager_exam_detail_root", args=[self.exam.pk])).status_code, 403)
+        for outsider in (self.teacher, self.manager):  # V133: only the Exam Coordinator (and the owner)
+            self.client.force_login(outsider)
+            self.assertEqual(self.client.get(reverse("manager_exams_root")).status_code, 403)
+            self.assertEqual(self.client.get(reverse("manager_exam_detail_root", args=[self.exam.pk])).status_code, 403)
+            self.assertEqual(self.client.get(reverse("practice_test_start_root", args=[self.variant.pk])).status_code, 403)

@@ -1184,12 +1184,12 @@ msgstr "%(p)s%% · natijani koʻrish →"
 
 #, python-format
 msgid ""
-"When and where you write each exam. Results appear here after your teacher "
-"checks the papers and the manager publishes them. Exams are also in your <a "
+"When and where you write each exam in the MakonBook Exam app. Results appear"
+" here once they are published. Exams are also in your <a "
 "href=\"%(calendar_url)s\">Calendar</a>."
 msgstr ""
-"Har bir imtihonni qachon va qayerda yozasiz. Natijalar oʻqituvchi ishlarni "
-"tekshirib, menejer eʼlon qilgandan keyin shu yerda chiqadi. Imtihonlar <a "
+"Har bir imtihonni MakonBook Exam ilovasida qachon va qayerda yozasiz. "
+"Natijalar eʼlon qilingandan keyin shu yerda chiqadi. Imtihonlar <a "
 "href=\"%(calendar_url)s\">taqvimingizda</a> ham bor."
 
 msgid "Mid-term and Final exams."
@@ -1293,10 +1293,8 @@ msgid "wrong"
 msgstr "xato"
 
 #, python-format
-msgid "You asked for a re-check on %(d)s. Your teacher will answer here."
-msgstr ""
-"Siz %(d)s da qayta tekshirishni soʻradingiz. Oʻqituvchi shu yerda javob "
-"beradi."
+msgid "You asked for a re-check on %(d)s. The answer comes here."
+msgstr "Siz %(d)s da qayta tekshirishni soʻradingiz. Javob shu yerda chiqadi."
 
 #, python-format
 msgid "Your request: “%(r)s”"
@@ -1304,11 +1302,11 @@ msgstr "Soʻrovingiz: «%(r)s»"
 
 #, python-format
 msgid ""
-"You can ask your teacher to check your paper again once, until %(d)s. Write "
-"which question numbers and why."
+"You can ask for a re-check once, until %(d)s. Write which question numbers "
+"and why."
 msgstr ""
-"Oʻqituvchidan ishingizni bir marta qayta tekshirishni soʻrashingiz mumkin — "
-"%(d)s gacha. Savol raqamlari va sababini yozing."
+"Qayta tekshirishni bir marta soʻrash mumkin — %(d)s gacha. Savol raqamlari "
+"va sababini yozing."
 
 #, python-format
 msgid "Re-checks could be requested until %(d)s."
@@ -1333,11 +1331,11 @@ msgid "Question by question"
 msgstr "Savollar boʻyicha"
 
 msgid ""
-"Which question numbers you got right. The exam questions stay with your "
-"teacher; ask them to go through the ones you missed."
+"Which question numbers you got right. The exam questions themselves stay "
+"private."
 msgstr ""
-"Qaysi raqamli savollarga toʻgʻri javob berganingiz. Savollarning oʻzi "
-"oʻqituvchida qoladi — xato qilganlaringizni tushuntirib berishini soʻrang."
+"Qaysi raqamli savollarga toʻgʻri javob berganingiz. Imtihon savollarining "
+"oʻzi koʻrsatilmaydi."
 
 msgid "Think something was checked wrong?"
 msgstr "Biror narsa notoʻgʻri tekshirilgan deb oʻylaysizmi?"
@@ -1348,8 +1346,8 @@ msgstr "Ballingiz oʻzgartirildi."
 msgid "Your score stays the same."
 msgstr "Ballingiz oʻzgarmadi."
 
-msgid "e.g. Question 12: I wrote C on the paper, not B."
-msgstr "masalan: 12-savol — varaqqa B emas, C yozganman."
+msgid "e.g. Question 12: I chose C, not B."
+msgstr "masalan: 12-savol — B emas, C ni tanlaganman."
 
 msgid "Request a re-check"
 msgstr "Qayta tekshirishni soʻrash"

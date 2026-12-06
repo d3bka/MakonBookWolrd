@@ -16,10 +16,10 @@
     <div class="ex117-scroll"><table class="ex117-table">
       <thead><tr><th>Subject</th><th>When and where</th><th>Variant</th><th>Students</th><th></th></tr></thead>
       <tbody>{% for r in session_rows %}{% with s=r.session %}<tr>
-        <td><strong>{{ s.get_subject_display }}</strong>{% if s.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}{% if s.is_app %} <span class="ex117-tag"><i class="bi bi-laptop"></i> App</span>{% endif %}{% if s.is_published %} <span class="ex117-tag ok">Published</span>{% endif %}</td>
-        <td>{{ s.starts_at|date:"D d.m.Y H:i" }} · {{ s.duration_minutes }} min<br><small class="ex117-muted">{{ s.room|default:"Room not set" }}{% if s.teacher %} · {{ s.teacher.get_full_name|default:s.teacher.username }}{% endif %}</small></td>
+        <td><strong>{{ s.get_subject_display }}</strong>{% if s.is_retake %} <span class="ex117-tag warn">Retake</span>{% endif %}{% if s.is_published %} <span class="ex117-tag ok">Published</span>{% endif %}</td>
+        <td>{{ s.starts_at|date:"D d.m.Y H:i" }} · {{ s.duration_minutes }} min<br><small class="ex117-muted">{{ s.room|default:"Room not set" }}</small></td>
         <td>{{ s.test.name }}</td>
-        <td>{{ r.total }}<br><small class="ex117-muted">{{ r.entered }} entered · {{ r.pending }} not checked</small>
+        <td>{{ r.total }}<br><small class="ex117-muted">{{ r.entered }} wrote in the app{% if s.closed_at %} · closed{% endif %}</small>
           <div class="ex117-pub">
             {% if s.is_published %}<small class="ex117-muted">Published {{ s.published_at|date:"d.m H:i" }}{% if s.published_by %} by {{ s.published_by.get_full_name|default:s.published_by.username }}{% endif %}</small>
             {% else %}
@@ -35,7 +35,7 @@
             {% endif %}
           </div></td>
         <td><div class="ex117-row">
-          <a class="ex117-btn small primary" href="{% url 'teacher_exam_sheet_root' s.pk %}"><i class="bi bi-pencil-square"></i> Answer sheet</a>
+          <a class="ex117-btn small primary" href="{% url 'teacher_exam_sheet_root' s.pk %}"><i class="bi bi-laptop"></i> Room and results</a>
           {% if not s.is_retake %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="refresh_seats"><input type="hidden" name="session" value="{{ s.pk }}"><button class="ex117-btn small" title="Give seats to students who joined the classes later">Add new students</button></form>{% endif %}
           {% if not r.entered %}<form method="post" onsubmit="return confirm('Delete this session?')">{% csrf_token %}<input type="hidden" name="action" value="delete_session"><input type="hidden" name="session" value="{{ s.pk }}"><button class="ex117-btn small danger">Delete</button></form>{% endif %}
         </div>
@@ -62,22 +62,20 @@
       <label>Subject<select name="subject" required>{% for value, label in subjects %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
       <label>Test variant<select name="test" required>{% for t in exam_tests %}<option value="{{ t.pk }}">{{ t.name }} — R&amp;W {{ t.english_count }}, Math {{ t.math_count }}</option>{% endfor %}</select></label>
       <label>Type<select name="is_retake"><option value="0">Main session</option><option value="1">Retake (different variant)</option></select></label>
-      <label>How students write<select name="mode"><option value="paper">On paper</option><option value="app">In the MakonBook app (Windows)</option></select></label>
       <label>Date<input type="date" name="date" value="{{ today|date:'Y-m-d' }}" required></label>
       <label>Time<input type="time" name="time" value="18:00" required></label>
       <label>Duration, minutes<input type="number" name="duration" min="10" max="300" value="70" required></label>
       <label>Room<input name="room" maxlength="120" list="ex117-rooms" placeholder="e.g. Room 3, Chilonzor"><datalist id="ex117-rooms">{% for r in rooms %}<option value="{{ r }}">{% endfor %}</datalist></label>
-      <label>Teacher in the room<select name="teacher"><option value="">—</option>{% for t in teachers %}<option value="{{ t.pk }}">{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select></label>
       <div><button class="ex117-btn primary"><i class="bi bi-plus-lg"></i> Add session</button></div>
     </form>
     {% else %}
-    <p class="ex117-muted">There is no exam test variant yet. Import the exam PDF in the Import center (write <code>[[TEST_TYPE: EXAM]]</code> in the structured file) or mark a hidden test as an exam below.</p>
+    <p class="ex117-muted">There is no exam test variant yet. <a href="{% url 'manager_test_import_create_root' %}">Upload the exam PDF</a>: it becomes an exam variant that only you and the platform owner can see.</p>
     {% endif %}
   </section>
 
   <section class="ex117-panel" aria-labelledby="ex117-variants">
     <h2 id="ex117-variants">Exam test variants</h2>
-    <p class="ex117-sub">An exam variant is never shown to students: not in Practice, not in classes, not in the test runner. A test can become a variant only while it is hidden and nobody has taken it.</p>
+    <p class="ex117-sub">An exam variant is seen only by the exam coordinator and the platform owner: not by students, teachers or managers, not in Practice, classes or the test runner. <a href="{% url 'manager_test_import_create_root' %}">Upload a new variant</a>, or turn a hidden test nobody has taken into one.</p>
     {% if convertible_tests %}
     <form method="post" class="ex117-form" onsubmit="return confirm('Make this test an exam variant? It leaves Practice and every group.')">{% csrf_token %}<input type="hidden" name="action" value="mark_exam_test">
       <label class="wide">Hidden test nobody has taken<select name="test">{% for t in convertible_tests %}<option value="{{ t.pk }}">{{ t.name }} — R&amp;W {{ t.english_count }}, Math {{ t.math_count }}</option>{% endfor %}</select></label>

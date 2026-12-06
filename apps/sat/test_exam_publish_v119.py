@@ -18,6 +18,8 @@ class PublishBase(TestCase):
     def setUp(self):
         self.manager = User.objects.create_user("v119_manager", password="x")
         self.manager.groups.add(Group.objects.get_or_create(name="Manager")[0])
+        self.coordinator = User.objects.create_user("v119_coord", password="x")
+        self.coordinator.groups.add(Group.objects.get_or_create(name="Exam Coordinator")[0])
         self.teacher = User.objects.create_user("v119_teacher", password="x")
         self.teacher.groups.add(Group.objects.get_or_create(name="Teacher")[0])
         self.classroom = Classroom.objects.create(teacher=self.teacher, name="SAT A")
@@ -40,10 +42,13 @@ class PublishBase(TestCase):
         return ExamSeat.objects.get(session=self.session, student=user)
 
     def enter(self, aziz=("A", "B", "C", ""), malika_status="absent"):
-        a, m = self.seat(self.aziz), self.seat(self.malika)
-        data = {f"s_{a.pk}": "checked", f"s_{m.pk}": malika_status}
-        data.update({f"a_{a.pk}_{n}": v for n, v in enumerate(aziz, 1)})
-        svc.save_sheet(self.session, self.teacher, data, [a, m])
+        """V133: Aziz wrote in the app; the coordinator sets the statuses (nobody types answers)."""
+        from apps.sat.test_exam_sheet_v118 import write
+
+        write(self.seat(self.aziz), {str(n): v for n, v in enumerate(aziz, 1) if v})
+        svc.set_status(self.seat(self.aziz), self.coordinator, "checked")
+        if malika_status != "pending":
+            svc.set_status(self.seat(self.malika), self.coordinator, malika_status)
 
 
 class PublishTests(PublishBase):
@@ -52,14 +57,14 @@ class PublishTests(PublishBase):
         ready, reason = svc.readiness(self.session)
         self.assertFalse(ready)
         self.assertEqual(reason, "1 student is not checked yet.")
-        self.client.force_login(self.manager)
+        self.client.force_login(self.coordinator)
         page = self.client.post(self.detail, {"action": "publish_now", "session": self.session.pk}, follow=True)
         self.assertContains(page, "1 student is not checked yet.")
         self.assertIsNone(ExamSession.objects.get(pk=self.session.pk).published_at)
 
     def test_publish_writes_the_grade_per_subject_and_tells_the_student(self):
         self.enter()
-        self.client.force_login(self.manager)
+        self.client.force_login(self.coordinator)
         with self.captureOnCommitCallbacks(execute=True):
             page = self.client.post(self.detail, {"action": "publish_now", "session": self.session.pk}, follow=True)
         self.assertContains(page, "Published: 1 grade written")
@@ -78,8 +83,7 @@ class PublishTests(PublishBase):
         self.assertEqual(svc.publish_due(), 0)  # not time yet
         ExamSession.objects.filter(pk=self.session.pk).update(publish_at=timezone.now() - timedelta(minutes=1))
         self.assertEqual(svc.publish_due(), 0)  # Malika still not checked
-        m = self.seat(self.malika)
-        svc.save_sheet(self.session, self.teacher, {f"s_{m.pk}": "absent"}, [m])
+        svc.set_status(self.seat(self.malika), self.coordinator, "absent")
         with self.captureOnCommitCallbacks(execute=True):
             self.assertEqual(svc.publish_due(), 1)
         self.assertIsNotNone(ExamSession.objects.get(pk=self.session.pk).published_at)
@@ -91,7 +95,7 @@ class ResultTests(PublishBase):
     def publish(self):
         self.enter()
         with self.captureOnCommitCallbacks(execute=True):
-            svc.publish(self.session, self.manager)
+            svc.publish(self.session, self.coordinator)
 
     def test_student_sees_score_and_grid_but_never_the_questions(self):
         self.client.force_login(self.aziz)
@@ -112,36 +116,52 @@ class ResultTests(PublishBase):
         self.publish()
         mail.outbox.clear()
         url = reverse("exam_seat_correct_root", args=[self.seat(self.aziz).pk])
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         page = self.client.post(url, {"a_1": "A", "a_2": "B", "a_3": "C", "a_4": "D", "status": "checked", "reason": ""}, follow=True)
         self.assertContains(page, "Write the reason")
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(url, {"a_1": "A", "a_2": "B", "a_3": "C", "a_4": "D", "status": "checked",
-                                   "reason": "Answer 4 was on the back of the paper"})
+                                   "reason": "Question 4 has two right answers"})
         seat = self.seat(self.aziz)
         self.assertEqual(float(seat.percent), 100.0)
         self.assertEqual(float(TermGrade.objects.get(student=self.aziz).score), 100.0)
         change = ExamAnswerChange.objects.get(seat=seat, field="4")
-        self.assertEqual((change.old_value, change.new_value, change.reason), ("", "D", "Answer 4 was on the back of the paper"))
+        self.assertEqual((change.old_value, change.new_value, change.reason), ("", "D", "Question 4 has two right answers"))
         self.assertIn("Result corrected", mail.outbox[0].subject)
         # Annulled after publication removes the grade
         self.client.post(url, {"a_1": "A", "status": "annulled", "reason": "Copied from a phone"})
         self.assertFalse(TermGrade.objects.filter(student=self.aziz).exists())
 
-    def test_sheet_is_read_only_after_publication_and_outsiders_cannot_correct(self):
+    def test_sheet_is_read_only_after_publication_and_others_cannot_correct(self):
         self.publish()
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         page = self.client.get(reverse("teacher_exam_sheet_root", args=[self.session.pk]))
         self.assertContains(page, "The results are published.")
         self.assertContains(page, "Correct</a>")
-        outsider = User.objects.create_user("v119_outsider", password="x")
-        outsider.groups.add(Group.objects.get_or_create(name="Teacher")[0])
-        self.client.force_login(outsider)
-        self.assertEqual(self.client.get(reverse("exam_seat_correct_root", args=[self.seat(self.aziz).pk])).status_code, 403)
+        for other in (self.teacher, self.manager):  # V133: even the class teacher and the manager
+            self.client.force_login(other)
+            self.assertEqual(self.client.get(reverse("exam_seat_correct_root", args=[self.seat(self.aziz).pk])).status_code, 403)
+
+    def test_teachers_and_managers_see_published_totals_only(self):
+        self.client.force_login(self.teacher)
+        self.assertContains(self.client.get(reverse("teacher_exams_root")), "No results yet")
+        self.publish()
+        page = self.client.get(reverse("teacher_exams_root"))
+        self.assertContains(page, "Aziz")
+        self.assertContains(page, "75%")
+        self.assertNotContains(page, "SECRET-QUESTION")
+        self.assertNotContains(page, "Answer key")
+        self.assertNotContains(page, "Malika")  # absent: no result
+        other = User.objects.create_user("v119_other_teacher", password="x")
+        other.groups.add(Group.objects.get_or_create(name="Teacher")[0])
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(reverse("teacher_exams_root")), "Aziz")  # not their class
+        self.client.force_login(self.manager)
+        self.assertContains(self.client.get(reverse("teacher_exams_root")), "Aziz")  # managers see every class
 
     def test_parent_sees_the_grade_only_after_publication(self):
         self.enter()
         self.assertFalse(TermGrade.objects.exists())
         with self.captureOnCommitCallbacks(execute=True):
-            svc.publish(self.session, self.manager)
+            svc.publish(self.session, self.coordinator)
         self.assertTrue(TermGrade.objects.filter(student=self.aziz, subject="math").exists())

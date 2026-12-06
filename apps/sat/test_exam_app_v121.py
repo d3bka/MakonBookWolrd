@@ -21,6 +21,8 @@ class AppBase(TestCase):
         cache.clear()
         self.teacher = User.objects.create_user("v121_teacher", password="x")
         self.teacher.groups.add(Group.objects.get_or_create(name="Teacher")[0])
+        self.coordinator = User.objects.create_user("v121_coord", password="x")
+        self.coordinator.groups.add(Group.objects.get_or_create(name="Exam Coordinator")[0])
         self.classroom = Classroom.objects.create(teacher=self.teacher, name="SAT A")
         self.kid = User.objects.create_user("v121_kid", password="secret-pass", first_name="Aziz", last_name="K")
         ClassroomMembership.objects.create(classroom=self.classroom, user=self.kid, role="student", status="approved")
@@ -30,7 +32,7 @@ class AppBase(TestCase):
                                             a="x", b="y", c="z", d="w", answer="B", response_type="multiple_choice")
         exam = svc.create_exam(kind="midterm", academic_year="2026/2027", classrooms=[self.classroom])
         self.session = svc.create_session(exam, subject="english", test=test, starts_at=timezone.now() - timedelta(minutes=5),
-                                          duration_minutes=60, mode=ExamSession.MODE_APP)
+                                          duration_minutes=60)
 
     def api(self, name, data=None, *, token=None, session=None, method="post", headers=APP):
         url = reverse(name, args=[session] if session else [])
@@ -112,9 +114,9 @@ class ApiTests(AppBase):
         self.assertEqual(self.api("exam_app_api_login", {"username": "v121_kid", "password": "secret-pass"}).status_code, 429)
 
 
-class TeacherTests(AppBase):
+class CoordinatorTests(AppBase):
     def test_open_live_and_close(self):
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         sheet = reverse("teacher_exam_sheet_root", args=[self.session.pk])
         self.assertContains(self.client.get(sheet), "Open the session")
         self.client.post(reverse("teacher_exam_app_control_root", args=[self.session.pk]), {"action": "open"})
@@ -127,19 +129,21 @@ class TeacherTests(AppBase):
         token = self.token()
         self.client.logout()
         self.api("exam_app_api_join", {"code": session.room_code}, token=token, session=session.pk)
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         self.assertEqual(self.client.get(reverse("teacher_exam_app_live_root", args=[session.pk])).json()["counts"], {"writing": 1})
 
         self.client.post(reverse("teacher_exam_app_control_root", args=[session.pk]), {"action": "close"})
         self.assertIsNotNone(ExamSeat.objects.get(student=self.kid).app_finished_at)
         self.assertEqual(self.client.get(reverse("teacher_exam_app_live_root", args=[session.pk])).json()["counts"], {"finished": 1})
+        self.assertEqual(ExamSeat.objects.get(student=self.kid).status, "checked")  # V133: closing finalizes the seats
 
-    def test_paper_sessions_cannot_be_opened_and_outsiders_are_refused(self):
-        ExamSession.objects.filter(pk=self.session.pk).update(mode=ExamSession.MODE_PAPER)
+    def test_closed_sessions_stay_closed_and_others_are_refused(self):
+        app.close_session(ExamSession.objects.get(pk=self.session.pk))
         with self.assertRaises(svc.ExamError):
             app.open_session(ExamSession.objects.get(pk=self.session.pk))
-        self.client.force_login(self.kid)
-        self.assertEqual(self.client.get(reverse("teacher_exam_app_live_root", args=[self.session.pk])).status_code, 403)
+        for other in (self.kid, self.teacher):  # V133: the class teacher no longer runs the room
+            self.client.force_login(other)
+            self.assertEqual(self.client.get(reverse("teacher_exam_app_live_root", args=[self.session.pk])).status_code, 403)
 
     def test_students_see_the_download_link_for_app_exams(self):
         ExamSession.objects.filter(pk=self.session.pk).update(starts_at=timezone.now() + timedelta(days=1))

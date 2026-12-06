@@ -26,7 +26,7 @@ html[data-theme="dark"] .sx117-state{color:#c4b5fd}html[data-theme="dark"] .sx11
   <section class="v523-hero v523-reveal">
     <span class="v523-kicker"><i class="bi bi-journal-check"></i> {% translate "Exams" %}</span>
     <h1>{% translate "Mid-term and Final exams." %}</h1>
-    {% url 'student_calendar_root' as calendar_url %}<p>{% blocktranslate %}When and where you write each exam. Results appear here after your teacher checks the papers and the manager publishes them. Exams are also in your <a href="{{ calendar_url }}">Calendar</a>.{% endblocktranslate %}</p>
+    {% url 'student_calendar_root' as calendar_url %}<p>{% blocktranslate %}When and where you write each exam in the MakonBook Exam app. Results appear here once they are published. Exams are also in your <a href="{{ calendar_url }}">Calendar</a>.{% endblocktranslate %}</p>
   </section>
 
   {% if email_state != 'verified' %}

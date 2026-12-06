@@ -1180,13 +1180,13 @@ msgstr "%(p)s%% · смотреть результат →"
 
 #, python-format
 msgid ""
-"When and where you write each exam. Results appear here after your teacher "
-"checks the papers and the manager publishes them. Exams are also in your <a "
+"When and where you write each exam in the MakonBook Exam app. Results appear"
+" here once they are published. Exams are also in your <a "
 "href=\"%(calendar_url)s\">Calendar</a>."
 msgstr ""
-"Когда и где вы пишете каждый экзамен. Результаты появятся здесь после того, "
-"как учитель проверит работы, а менеджер их опубликует. Экзамены есть и в "
-"вашем <a href=\"%(calendar_url)s\">календаре</a>."
+"Когда и где вы пишете каждый экзамен в приложении MakonBook Exam. Результаты"
+" появятся здесь после публикации. Экзамены есть и в вашем <a "
+"href=\"%(calendar_url)s\">календаре</a>."
 
 msgid "Mid-term and Final exams."
 msgstr "Промежуточные и итоговые экзамены."
@@ -1289,8 +1289,8 @@ msgid "wrong"
 msgstr "неверно"
 
 #, python-format
-msgid "You asked for a re-check on %(d)s. Your teacher will answer here."
-msgstr "Вы попросили перепроверку %(d)s. Учитель ответит здесь."
+msgid "You asked for a re-check on %(d)s. The answer comes here."
+msgstr "Вы попросили перепроверку %(d)s. Ответ появится здесь."
 
 #, python-format
 msgid "Your request: “%(r)s”"
@@ -1298,11 +1298,11 @@ msgstr "Ваш запрос: «%(r)s»"
 
 #, python-format
 msgid ""
-"You can ask your teacher to check your paper again once, until %(d)s. Write "
-"which question numbers and why."
+"You can ask for a re-check once, until %(d)s. Write which question numbers "
+"and why."
 msgstr ""
-"Вы можете один раз попросить учителя перепроверить работу — до %(d)s. "
-"Напишите номера вопросов и почему."
+"Перепроверку можно попросить один раз — до %(d)s. Напишите номера вопросов и"
+" почему."
 
 #, python-format
 msgid "Re-checks could be requested until %(d)s."
@@ -1327,11 +1327,11 @@ msgid "Question by question"
 msgstr "По вопросам"
 
 msgid ""
-"Which question numbers you got right. The exam questions stay with your "
-"teacher; ask them to go through the ones you missed."
+"Which question numbers you got right. The exam questions themselves stay "
+"private."
 msgstr ""
-"Номера вопросов, на которые вы ответили верно. Сами вопросы остаются у "
-"учителя — попросите разобрать те, где вы ошиблись."
+"Номера вопросов, на которые вы ответили верно. Сами вопросы экзамена не "
+"показываются."
 
 msgid "Think something was checked wrong?"
 msgstr "Считаете, что что-то проверено неверно?"
@@ -1342,8 +1342,8 @@ msgstr "Ваш балл изменён."
 msgid "Your score stays the same."
 msgstr "Балл остаётся прежним."
 
-msgid "e.g. Question 12: I wrote C on the paper, not B."
-msgstr "например: вопрос 12 — на бланке я написал(а) C, а не B."
+msgid "e.g. Question 12: I chose C, not B."
+msgstr "например: вопрос 12 — я выбрал(а) C, а не B."
 
 msgid "Request a re-check"
 msgstr "Попросить перепроверку"

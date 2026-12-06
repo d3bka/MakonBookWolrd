@@ -63,7 +63,7 @@ class ExamSession(models.Model):
     MODE_PAPER = "paper"
     MODE_APP = "app"
     MODE_CHOICES = [(MODE_PAPER, "On paper"), (MODE_APP, "In the MakonBook app")]
-    mode = models.CharField(max_length=8, choices=MODE_CHOICES, default=MODE_PAPER)
+    mode = models.CharField(max_length=8, choices=MODE_CHOICES, default=MODE_APP)  # V133: paper is gone
     room_code = models.CharField(max_length=8, blank=True, help_text="Shown in the room; students type it in the app.")
     opened_at = models.DateTimeField(null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)

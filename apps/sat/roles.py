@@ -12,10 +12,12 @@ TEACHER_GROUP = "Teacher"
 MANAGER_GROUP = "Manager"
 ADMIN_GROUP = "Admin"
 SUPPORT_TEACHER_GROUP = "Support Teacher"
+# V133: the person who runs Mid-term and Final exams (variants, sessions, results).
+EXAM_COORDINATOR_GROUP = "Exam Coordinator"
 
 # Groups that grant a role. Bulk tools (mocks, dev accounts, group delete)
 # must never create members of these or delete them wholesale.
-ROLE_GROUP_NAMES = frozenset({"admin", "manager", "teacher", "support teacher", "offline", "dev", "tester"})
+ROLE_GROUP_NAMES = frozenset({"admin", "manager", "teacher", "support teacher", "exam coordinator", "offline", "dev", "tester"})
 
 
 def is_role_group_name(name):
@@ -51,6 +53,16 @@ def is_platform_admin(user):
             or in_group(user, ADMIN_GROUP)
         )
     )
+
+
+def is_exam_coordinator(user):
+    """V133: assigned in Django admin (group "Exam Coordinator"); Hollihop never grants it."""
+    return in_group(user, EXAM_COORDINATOR_GROUP)
+
+
+def can_run_exams(user):
+    """Mid-term / Final: variants, sessions, answers, publication and re-checks. The coordinator and the owner only."""
+    return is_exam_coordinator(user) or is_platform_admin(user)
 
 
 def is_manager(user):

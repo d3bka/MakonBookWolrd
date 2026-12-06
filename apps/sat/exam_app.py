@@ -221,9 +221,7 @@ def new_room_code():
 
 
 def open_session(session):
-    if not session.is_app:
-        raise svc.ExamError("This session is on paper.")
-    if session.closed_at:
+    if session.closed_at or session.published_at:
         raise svc.ExamError("This session is closed.")
     if not session.opened_at:
         session.opened_at, session.room_code = timezone.now(), new_room_code()
@@ -231,12 +229,14 @@ def open_session(session):
     return session
 
 
-def close_session(session):
-    now = timezone.now()
+def close_session(session, now=None):
+    """Close the room: unfinished students stop, then (V133) the seats are finalized — no typing by anyone."""
+    now = now or timezone.now()
     session.closed_at = now
     session.save(update_fields=["closed_at", "updated_at"])
     ExamSeat.objects.filter(session=session, app_started_at__isnull=False, app_finished_at__isnull=True).update(
         app_finished_at=now)
+    svc.finalize_session(session, now=now)
     return session
 
 

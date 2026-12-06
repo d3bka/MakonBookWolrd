@@ -1,11 +1,10 @@
-"""V117: Mid-term / Final exams — manager setup, teacher overview, the student's Exams page."""
+"""V117: Mid-term / Final exams. V133: the Exam Coordinator runs them; teachers and managers see published totals."""
 import json
 from datetime import datetime
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
 from django.db.models import Count, Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,12 +13,13 @@ from django.utils import timezone
 from . import term_exams as svc
 from .exam_models import SUBJECT_CHOICES, ExamSeat, ExamSession, TermExam, current_academic_year
 from .models import Classroom, Test
-from .roles import is_manager, is_platform_admin, is_teacher
+from .roles import can_run_exams, is_manager, is_platform_admin, is_teacher
 from .student_workspace import should_use_student_workspace, student_workspace_context
 
 
 def _manager(user):
-    return is_manager(user) or is_platform_admin(user)
+    """Who runs Mid/Final exams (V133): the Exam Coordinator and the platform owner."""
+    return can_run_exams(user)
 
 
 def _int(value):
@@ -31,7 +31,7 @@ def _session_rows(sessions):
     rows = []
     for session in sessions:
         counts = session.seats.aggregate(
-            total=Count("pk"), entered=Count("pk", filter=~Q(answers={})),
+            total=Count("pk"), entered=Count("pk", filter=Q(app_started_at__isnull=False) | ~Q(answers={})),
             pending=Count("pk", filter=Q(status=ExamSeat.STATUS_PENDING)),
         )
         rows.append({"session": session, **counts})
@@ -43,7 +43,7 @@ def _session_rows(sessions):
 @login_required(login_url="/login/")
 def manager_exams(request):
     if not _manager(request.user):
-        return HttpResponseForbidden("Manager access required.")
+        return HttpResponseForbidden("Exam coordinator access required.")
     classrooms = list(Classroom.objects.filter(is_active=True).select_related("teacher").order_by("name"))
     if request.method == "POST":
         try:
@@ -82,7 +82,7 @@ def _parse_start(request):
 @login_required(login_url="/login/")
 def manager_exam_detail(request, exam_id):
     if not _manager(request.user):
-        return HttpResponseForbidden("Manager access required.")
+        return HttpResponseForbidden("Exam coordinator access required.")
     exam = get_object_or_404(TermExam.objects.prefetch_related("classrooms"), pk=exam_id)
     if request.method == "POST":
         action = request.POST.get("action", "")
@@ -94,12 +94,10 @@ def manager_exam_detail(request, exam_id):
                 duration = _int(request.POST.get("duration")) or 0
                 if not 10 <= duration <= 300:
                     raise svc.ExamError("Duration must be 10–300 minutes.")
-                teacher = User.objects.filter(pk=_int(request.POST.get("teacher")), is_active=True).first()
                 session = svc.create_session(
                     exam, subject=request.POST.get("subject", ""), test=test, starts_at=_parse_start(request),
-                    duration_minutes=duration, room=request.POST.get("room", ""), teacher=teacher,
+                    duration_minutes=duration, room=request.POST.get("room", ""),
                     is_retake=request.POST.get("is_retake") == "1",
-                    mode=request.POST.get("mode", ExamSession.MODE_PAPER),
                 )
                 messages.success(request, f"Session added: {session.get_subject_display()}"
                                           f"{' retake' if session.is_retake else ''}, {session.seats.count()} students.")
@@ -170,7 +168,6 @@ def manager_exam_detail(request, exam_id):
         "students": students,
         "exam_tests": [t for t in tests if t.pk not in used],
         "convertible_tests": svc.convertible_tests(),
-        "teachers": svc.staff_teachers(),
         "subjects": SUBJECT_CHOICES,
         "all_classrooms": Classroom.objects.filter(Q(is_active=True) | Q(term_exams=exam)).distinct().order_by("name"),
         "exam_classroom_ids": {c.pk for c in exam.classrooms.all()},
@@ -183,13 +180,18 @@ def manager_exam_detail(request, exam_id):
 
 @login_required(login_url="/login/")
 def teacher_exams(request):
-    if not (is_teacher(request.user) or _manager(request.user)):
+    """V133: published Mid/Final totals — a teacher's classes, or every class for a manager. No questions, no key."""
+    if not (is_teacher(request.user) or is_manager(request.user) or is_platform_admin(request.user)):
         return HttpResponseForbidden("Teacher access required.")
-    sessions = list(svc.sessions_for_teacher(request.user)[:100])
+    seats = svc.published_results_for(request.user)
+    exam_id = _int(request.GET.get("exam"))
+    exams = TermExam.objects.filter(sessions__seats__in=seats).distinct().order_by("-created_at")
+    if exam_id:
+        seats = seats.filter(session__exam_id=exam_id)
     return render(request, "sat/term_exams/teacher_list.html", {
-        "open_appeals": svc.appeals_for(request.user).filter(status="open").count(),
-        "session_rows": _session_rows(sessions),
-        "now": timezone.now(),
+        "seats": list(seats[:500]),
+        "exams": exams,
+        "exam_filter": exam_id,
     })
 
 
@@ -234,8 +236,8 @@ def student_exams(request):
 @login_required(login_url="/login/")
 def exam_sheet(request, session_id):
     session = get_object_or_404(ExamSession.objects.select_related("exam", "test", "teacher"), pk=session_id)
-    if not (is_teacher(request.user) or _manager(request.user)) or not svc.can_open_session(request.user, session):
-        return HttpResponseForbidden("Only the teachers of this exam's classes can open the sheet.")
+    if not _manager(request.user):
+        return HttpResponseForbidden("Exam coordinator access required.")
     seats = svc.seats_for_sheet(request.user, session)
     class_filter = _int(request.GET.get("classroom") or request.POST.get("classroom_filter"))
     classes = sorted({seat.classroom for seat in seats}, key=lambda c: c.name.casefold())
@@ -243,16 +245,13 @@ def exam_sheet(request, session_id):
         seats = [seat for seat in seats if seat.classroom_id == class_filter]
     back = request.path + (f"?classroom={class_filter}" if class_filter else "")
 
-    if request.method == "POST":
+    if request.method == "POST":  # V133: only statuses (e.g. annulled with a reason); answers come from the app
+        seat = next((s for s in seats if s.pk == _int(request.POST.get("seat"))), None)
         try:
-            if request.POST.get("action") == "check_entered":
-                count = svc.mark_entered_as_checked(session, request.user, seats)
-                messages.success(request, f"{count} student{'s' if count != 1 else ''} marked as checked.")
-            else:
-                result = svc.save_sheet(session, request.user, request.POST, seats)
-                for error in result["errors"]:
-                    messages.error(request, error)
-                messages.success(request, f"Saved: {result['saved']} student{'s' if result['saved'] != 1 else ''} changed.")
+            if seat is None:
+                raise svc.ExamError("Choose a student.")
+            if svc.set_status(seat, request.user, request.POST.get("status", ""), request.POST.get("reason", "")):
+                messages.success(request, f"{seat.student.get_full_name() or seat.student.username}: saved.")
         except svc.ExamError as exc:
             messages.error(request, str(exc))
         return redirect(back)
@@ -289,9 +288,9 @@ def exam_sheet(request, session_id):
         "without_email": svc.seats_without_email(seats),
         "journal": journal,
         "started": timezone.now() >= session.starts_at,
-        "app_mode": session.is_app,
+        "app_mode": True,
         "exam_app_url": settings.MAKONBOOK_EXAM_APP_URL,
-        "can_manage": _manager(request.user),
+        "can_manage": True,
     })
 
 
@@ -310,7 +309,7 @@ def student_exam_result(request, seat_id):
         except svc.ExamError as exc:
             messages.error(request, str(exc))
         else:
-            messages.success(request, "Re-check requested. Your teacher will answer here.")
+            messages.success(request, "Re-check requested. The answer comes here.")
         return redirect("student_exam_result_root", seat_id=seat.pk)
     context = student_workspace_context(request.user, active="exams")
     grid = svc.student_grid(seat)
@@ -330,10 +329,8 @@ def exam_seat_correct(request, seat_id):
     seat = get_object_or_404(ExamSeat.objects.select_related("session", "session__exam", "session__test", "student",
                                                              "classroom"), pk=seat_id)
     session = seat.session
-    allowed = _manager(request.user) or (is_teacher(request.user) and svc.can_open_session(request.user, session) and (
-        session.teacher_id == request.user.pk or seat.classroom_id in svc.teacher_classroom_ids(request.user)))
-    if not allowed:
-        return HttpResponseForbidden("Only this student's teacher or a manager can correct the result.")
+    if not _manager(request.user):
+        return HttpResponseForbidden("Exam coordinator access required.")
     if not session.is_published:
         return redirect("teacher_exam_sheet_root", session_id=session.pk)
     questions = svc.questions_for(session.test, session.subject)
@@ -363,8 +360,8 @@ def exam_seat_correct(request, seat_id):
 
 @login_required(login_url="/login/")
 def exam_appeals(request):
-    if not (is_teacher(request.user) or _manager(request.user)):
-        return HttpResponseForbidden("Teacher access required.")
+    if not _manager(request.user):
+        return HttpResponseForbidden("Exam coordinator access required.")
     appeals = svc.appeals_for(request.user)
     if request.method == "POST":
         appeal = get_object_or_404(appeals, pk=_int(request.POST.get("appeal")))

@@ -148,6 +148,11 @@ def test_import_meta(request):
 MANAGER_WORKSPACE_ROUTES = {"hollihop_dashboard", "hollihop_credential_campaign"}
 # Pages linked from both the Manager and the Admin sidebar keep the workspace the
 # user came from (?workspace=admin), like Settings and Profile do.
+# V133: the Exam Coordinator's pages ("Exam office").
+EXAM_OFFICE_ROUTES = {
+    "manager_exams_root", "manager_exam_detail_root", "teacher_exam_sheet_root", "exam_seat_correct_root",
+    "teacher_exam_appeals_root",
+}
 SHARED_WORKSPACE_ROUTES = {"settings_page", "edit_profile", "hollihop_dashboard", "hollihop_credential_campaign", "manager_seasonal_theme"}
 
 STAFF_WORKSPACE_ROUTE_MAP = {
@@ -169,10 +174,10 @@ STAFF_WORKSPACE_ROUTE_MAP = {
     "teacher_weak_topics_root": "weak-topics",
     "manager_weak_topics_root": "weak-topics",
     "manager_parent_reports_root": "parent-reports",
-    "teacher_exams_root": "term-exams",
+    "teacher_exams_root": "exam-results",
     "teacher_exam_sheet_root": "term-exams",
     "exam_seat_correct_root": "term-exams",
-    "teacher_exam_appeals_root": "term-exams",
+    "teacher_exam_appeals_root": "exam-appeals",
     "manager_exams_root": "term-exams",
     "manager_exam_detail_root": "term-exams",
     "teacher_classroom_units_import_root": "classrooms",
@@ -333,6 +338,7 @@ def staff_workspace_meta(request):
         "staff_has_manager": False,
         "staff_has_support": False,
         "staff_has_admin": False,
+        "staff_has_exams": False,
         "staff_role_count": 0,
     }
     user = getattr(request, "user", None)
@@ -347,6 +353,7 @@ def staff_workspace_meta(request):
     has_teacher = "teacher" in role_names
     has_manager = "manager" in role_names
     has_admin = bool(user.is_superuser or user.is_staff or "admin" in role_names)
+    has_exams = "exam coordinator" in role_names  # V133
     has_support = False
     if "support teacher" in role_names:
         try:
@@ -360,7 +367,7 @@ def staff_workspace_meta(request):
         if route_name in {"event_list", "event_detail"}:
             active = "ap"
 
-    enabled = bool(has_teacher or has_manager or has_support or has_admin)
+    enabled = bool(has_teacher or has_manager or has_support or has_admin or has_exams)
     requested_account_mode = ""
     if route_name in {"settings_page", "edit_profile"}:
         active = "account"
@@ -379,8 +386,13 @@ def staff_workspace_meta(request):
     # opened. A multi-role Teacher/Manager should not switch back to Teacher
     # chrome just because Settings/Profile are shared routes.
     admin_route = route_name.startswith("admin_") and route_name != "admin:index"
+    exam_office_only = has_exams and not (has_manager or has_admin)
     if requested_account_mode:
         mode = requested_account_mode
+    elif route_name in EXAM_OFFICE_ROUTES and (has_exams or has_admin):
+        mode = "exams"
+    elif exam_office_only and (route_name.startswith("manager_test_import") or route_name == "test_import_list_root"):
+        mode = "exams"
     elif admin_route and has_admin:
         mode = "admin"
     elif (route_name.startswith('manager_') or active == "manager" or route_name in MANAGER_WORKSPACE_ROUTES) and (
@@ -400,7 +412,8 @@ def staff_workspace_meta(request):
     elif active:
         mode = "teacher" if has_teacher else ("manager" if has_manager or has_admin else "support")
     else:
-        mode = "teacher" if has_teacher else ("manager" if has_manager else ("support" if has_support else ("admin" if has_admin else "")))
+        mode = "teacher" if has_teacher else ("manager" if has_manager else ("support" if has_support else (
+            "admin" if has_admin else ("exams" if has_exams else ""))))
 
     return {
         "staff_workspace_enabled": enabled,
@@ -410,9 +423,10 @@ def staff_workspace_meta(request):
         "staff_has_manager": has_manager,
         "staff_has_support": has_support,
         "staff_has_admin": has_admin,
+        "staff_has_exams": has_exams,
         # Admin remains a distinct switchable workspace. Manager access is still
         # available to platform admins for backwards-compatible operational overrides.
-        "staff_role_count": sum((has_teacher, has_manager or has_admin, has_admin, has_support)),
+        "staff_role_count": sum((has_teacher, has_manager or has_admin, has_admin, has_support, has_exams)),
         # V89: a callable, so the DB/cache are touched only when the sidebar draws the item.
         "hollihop_sync_busy": _hollihop_sync_busy if (has_manager or has_admin) else False,
         # V102: a red dot on "System health" while a part of MakonBook is down (one query, only when drawn).

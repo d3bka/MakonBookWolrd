@@ -20,6 +20,8 @@ class Base(TestCase):
     def setUp(self):
         self.teacher = User.objects.create_user("v120_teacher", password="x")
         self.teacher.groups.add(Group.objects.get_or_create(name="Teacher")[0])
+        self.coordinator = User.objects.create_user("v120_coord", password="x")
+        self.coordinator.groups.add(Group.objects.get_or_create(name="Exam Coordinator")[0])
         self.classroom = Classroom.objects.create(teacher=self.teacher, name="SAT A")
         self.aziz = User.objects.create_user("v120_aziz", email="aziz@example.com", password="x", first_name="Aziz")
         ClassroomMembership.objects.create(classroom=self.classroom, user=self.aziz, role="student", status="approved")
@@ -32,9 +34,10 @@ class Base(TestCase):
         self.seat = ExamSeat.objects.get(session=self.session, student=self.aziz)
 
     def publish(self, answers="ABC"):
-        data = {f"s_{self.seat.pk}": "checked"}
-        data.update({f"a_{self.seat.pk}_{n}": v for n, v in enumerate(answers, 1)})
-        svc.save_sheet(self.session, self.teacher, data, [self.seat])
+        from apps.sat.test_exam_sheet_v118 import write
+
+        write(self.seat, {str(n): v for n, v in enumerate(answers, 1)})
+        svc.set_status(ExamSeat.objects.get(pk=self.seat.pk), self.coordinator, "checked")
         with self.captureOnCommitCallbacks(execute=True):
             svc.publish(self.session)
         self.seat.refresh_from_db()
@@ -48,14 +51,16 @@ class AppealTests(Base):
         self.assertContains(self.client.get(url), "Request a re-check")
         self.client.post(url, {"action": "appeal", "reason": "Question 4: I wrote D."})
         appeal = ExamAppeal.objects.get()
-        self.assertTrue(MakonNotification.objects.filter(user=self.teacher, title__startswith="Re-check requested").exists())
+        # V133: the exam coordinator is told, not the class teacher.
+        self.assertTrue(MakonNotification.objects.filter(user=self.coordinator, title__startswith="Re-check requested").exists())
+        self.assertFalse(MakonNotification.objects.filter(user=self.teacher, title__startswith="Re-check requested").exists())
         page = self.client.post(url, {"action": "appeal", "reason": "again"}, follow=True)
         self.assertContains(page, "can be requested once")
 
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         appeals = reverse("teacher_exam_appeals_root")
         self.assertContains(self.client.get(appeals), "Question 4: I wrote D.")
-        self.client.post(appeals, {"appeal": appeal.pk, "response": "The paper shows B for question 4."})
+        self.client.post(appeals, {"appeal": appeal.pk, "response": "The app saved B for question 4."})
         appeal.refresh_from_db()
         self.assertEqual(appeal.status, "rejected")
         self.client.force_login(self.aziz)
@@ -64,7 +69,7 @@ class AppealTests(Base):
     def test_correction_answers_the_request(self):
         self.publish()
         appeal = svc.create_appeal(self.seat, "Question 4 is D on my paper.")
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         url = reverse("exam_seat_correct_root", args=[self.seat.pk])
         self.assertContains(self.client.get(url, {"appeal": appeal.pk}), "Question 4 is D on my paper.")
         with self.captureOnCommitCallbacks(execute=True):
@@ -82,12 +87,13 @@ class AppealTests(Base):
         with self.assertRaises(svc.ExamError):
             svc.create_appeal(self.seat, "late")
 
-    def test_other_teachers_do_not_see_the_requests(self):
+    def test_teachers_do_not_see_the_requests(self):
         self.publish()
         svc.create_appeal(self.seat, "Question 4")
-        outsider = User.objects.create_user("v120_outsider", password="x")
-        outsider.groups.add(Group.objects.get_or_create(name="Teacher")[0])
-        self.assertFalse(svc.appeals_for(outsider).exists())
+        self.assertFalse(svc.appeals_for(self.teacher).exists())  # V133: even the class teacher
+        self.assertTrue(svc.appeals_for(self.coordinator).exists())
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.get(reverse("teacher_exam_appeals_root")).status_code, 403)
 
 
 class EmailTests(Base):
@@ -118,7 +124,7 @@ class EmailTests(Base):
     def test_sheet_lists_students_without_email(self):
         self.aziz.email = ""
         self.aziz.save()
-        self.client.force_login(self.teacher)
+        self.client.force_login(self.coordinator)
         page = self.client.get(reverse("teacher_exam_sheet_root", args=[self.session.pk]))
         self.assertContains(page, "No e-mail for the results (1)")
 

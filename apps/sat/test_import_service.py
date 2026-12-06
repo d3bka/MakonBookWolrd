@@ -533,6 +533,8 @@ def _audit_staging(job: TestImportJob, progress_callback=None):
 
 
 def assign_reviewers(job: TestImportJob):
+    if job.target_test_type == Test.TYPE_EXAM:
+        return _assign_exam_reviewers(job)
     reviewers = list(
         SupportTeacherProfile.objects.filter(
             is_active=True,
@@ -561,6 +563,24 @@ def assign_reviewers(job: TestImportJob):
             notice.save(update_fields=["message", "is_read"])
 
 
+
+
+def _assign_exam_reviewers(job: TestImportJob):
+    """V133: an exam variant is reviewed by the Exam Coordinator(s) only — support teachers never see it."""
+    from django.contrib.auth.models import User
+
+    from .roles import EXAM_COORDINATOR_GROUP
+
+    coordinators = list(User.objects.filter(groups__name=EXAM_COORDINATOR_GROUP, is_active=True)
+                        .distinct().values_list("pk", flat=True))
+    job.reviews.exclude(reviewer_id__in=coordinators).delete()
+    for user_id in coordinators:
+        TestImportReview.objects.get_or_create(job=job, reviewer_id=user_id)
+        MakonNotification.objects.get_or_create(
+            user_id=user_id, type=MakonNotification.TYPE_TEST_REVIEW, title=f"Exam variant ready to check: {job.name}",
+            url=reverse("manager_test_import_detail_root", args=[job.pk]),
+            defaults={"message": f"{job.questions.count()} questions parsed. Check them, approve and publish the variant."},
+        )
 
 
 STRUCTURED_FORMAT_HEADER_RE = re.compile(r"\[\[\s*MAKONBOOK_STRUCTURED_PDF\s*:\s*([12])\s*\]\]", re.I)
@@ -1295,7 +1315,7 @@ def _process_structured_import_job(job_id: int, *, run_audit=False, progress_cal
                 "visual_error_count": meta.get("visual_error_count", 0),
             }
             structure["modules"].extend(meta["modules"])
-            if meta.get("test_type"):
+            if meta.get("test_type") and job.target_test_type != Test.TYPE_EXAM:  # V133: an exam variant stays one
                 structure["test_type"] = meta["test_type"]
                 job.target_test_type = meta["test_type"]
 

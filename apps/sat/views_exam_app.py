@@ -12,7 +12,6 @@ from django.views.decorators.http import require_GET, require_POST
 from . import exam_app as app
 from . import term_exams as svc
 from .exam_models import ExamSession
-from .roles import is_teacher
 
 
 def _json(request):
@@ -97,7 +96,7 @@ def api_time(request):
 
 def _session_for_teacher(request, session_id):
     session = get_object_or_404(ExamSession.objects.select_related("exam"), pk=session_id)
-    if not (is_teacher(request.user) or svc._is_manager(request.user)) or not svc.can_open_session(request.user, session):
+    if not svc._is_manager(request.user):  # V133: the Exam Coordinator (and the owner) only
         return None
     return session
 
@@ -107,11 +106,11 @@ def _session_for_teacher(request, session_id):
 def teacher_app_session_control(request, session_id):
     session = _session_for_teacher(request, session_id)
     if session is None:
-        return HttpResponseForbidden("Only the teachers of this exam can open it.")
+        return HttpResponseForbidden("Exam coordinator access required.")
     try:
         if request.POST.get("action") == "close":
             app.close_session(session)
-            messages.success(request, "Session closed. Every answer is saved; check the students as usual.")
+            messages.success(request, "Session closed. Who wrote is checked, who never joined is absent; publish when ready.")
         else:
             app.open_session(session)
             messages.success(request, f"Session open. Room code: {session.room_code}")

@@ -66,6 +66,7 @@ from .student_access import (
 )
 from apps.gamification.services import gamification_context, ensure_gamification_profile, record_vocabulary_review
 from .roles import (
+    can_run_exams,
     can_manage_classroom,
     is_manager as role_is_manager,
     is_platform_admin as role_is_platform_admin,
@@ -3822,8 +3823,9 @@ def start_Practise(request, pk):
     if getattr(test, 'test_type', Test.TYPE_REGULAR) == Test.TYPE_EVENT and not _test_library_privileged(user):
         messages.info(request, 'This test is configured as Event-only. Open it from Events when the event is available.')
         return redirect('events')
-    if getattr(test, 'test_type', Test.TYPE_REGULAR) == Test.TYPE_EXAM and not _test_library_privileged(user):
-        return HttpResponse("This test is a Mid/Final exam variant.", status=403)  # V117
+    if getattr(test, 'test_type', Test.TYPE_REGULAR) == Test.TYPE_EXAM and not can_run_exams(user):
+        # V133: an exam variant is opened only by the Exam Coordinator and the owner — not by teachers.
+        return HttpResponse("This test is a Mid/Final exam variant.", status=403)
 
     if not _test_attempts_open(test, user):
         return _redirect_closed_test(request, test)
@@ -12951,6 +12953,8 @@ def user_has_test_access(user, test):
     authenticated student when available. Event question banks cannot be opened
     through the normal SAT runner by students; GlobalEvent owns their start window.
     """
+    if getattr(test, 'test_type', Test.TYPE_REGULAR) == Test.TYPE_EXAM:
+        return can_run_exams(user)  # V133: never teachers, managers or students
     if _test_library_privileged(user):
         return True
     if not getattr(user, 'is_authenticated', False):
@@ -14828,6 +14832,8 @@ def classroom_entry(request):
         return redirect('manager_dashboard_root')
     if role_is_platform_admin(request.user):
         return redirect('admin_dashboard')
+    if can_run_exams(request.user):  # V133: the Exam Coordinator works in the exam office
+        return redirect('manager_exams_root')
     if is_support_teacher(request.user) or _ensure_support_profile_for_role(request.user):
         return redirect('support_teacher_dashboard_root')
 
