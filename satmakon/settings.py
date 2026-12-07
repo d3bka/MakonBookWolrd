@@ -67,7 +67,7 @@ SITE_PROTOCOL = env_str("SITE_PROTOCOL", "http" if DEBUG else "https")
 SITE_URL = f"{SITE_PROTOCOL}://{SITE_DOMAIN}"
 
 # The release shown in Settings → Platform version. Bump it with every release commit.
-MAKONBOOK_VERSION = "V136"
+MAKONBOOK_VERSION = "V137"
 
 # MakonBook World is temporarily hidden while the next game release is prepared.
 # Set MAKONBOOK_WORLD_ENABLED=1 to reopen all /world/ routes and the live sidebar link.
@@ -840,6 +840,8 @@ CELERY_BEAT_SCHEDULE["makon-hollihop-sat-history"] = {
 # V129: real SAT results from the private Telegram results chat (the bot must be its admin).
 # V134: the link of the topic with the score reports (right-click the topic → Copy link),
 # e.g. https://t.me/c/1987654321/5 — it names both the group and the topic.
+# V137: several links (one topic per city) separated by commas or spaces; the group alone
+# (-1001987654321) means every topic of that group, so new cities need no change here.
 SAT_RESULTS_TELEGRAM_TOPIC_ID = env_str("SAT_RESULTS_TELEGRAM_TOPIC_ID", "")
 SAT_RESULTS_DEEPSEEK_MODEL = env_str("SAT_RESULTS_DEEPSEEK_MODEL", "deepseek-flash")
 # After the Hollihop history (04:40): incomplete results are checked again.

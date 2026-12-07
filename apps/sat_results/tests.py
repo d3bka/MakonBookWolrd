@@ -544,16 +544,61 @@ class PdfReportTests(TestCase):
 
 class ResultsTopicTests(TestCase):
     def test_the_topic_link_names_the_group_and_the_topic(self):
-        from apps.telegram_bot.sat_results_chat import results_topic
+        from apps.telegram_bot.sat_results_chat import results_topics
 
+        group = -1001987654321
         for value, expected in [
-            ("https://t.me/c/1987654321/5", (-1001987654321, 5)),
-            ("t.me/c/1987654321/5/120", (-1001987654321, 5)),  # a message link inside the topic
-            ("-1001987654321/7", (-1001987654321, 7)),
-            ("", None), ("-1001987654321", None), ("https://t.me/somegroup/5", None),
+            ("https://t.me/c/1987654321/5", {group: frozenset({5})}),
+            ("t.me/c/1987654321/5/120", {group: frozenset({5})}),  # a message link inside the topic
+            ("-1001987654321/7", {group: frozenset({7})}),
+            ("", {}), ("https://t.me/somegroup/5", {}), ("1987654321", {}), ("t.me/c/1987654321/abc", {}),
         ]:
             with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID=value):
-                self.assertEqual(results_topic(), expected, value)
+                self.assertEqual(results_topics(), expected, value)
+
+    def test_one_topic_per_city_or_the_whole_group(self):
+        from apps.telegram_bot.sat_results_chat import results_topics
+
+        group = -1001987654321
+        six = ("https://t.me/c/1987654321/5, https://t.me/c/1987654321/9\nhttps://t.me/c/1987654321/12 "
+               "https://t.me/c/1987654321/15;https://t.me/c/1987654321/18 , https://t.me/c/1987654321/1")
+        with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID=six):
+            self.assertEqual(results_topics(), {group: frozenset({1, 5, 9, 12, 15, 18})})
+        for whole in ["-1001987654321", "https://t.me/c/1987654321", "https://t.me/c/1987654321/5 -1001987654321"]:
+            with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID=whole):
+                self.assertEqual(results_topics(), {group: None}, whole)  # every topic, new cities too
+        with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID="https://t.me/c/1987654321/5 https://t.me/somegroup/5"):
+            self.assertEqual(results_topics(), {group: frozenset({5})})  # a bad link is skipped, not fatal
+
+    def test_the_bot_reads_only_the_listed_topics(self):
+        import asyncio
+        from types import SimpleNamespace
+
+        from aiogram import Dispatcher
+
+        from apps.telegram_bot import sat_results_chat as chat
+
+        def post(chat_id, topic):
+            return SimpleNamespace(chat=SimpleNamespace(id=chat_id), is_topic_message=topic is not None,
+                                   message_thread_id=topic)
+
+        def reads(value, message):
+            with self.settings(SAT_RESULTS_TELEGRAM_TOPIC_ID=value):
+                dp = Dispatcher()
+                self.assertTrue(chat.register(dp))
+            check = dp.message.handlers[0].filters[0].callback
+            return asyncio.run(check(message)) if asyncio.iscoroutinefunction(check) else check(message)
+
+        group = -1001987654321
+        cities = "https://t.me/c/1987654321/5 https://t.me/c/1987654321/9"
+        self.assertTrue(reads(cities, post(group, 5)))
+        self.assertTrue(reads(cities, post(group, 9)))
+        self.assertFalse(reads(cities, post(group, 7)))      # another topic
+        self.assertFalse(reads(cities, post(group, None)))   # General
+        self.assertFalse(reads(cities, post(-1005555, 5)))   # another group
+        self.assertTrue(reads("-1001987654321", post(group, 77)))  # whole group: a new city's topic
+        self.assertTrue(reads("-1001987654321", post(group, None)))
+        self.assertFalse(reads("-1001987654321", post(-1005555, 5)))
 
     def test_only_the_chosen_topic_counts(self):
         from types import SimpleNamespace
