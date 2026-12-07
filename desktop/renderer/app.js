@@ -1,7 +1,7 @@
 /* MakonBook Exam — the exam page. Talks to the app only through window.exam.
  * 0.2.0: laid out like a digital SAT screen — passage and question side by side (R&W), one centred
  * column (Math), highlights, Mark for Review, crossing out choices, a question map, a "Check your work"
- * page, text size / font / line spacing, a line reader, and (when the variant allows) the Desmos
+ * page, text size / font / line spacing, a line reader, and (when the variant allows) the MakonBook
  * calculator and the reference sheet. Answers still go to the server exactly as before. */
 (function () {
   "use strict";
@@ -10,10 +10,9 @@
   const SIZES = [14, 15.5, 17, 19.5, 22];
   const FONTS = { sans: '"Segoe UI", system-ui, sans-serif', serif: 'Georgia, Cambria, "Times New Roman", serif' };
   const LINES = { normal: 1.6, wide: 2 };
-  const DESMOS_URL = /^https:\/\/www\.desmos\.com\/api\/v[\d.]+\/calculator\.js\?apiKey=[\w-]+$/;
 
   const state = {
-    session: null, title: "", subject: "", student: "", tools: {}, desmosSrc: "",
+    session: null, title: "", subject: "", student: "", tools: {},
     questions: [], answers: {}, index: 0, deadline: 0, offset: 0, pendingSession: null,
     marked: new Set(), struck: {}, highlights: {}, eliminate: false, reviewing: false,
     timerHidden: false, fiveMinutes: false,
@@ -184,7 +183,6 @@
     state.subject = data.subject || "";
     state.student = data.student || $("who").textContent || "";
     state.tools = data.tools || {};
-    state.desmosSrc = data.desmos_src || "";
     state.questions = data.questions;
     state.answers = Object.assign({}, data.answers);
     state.index = 0;
@@ -203,7 +201,6 @@
     $("watermark").textContent = (data.watermark + "     ").repeat(80);
     $("tool-calc").hidden = !state.tools.calculator;
     $("tool-ref").hidden = !state.tools.reference;
-    if (state.tools.calculator) loadDesmos();  // ready before the student opens it
     const text = $("dir-text");
     text.innerHTML = "";
     directions().forEach((line) => { const p = document.createElement("p"); p.textContent = line; text.appendChild(p); });
@@ -574,19 +571,12 @@
     head.addEventListener("pointerup", () => { from = null; });
   });
 
-  // -------- the Desmos calculator (only when the exam variant allows it), set up as in Bluebook:
-  // graphing, tables, sliders, the keypad and degree/radian settings; no images, folders, notes,
-  // links or graph links. The student's work stays for the whole exam (closing the pane or even
+  // -------- the MakonBook calculator (only when the exam variant allows it): graphs, tables,
+  // sliders, regressions, the keypad and degree/radian settings — built into the app, so it works
+  // without the internet. The student's work stays for the whole exam (closing the pane or even
   // restarting the app keeps it) and is forgotten when the exam ends.
 
-  const DESMOS_OPTIONS = {
-    keypad: true, graphpaper: true, expressions: true, settingsMenu: true, zoomButtons: true,
-    expressionsTopbar: true, pointsOfInterest: true, trace: true, sliders: true, border: false,
-    images: false, folders: false, notes: false, links: false, pasteGraphLink: false,
-    qwertyKeyboard: true, decimalToFraction: true,
-  };
   let calculator = null;
-  let desmosScript = null;
   let calcSaveTimer = null;
   const calcKey = () => `mbx.calc.${state.session}.${state.student}`;
 
@@ -602,49 +592,21 @@
     clearTimeout(calcSaveTimer);
     if (calculator) { try { calculator.destroy(); } catch (error) { /* already gone */ } }
     calculator = null;
-    calcNote("Loading the calculator…");
+    $("calc-body").innerHTML = "";
     setCalcSize(false);
   }
 
-  // Desmos's script, loaded once (begin() starts it early so the calculator opens at once)
-  function loadDesmos() {
-    if (window.Desmos && window.Desmos.GraphingCalculator) return Promise.resolve(true);
-    if (!DESMOS_URL.test(state.desmosSrc)) return Promise.resolve(false);
-    if (!desmosScript) {
-      desmosScript = new Promise((resolve) => {
-        const script = document.createElement("script");
-        script.src = state.desmosSrc;
-        script.async = true;
-        script.onload = () => resolve(Boolean(window.Desmos && window.Desmos.GraphingCalculator));
-        script.onerror = () => { script.remove(); desmosScript = null; resolve(false); };
-        document.head.appendChild(script);
-      });
-    }
-    return desmosScript;
-  }
-
-  function startCalculator() {
-    const el = document.createElement("div");
-    el.style.cssText = "position:absolute;inset:0";
+  function loadCalculator() {
+    if (calculator || !state.tools.calculator || !state.session) return;
+    if (!window.MakonCalc) { calcNote("The calculator could not start. Tell the exam coordinator."); return; }
     $("calc-body").innerHTML = "";
-    $("calc-body").appendChild(el);
-    calculator = window.Desmos.GraphingCalculator(el, DESMOS_OPTIONS);
+    calculator = window.MakonCalc.create($("calc-body"));
     const saved = read(calcKey(), null);
-    if (saved) { try { calculator.setState(saved, { allowUndo: false }); } catch (error) { /* start empty */ } }
+    if (saved) { try { calculator.setState(saved); } catch (error) { /* start empty */ } }
     calculator.observeEvent("change", () => {
       clearTimeout(calcSaveTimer);
       calcSaveTimer = setTimeout(() => { if (calculator && state.session) write(calcKey(), calculator.getState()); }, 400);
     });
-  }
-
-  async function loadCalculator() {
-    if (calculator || !state.tools.calculator) return;
-    calcNote("Loading the calculator…");
-    const ok = await loadDesmos();
-    if (calculator || $("calc").hidden || !state.session) return;
-    if (ok) startCalculator();
-    else if (!DESMOS_URL.test(state.desmosSrc)) calcNote("The calculator is not available. Tell the exam coordinator.");
-    else calcNote("The calculator needs the internet. Check the connection, then close the calculator and open it again.");
   }
 
   if (window.ResizeObserver) new ResizeObserver(() => { if (calculator) calculator.resize(); }).observe($("calc"));

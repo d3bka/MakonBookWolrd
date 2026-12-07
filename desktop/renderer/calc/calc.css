@@ -1,0 +1,131 @@
+/* MakonBook Calculator — expression list on the left (or below the graph when narrow),
+   graph paper, keypad at the bottom. Light only. */
+.mbc{--mbc-line:#dfe2e8;--mbc-soft:#f4f5f7;--mbc-ink:#10131a;--mbc-ink-2:#5b6472;--mbc-accent:#4b12a6;
+  position:absolute;inset:0;display:grid;grid-template-columns:minmax(250px,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  background:#fff;color:var(--mbc-ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif;user-select:none;overflow:hidden}
+.mbc *{box-sizing:border-box}
+.mbc [hidden]{display:none!important}
+.mbc svg{flex:0 0 auto}
+.mbc-list{grid-column:1;grid-row:1;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--mbc-line);background:#fff;position:relative}
+.mbc-graph{grid-column:2;grid-row:1;position:relative;min-height:0;min-width:0;overflow:hidden}
+.mbc-keypad{grid-column:1/-1;grid-row:2}
+.mbc.list-hidden{grid-template-columns:0 minmax(0,1fr)}
+.mbc.list-hidden .mbc-list{display:none}
+/* narrow (the docked pane): graph on top, list below */
+.mbc.narrow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,44%) minmax(0,1fr) auto}
+.mbc.narrow .mbc-graph{grid-column:1;grid-row:1;border-bottom:1px solid var(--mbc-line)}
+.mbc.narrow .mbc-list{grid-column:1;grid-row:2;border-right:0}
+.mbc.narrow .mbc-keypad{grid-row:3}
+.mbc.narrow.list-hidden{grid-template-rows:minmax(0,1fr) 0 auto}
+
+/* top bar */
+.mbc-top{display:flex;align-items:center;gap:2px;padding:5px 6px;background:var(--mbc-soft);border-bottom:1px solid var(--mbc-line);position:relative}
+.mbc-grow{flex:1}
+.mbc-ib{width:34px;height:32px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#3d4350;cursor:pointer}
+.mbc-ib:hover:not(:disabled){background:#e5e7ec}
+.mbc-ib:disabled{opacity:.35;cursor:default}
+.mbc-menu{position:absolute;top:40px;left:6px;z-index:20;background:#fff;border:1px solid var(--mbc-line);border-radius:10px;box-shadow:0 12px 30px -10px rgba(16,19,26,.35);padding:4px;min-width:160px}
+.mbc-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 12px;border-radius:7px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer;color:var(--mbc-ink)}
+.mbc-menu button:hover{background:var(--mbc-soft)}
+
+/* rows */
+.mbc-rows{flex:1;overflow:auto;min-height:0}
+.mbc-row{display:flex;align-items:stretch;border-bottom:1px solid var(--mbc-line);position:relative;background:#fff}
+.mbc-gutter{flex:0 0 44px;background:var(--mbc-soft);border-right:1px solid var(--mbc-line);position:relative;display:flex;align-items:center;justify-content:center}
+.mbc-num{position:absolute;top:3px;left:5px;font-size:10.5px;color:#8a92a0}
+.mbc-row.selected .mbc-gutter{background:var(--mbc-accent);border-color:var(--mbc-accent)}
+.mbc-row.selected .mbc-num{color:#fff}
+.mbc-dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--c);background:var(--c);cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px #fff}
+.mbc-dot.off{background:#fff;box-shadow:none}
+.mbc-row.selected .mbc-dot{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #fff}
+.mbc-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.mbc-input{min-height:52px;display:flex;align-items:center}
+.mbc-field{flex:1;min-width:0;font-size:19px;padding:10px 10px;border:0;outline:none;background:transparent;color:var(--mbc-ink)}
+math-field.mbc-field{--caret-color:var(--mbc-accent);--selection-background-color:rgba(75,18,166,.18);--contains-highlight-background-color:transparent;--primary:var(--mbc-accent)}
+math-field.mbc-field::part(menu-toggle),math-field.mbc-field::part(virtual-keyboard-toggle){display:none}
+math-field.mbc-field:focus-within{outline:none}
+.mbc-field.plain{font:18px "Cambria Math",Cambria,serif}
+.mbc-del{position:absolute;top:6px;right:4px;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#8a92a0;cursor:pointer;opacity:0}
+.mbc-row:hover .mbc-del,.mbc-row.selected .mbc-del{opacity:1}
+.mbc-del:hover{background:var(--mbc-soft);color:var(--mbc-ink)}
+
+/* what a line shows under the formula */
+.mbc-out:empty{display:none}
+.mbc-out{padding:0 34px 8px 10px}
+.mbc-out.value{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.mbc-eq{display:inline-block;padding:3px 10px;border-radius:7px;background:var(--mbc-soft);font:18px "Cambria Math",Cambria,"Times New Roman",serif;color:#3d4350;user-select:text}
+.mbc-frac{border:1px solid var(--mbc-line);background:#fff;border-radius:6px;font:600 12px "Segoe UI",system-ui,sans-serif;padding:3px 7px;cursor:pointer;color:var(--mbc-ink-2)}
+.mbc-err{display:flex;align-items:flex-start;gap:6px;color:#a16207;font-size:12.5px;line-height:1.35}
+.mbc-err svg{margin-top:1px}
+.mbc-add-sliders{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:var(--mbc-ink-2)}
+.mbc-chip{border:1px solid var(--mbc-line);background:#fff;border-radius:999px;padding:2px 11px;font:15px "Cambria Math",Cambria,serif;cursor:pointer}
+.mbc-chip:hover{border-color:var(--mbc-accent);color:var(--mbc-accent)}
+.mbc-out.slider{display:flex;align-items:center;gap:8px}
+.mbc-limit{width:46px;border:0;border-bottom:1px solid var(--mbc-line);background:transparent;font:13px "Segoe UI",system-ui,sans-serif;color:var(--mbc-ink-2);text-align:center;padding:2px 0}
+.mbc-limit:focus{outline:none;border-color:var(--mbc-accent)}
+.mbc-range{flex:1;min-width:60px;accent-color:var(--c);height:20px;cursor:pointer}
+.mbc-out.regression{font-size:13px}
+.mbc-reg-title{margin:0 0 3px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mbc-ink-2)}
+.mbc-reg-params{display:flex;flex-wrap:wrap;gap:6px 14px;font:17px "Cambria Math",Cambria,serif}
+.mbc-reg-stat{margin:4px 0 0;font:15px "Cambria Math",Cambria,serif;color:var(--mbc-ink-2)}
+.mbc-row.has-error .mbc-gutter{box-shadow:inset 3px 0 0 #d97706}
+
+/* tables */
+.mbc-row.is-table .mbc-body{padding:10px 34px 10px 10px}
+.mbc-table{border-collapse:collapse;width:100%;max-width:300px}
+.mbc-table th{background:var(--mbc-soft);border:1px solid var(--mbc-line);padding:4px 6px;font:italic 17px "Cambria Math",Cambria,serif;font-weight:400}
+.mbc-table td{border:1px solid var(--mbc-line);padding:0}
+.mbc-cell{width:100%;border:0;padding:6px 8px;font:16px "Cambria Math",Cambria,serif;text-align:center;background:transparent;color:var(--mbc-ink)}
+.mbc-cell:focus{outline:2px solid var(--mbc-accent);outline-offset:-2px}
+
+/* list foot: keypad toggle */
+.mbc-list-foot{padding:6px;border-top:1px solid var(--mbc-line);background:#fff}
+.mbc-kbd-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--mbc-line);background:var(--mbc-soft);border-radius:8px;padding:5px 10px;cursor:pointer;color:#3d4350;font-size:11px}
+.mbc-kbd-toggle.on{background:var(--mbc-accent);border-color:var(--mbc-accent);color:#fff}
+.mbc-kbd-toggle.on span{display:inline-block;transform:rotate(180deg)}
+
+/* graph and its buttons */
+.mbc-graph-host{position:absolute;inset:0}
+.mbc-canvas{display:block;touch-action:none;cursor:grab}
+.mbc-canvas.panning{cursor:grabbing}
+.mbc-zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.mbc-zoom-pair{display:flex;flex-direction:column;border-radius:8px;box-shadow:0 1px 4px rgba(16,19,26,.22);overflow:hidden}
+.mbc-zoom-pair .mbc-gb{border-radius:0;box-shadow:none}
+.mbc-zoom-pair .mbc-gb+.mbc-gb{border-top:1px solid var(--mbc-line)}
+.mbc-gb{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:#fff;color:#3d4350;cursor:pointer;box-shadow:0 1px 4px rgba(16,19,26,.22)}
+.mbc-gb:hover{background:var(--mbc-soft)}
+.mbc-showlist{position:absolute;top:10px;left:10px;z-index:5}
+.mbc-settings{position:absolute;top:10px;right:56px;z-index:10;width:220px;background:#fff;border:1px solid var(--mbc-line);border-radius:12px;box-shadow:0 14px 34px -12px rgba(16,19,26,.4);padding:12px 14px}
+.mbc-set-title{margin:6px 0 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mbc-ink-2)}
+.mbc-set-row{display:flex;gap:14px}
+.mbc-check{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:14px;cursor:pointer}
+.mbc-check input{width:16px;height:16px;margin:0;accent-color:var(--mbc-accent)}
+.mbc-set-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mbc-btn{border:1px solid var(--mbc-line);background:#fff;border-radius:8px;padding:5px 10px;font:600 12.5px "Segoe UI",system-ui,sans-serif;cursor:pointer;color:var(--mbc-ink)}
+.mbc-btn:hover{background:var(--mbc-soft)}
+.mbc-btn.danger{color:#b91c1c}
+
+/* keypad */
+.mbc-keypad{background:#dde0e6;border-top:1px solid #c9cdd6;padding:8px 8px 10px}
+.mbc-krow{display:flex;gap:5px;margin-bottom:5px}
+.mbc-krow:last-child{margin-bottom:0}
+.mbc-krow.center{justify-content:center}
+.mbc-krow.end{justify-content:flex-end;margin-top:6px}
+.mbc-kgap{flex:0 0 8px}
+.mbc-key{flex:1 1 0;min-width:0;height:38px;border:0;border-radius:6px;background:#fff;box-shadow:0 1px 0 rgba(16,19,26,.25);font:18px "Cambria Math",Cambria,"Times New Roman",serif;color:var(--mbc-ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 2px;white-space:nowrap}
+.mbc-key sup{align-self:flex-start;margin-top:6px}
+.mbc-key sub{align-self:flex-end;margin-bottom:6px}
+.mbc-key:active{transform:translateY(1px);box-shadow:none}
+.mbc-key.wide{flex-grow:2.1}
+.mbc-key.dark{background:#7b8291;color:#fff}
+.mbc-key.fn{background:#c3c8d2;font:600 13px "Segoe UI",system-ui,sans-serif}
+.mbc-key.enter{background:var(--mbc-accent);color:#fff}
+.mbc-key sup,.mbc-key sub{font-size:.62em}
+.mbc-kp-main .mbc-krow .mbc-key{max-width:64px}
+.mbc-kp-main .mbc-krow .mbc-key.wide{max-width:134px}
+.mbc-kgroup p{margin:2px 0 4px;font:700 10.5px "Segoe UI",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5b6472}
+.mbc-kwrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.mbc-kwrap .mbc-key{flex:0 0 auto;min-width:62px;font:15px "Cambria Math",Cambria,serif;height:34px}
+.mbc-kp-funcs{max-height:230px;overflow:auto}
+.mbc-kp-abc .mbc-key{flex:0 0 auto;width:min(9%,46px)}
+.mbc-kp-abc .mbc-key.fn,.mbc-kp-abc .mbc-key.enter,.mbc-kp-abc .mbc-key.dark{width:auto;min-width:56px}

@@ -115,7 +115,8 @@ def _seat_for(user, session_id):
 
 
 def exam_tools(session):
-    """V135: what the app offers — the Math part of a variant may give Desmos and the reference sheet."""
+    """V135: what the app offers — the Math part of a variant may give the calculator (MakonBook's own,
+    built into the app, works offline) and the reference sheet."""
     math = session.subject == "math"
     return {"calculator": math and bool(session.test.exam_calculator),
             "reference": math and bool(session.test.exam_reference_sheet)}
@@ -164,21 +165,13 @@ def join(user, session_id, code, client):
     seat.save(update_fields=["app_started_at", "app_last_seen_at", "app_client", "updated_at"])
     ExamAppEvent.objects.create(seat=seat, kind="joined", detail={"client": client})
     name = seat.student.get_full_name() or seat.student.username
-    tools = exam_tools(session)
-    if tools["calculator"]:
-        from .templatetags.runner_tags import desmos_calculator_src
-
-        desmos_src = desmos_calculator_src()
-    else:
-        desmos_src = ""
     return {
         **seat_summary(seat),
         "server_time": now.isoformat(),
         "deadline": session.ends_at.isoformat(),
         "subject": session.subject,
         "student": name,
-        "tools": tools,
-        "desmos_src": desmos_src,
+        "tools": exam_tools(session),
         "watermark": f"{name} · {seat.classroom.name}",
         "questions": _question_payload(seat),
         "answers": seat.answers or {},

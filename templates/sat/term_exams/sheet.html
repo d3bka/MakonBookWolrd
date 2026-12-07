@@ -47,7 +47,7 @@ html[data-theme] .mb50-shell .sh118 input.sh118-reason{width:140px!important;min
     <span class="ex117-kicker" style="margin-top:12px"><i class="bi bi-laptop"></i> Room and results</span>
     <h1>{{ session.exam.display_title }} · {{ session.get_subject_display }}{% if session.is_retake %} (retake){% endif %}</h1>
     <p class="ex117-sub">{{ session.starts_at|date:"D d.m.Y H:i" }} · {{ session.duration_minutes }} min{% if session.room %} · {{ session.room }}{% endif %} · variant {{ session.test.name }}. Students write in the MakonBook Exam app; nobody types answers. When the time is over the session closes by itself: who wrote is checked, who never joined is absent.</p>
-    {% if session.subject == 'math' %}<p class="ex117-sub">In the app: Desmos calculator <strong>{% if session.test.exam_calculator %}on{% else %}off{% endif %}</strong>, reference sheet <strong>{% if session.test.exam_reference_sheet %}on{% else %}off{% endif %}</strong>.</p>
+    {% if session.subject == 'math' %}<p class="ex117-sub">In the app: calculator <strong>{% if session.test.exam_calculator %}on{% else %}off{% endif %}</strong>, reference sheet <strong>{% if session.test.exam_reference_sheet %}on{% else %}off{% endif %}</strong>.</p>
     <details class="xt135-fold"><summary>Change the tools of variant {{ session.test.name }}</summary>
       <form method="post" action="{% url 'manager_managed_test_exam_tools_root' session.test.pk %}">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">

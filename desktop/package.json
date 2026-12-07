@@ -15,7 +15,8 @@
     "dist:win": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
-    "katex": "0.16.10"
+    "katex": "0.16.10",
+    "mathlive": "0.111.4"
   },
   "devDependencies": {
     "cross-env": "7.0.3",

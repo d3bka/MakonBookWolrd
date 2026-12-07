@@ -30,14 +30,23 @@ Light only, laid out like the digital SAT, in MakonBook colours:
 - Footer: the student's name, whether the answers are saved, **Question N of M** (the question map:
   answered, unanswered, marked), **Back** / **Next**. After the last question comes **Check your work**,
   where the student presses **Finish the exam**.
-- **Calculator** (Desmos) and **Reference** (the SAT formula sheet) appear only in a Math session, and only
+- **Calculator** and **Reference** (the SAT formula sheet) appear only in a Math session, and only
   when the exam variant allows them. The coordinator answers two Yes/No questions when publishing the
   variant (Import center) and can change them on the variant's import page or in the session room.
-  The calculator is Desmos set up as in Bluebook (which is Desmos too): a pane docked on the left of the
-  question (drag its edge to resize, **Expand** / **Collapse**), graphs, tables, sliders, the keypad and
-  degree/radian settings, without images, folders, notes or links. The student's work stays for the whole
-  exam (closing the pane or restarting the app keeps it). Desmos is loaded from desmos.com when the exam
-  starts (needs the internet) with `DESMOS_API_KEY`; without the key Desmos shows a "trial key" note.
+  The calculator is MakonBook's own graphing calculator (`renderer/calc/`), built into the app: no
+  internet, no licence fee. It sits in a pane docked on the left of the question (drag its edge to resize,
+  **Expand** / **Collapse**) and works like the graphing calculator on the digital SAT:
+  - an expression list with real formula fields (MathLive, MIT licence): `y = x^2 - 4`, `f(x) = …`,
+    `x = 3`, circles and other equations in x and y, inequalities (shaded), points `(2, 3)`;
+  - numbers are evaluated at once (`= 14`, fraction ⇄ decimal), `a = 1` gets a slider, a missing letter
+    offers "add slider";
+  - grey points of interest on the selected curve: zeros, turning points, the y-intercept and
+    intersections — click one to keep its coordinates; drag along a curve to trace it;
+  - tables (x₁, y₁) with their points plotted, statistics (mean, median, stdev, min, max, count, total)
+    and regressions such as `y_1 ~ mx_1 + b` or `y_1 ~ ab^{x_1}` (parameters and R²);
+  - a keypad (numbers, functions, letters), degrees / radians, grid, undo / redo, zoom, default view.
+  The student's work stays for the whole exam (closing the pane or restarting the app keeps it).
+  The maths (`calc/math.js`) has its own unit tests: `node --test test/`.
 
 Marks, crossed-out choices and highlights stay on the computer until the exam ends; answers go to the
 server as before.
@@ -60,7 +69,7 @@ Needs Node.js 20.
 
 ```
 cd desktop
-npm install          # also copies KaTeX into renderer/vendor
+npm install          # also copies KaTeX and MathLive into renderer/vendor
 npm test             # unit tests (no Electron needed)
 npm start            # run against makonbook.uz
 npm run start:local  # run against http://127.0.0.1:8000

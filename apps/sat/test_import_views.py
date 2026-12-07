@@ -360,7 +360,7 @@ def managed_test_edit(request, test_name):
 @login_required(login_url="/login/")
 @require_POST
 def managed_test_exam_tools(request, test_name):
-    """V135: the Desmos calculator and the reference sheet of an exam variant in the MakonBook Exam app."""
+    """V135: the calculator and the reference sheet of an exam variant in the MakonBook Exam app."""
     test = get_object_or_404(Test, pk=test_name, test_type=Test.TYPE_EXAM)
     if not can_run_exams(request.user):
         return HttpResponseForbidden("Exam variants belong to the exam coordinator.")
@@ -1125,7 +1125,7 @@ def test_import_publish(request, job_id):
         # V135: the coordinator decides what the exam app gives in the Math part.
         exam_tools = _exam_tools_from(request.POST)
         if exam_tools is None:
-            messages.error(request, "Answer both questions about the exam app: the Desmos calculator and the reference sheet.")
+            messages.error(request, "Answer both questions about the exam app: the calculator and the reference sheet.")
             return redirect(f"{reverse('manager_test_import_detail_root', args=[job.pk])}#exam-tools")
     try:
         test = publish_import_job(job.pk, published_by=request.user, exam_tools=exam_tools)

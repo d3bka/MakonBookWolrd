@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://www.desmos.com; style-src 'self' 'unsafe-inline' https://www.desmos.com; img-src 'self' https: data: blob:; font-src 'self' data: https://www.desmos.com; connect-src https://www.desmos.com; worker-src 'self' blob:; media-src data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'none'">
   <title>MakonBook Exam</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="calc/calc.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -75,7 +76,7 @@
     <div id="warning" class="warning" role="alert" hidden></div>
 
     <div class="xmain">
-    <!-- Desmos calculator: a pane docked on the left, as in Bluebook; its right edge resizes it -->
+    <!-- the MakonBook calculator: a pane docked on the left, as in Bluebook; its right edge resizes it -->
     <aside id="calc" class="calc-dock" aria-label="Calculator" hidden>
       <div class="calc-head">
         <strong>Calculator</strong><span class="grow"></span>
@@ -219,6 +220,10 @@
 
   <script src="vendor/katex/katex.min.js"></script>
   <script src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="vendor/mathlive/mathlive.min.js"></script>
+  <script src="calc/math.js"></script>
+  <script src="calc/graph.js"></script>
+  <script src="calc/calc.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

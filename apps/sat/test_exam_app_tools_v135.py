@@ -1,10 +1,10 @@
-"""V135: the Desmos calculator and the reference sheet of an exam variant in the MakonBook Exam app."""
+"""V135: the calculator and the reference sheet of an exam variant in the MakonBook Exam app."""
 import json
 from datetime import timedelta
 
 from django.contrib.auth.models import Group, User
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -109,7 +109,6 @@ class VariantPageToolsTests(TestCase):
         self.assertTrue(self.variant.exam_calculator)
 
 
-@override_settings(DESMOS_API_KEY="test-key-135")
 class AppPayloadTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -140,7 +139,7 @@ class AppPayloadTests(TestCase):
                                      starts_at=timezone.now() + timedelta(days=1), duration_minutes=60)
         self.client.force_login(coordinator)
         page = self.client.get(reverse("teacher_exam_sheet_root", args=[session.pk]))
-        self.assertContains(page, "Desmos calculator <strong>on</strong>, reference sheet <strong>off</strong>")
+        self.assertContains(page, "calculator <strong>on</strong>, reference sheet <strong>off</strong>")
         self.assertContains(page, "Change the tools of variant MID-APP")
 
     def test_math_gets_the_variants_tools(self):
@@ -148,9 +147,8 @@ class AppPayloadTests(TestCase):
         self.assertEqual(data["subject"], "math")
         self.assertEqual(data["student"], "Aziz K")
         self.assertEqual(data["tools"], {"calculator": True, "reference": False})
-        self.assertEqual(data["desmos_src"], "https://www.desmos.com/api/v1.10/calculator.js?apiKey=test-key-135")
+        self.assertNotIn("desmos_src", data)  # the calculator is built into the app
 
     def test_reading_and_writing_gets_no_math_tools(self):
         data = self.joined("english")
         self.assertEqual(data["tools"], {"calculator": False, "reference": False})
-        self.assertEqual(data["desmos_src"], "")
