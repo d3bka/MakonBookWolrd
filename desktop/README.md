@@ -77,7 +77,7 @@ npm run dist:win     # Windows installer in dist/
 ```
 
 GitHub Actions (`.github/workflows/desktop.yml`) runs the tests on every change in `desktop/`.
-A manual run builds the installer as an artifact; a tag `desktop-v0.2.0` also attaches it to a release,
+A manual run builds the installer as an artifact; a tag `desktop-v0.2.1` also attaches it to a release,
 which is what students download (`MAKONBOOK_EXAM_APP_URL`, default the latest release page).
 
 The installer is not code-signed yet, so Windows SmartScreen shows “Unknown publisher → Run anyway”.

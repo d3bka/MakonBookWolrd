@@ -152,3 +152,36 @@ test("unfinished lines say what is missing instead of crashing", () => {
     assert.ok(r.error.length > 3);
   }
 });
+
+test("what the keyboard types: one-character fractions and roots without braces, and ~", () => {
+  // MathLive saves 1/3 typed on the keyboard as \frac13 (no braces)
+  near(value("\\frac13"), 1 / 3);
+  near(value("\\frac12+\\frac23"), 7 / 6);
+  near(value("\\frac{5}{12}"), 5 / 12);
+  near(value("\\frac{10}3"), 10 / 3);
+  near(value("\\frac3{10}"), 0.3);
+  near(value("\\frac\\pi2"), Math.PI / 2);
+  near(value("2\\frac13"), 2 / 3); // 2·(1/3), as written
+  near(value("\\frac{\\frac12}4"), 1 / 8);
+  near(value("\\sqrt4"), 2);
+  near(value("\\sqrt[3]8"), 2);
+  near(value("\\sqrt{16}+\\frac14"), 4.25);
+  near(value("\\dfrac34"), 0.75);
+  // \left( \right) and other commands are left alone
+  near(value("\\left(\\frac12\\right)^2"), 0.25);
+  // a ~ typed on the keyboard arrives as \~
+  const fit = M.analyze([
+    { id: 1, type: "table", columns: [{ name: "x_1", values: ["1", "2", "3", "4"] }, { name: "y_1", values: ["3", "5", "7", "9"] }] },
+    { id: 2, type: "expr", latex: "y_1\\~mx_1+b" },
+  ]).get(2);
+  assert.strictEqual(fit.kind, "regression");
+  near(fit.params.find((p) => p.name === "m").value, 2, 1e-6);
+});
+
+test("a regression line without its data names what is missing as a list, like every other line", () => {
+  for (const latex of [String.raw`y\sim mx+b`, String.raw`y\sim m`, String.raw`q\sim mx+b`]) {
+    const r = one(latex);
+    assert.strictEqual(r.kind, "error");
+    assert.ok(Array.isArray(r.missing), `${latex}: ${JSON.stringify(r.missing)}`);
+  }
+});

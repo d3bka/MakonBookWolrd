@@ -15,6 +15,9 @@
     total: "\\operatorname{total}", count: "\\operatorname{count}", min: "\\min", max: "\\max", abs: "\\left|#?\\right|",
     "<=": "\\le", ">=": "\\ge", infinity: "\\infty", "*": "\\cdot",
   };
+  // keys (besides characters) kept for a line that is about to get the focus, and how they are replayed
+  const KEPT_KEYS = new Map([["Enter", null], ["Backspace", "deleteBackward"], ["ArrowLeft", "moveToPreviousChar"],
+    ["ArrowRight", "moveToNextChar"], ["ArrowUp", "moveUp"], ["ArrowDown", "moveDown"]]);
   let counter = 0;
   const newId = () => `e${Date.now().toString(36)}${(counter++).toString(36)}`;
 
@@ -169,6 +172,8 @@
         if (!this.settingsPop.contains(e.target)) this.settingsPop.hidden = true;
       };
       document.addEventListener("pointerdown", this.onDocDown);
+      this.onDocKey = (e) => this.holdKey(e);
+      document.addEventListener("keydown", this.onDocKey, true);
     }
 
     buildSettings() {
@@ -338,8 +343,85 @@
           if (atEnd && this.hasMathLive && row.field.executeCommand) row.field.executeCommand("moveToMathfieldEnd");
         } else if (row.inputs) row.inputs[0][0].focus();
       };
+      // MathLive moves the real focus ~60 ms after focus() (longer on a busy laptop). Keys typed in
+      // between would land in the old line or be lost (it may just have been deleted), so they are
+      // kept (holdKey) and typed into this line as soon as it has the focus (flushPending).
+      if (this.hasMathLive && row.field && row.field.executeCommand && !this.fieldHasFocus(row.field)) {
+        const keys = this.pending ? this.pending.keys : [];
+        this.pending = { to: id, keys };
+        clearTimeout(this.pendingTimer);
+        this.pendingTimer = setTimeout(() => this.flushPending(id, true), 1000);
+      }
       go(); // at once, so the next key already lands in this line
       setTimeout(go, 0);
+    }
+
+    fieldHasFocus(field) {
+      return document.activeElement === field && Boolean(field.hasFocus && field.hasFocus());
+    }
+
+    holdKey(e) {
+      const pending = this.pending;
+      if (!pending || e.ctrlKey || e.altKey || e.metaKey) return;
+      const row = this.rows.get(pending.to);
+      if (!row || !row.field) { this.pending = null; return; }
+      if (this.fieldHasFocus(row.field)) { this.flushPending(pending.to); return; }
+      if (e.key.length !== 1 && !KEPT_KEYS.has(e.key)) return;
+      e.preventDefault(); e.stopPropagation();
+      const last = pending.keys[pending.keys.length - 1];
+      if (e.key === "Backspace" && last && last.length === 1) pending.keys.pop(); else pending.keys.push(e.key);
+    }
+
+    flushPending(id, late) {
+      const pending = this.pending;
+      if (!pending || pending.to !== id) return;
+      this.pending = null;
+      clearTimeout(this.pendingTimer);
+      const row = this.rows.get(id);
+      if (!row || !row.field || !pending.keys.length) return;
+      if (late) row.field.focus();
+      const field = row.field;
+      const keys = pending.keys;
+      for (let k = 0; k < keys.length; k += 1) {
+        const key = keys[k];
+        const rest = keys.slice(k + 1);
+        if (key === "Enter") {
+          this.focusRow(this.addExpression(id));
+          if (this.pending) this.pending.keys.push(...rest);
+          return;
+        }
+        if (key === "Backspace" && !(row.item.latex || "").trim() && this.items.length > 1) {
+          // an empty line goes away, as when typed slowly
+          const prev = this.neighbour(id, -1) || this.neighbour(id, 1);
+          this.removeItem(id);
+          if (prev && this.rows.get(prev) && this.rows.get(prev).field) {
+            this.focusRow(prev);
+            if (this.pending) this.pending.keys.push(...rest);
+          }
+          return;
+        }
+        if (KEPT_KEYS.has(key)) { field.executeCommand(KEPT_KEYS.get(key)); continue; }
+        if (key === "/") { field.executeCommand(["insert", "\\frac{#@}{#?}", { format: "latex", selectionMode: "placeholder" }]); continue; }
+        if (key === "~") { field.executeCommand(["insert", "\\sim", { format: "latex" }]); continue; }
+        // letters and digits typed together, so shortcuts such as "sqrt" or "pi" still work
+        let text = key;
+        while (k + 1 < keys.length && keys[k + 1].length === 1 && keys[k + 1] !== "/" && keys[k + 1] !== "~") { k += 1; text += keys[k]; }
+        this.typeText(field, text);
+      }
+    }
+
+    // typed text with the shortcuts (sqrt, pi, sin, <=, * …) as when typed key by key
+    typeText(field, text) {
+      const names = Object.keys(SHORTCUTS).sort((a, b) => b.length - a.length);
+      let plain = "";
+      for (let i = 0; i < text.length;) {
+        const name = names.find((n) => text.startsWith(n, i) && !(/^[a-z]/.test(n) && /[a-z]/i.test(text[i - 1] || "")));
+        if (!name) { plain += text[i]; i += 1; continue; }
+        if (plain) { field.executeCommand(["typedText", plain, { focus: false, feedback: false }]); plain = ""; }
+        field.executeCommand(["insert", SHORTCUTS[name], { format: "latex", selectionMode: "placeholder" }]);
+        i += name.length;
+      }
+      if (plain) field.executeCommand(["typedText", plain, { focus: false, feedback: false }]);
     }
 
     neighbour(id, step) {
@@ -396,6 +478,7 @@
           field.popoverPolicy = "off";
         } catch (error) { /* an option this version doesn't know */ }
         field.addEventListener("input", () => { item.latex = field.getValue("latex"); this.changed(true); });
+        field.addEventListener("focusin", () => setTimeout(() => this.flushPending(item.id), 0));
         field.addEventListener("move-out", (e) => {
           const dir = e.detail && e.detail.direction;
           const next = this.neighbour(item.id, dir === "upward" || dir === "backward" ? -1 : 1);
@@ -407,10 +490,13 @@
         field.addEventListener("input", () => { item.latex = field.value; this.changed(true); });
       }
       field.addEventListener("keydown", (e) => {
-        if (e.key === "/" && this.hasMathLive && field.executeCommand && !e.ctrlKey) {
-          // "/" starts a fraction with what was typed before it, as in a graphing calculator
+        const plainKey = !e.ctrlKey && !e.altKey && !e.metaKey;
+        if (this.hasMathLive && field.executeCommand && plainKey && (e.key === "/" || e.key === "~")) {
+          // "/" starts a fraction with what was typed before it, as in a graphing calculator;
+          // "~" (regression) goes in as \sim like on the keypad, not as MathLive's text "\~"
           e.preventDefault(); e.stopPropagation();
-          field.executeCommand(["insert", "\\frac{#@}{#?}", { format: "latex", selectionMode: "placeholder" }]);
+          if (e.key === "/") field.executeCommand(["insert", "\\frac{#@}{#?}", { format: "latex", selectionMode: "placeholder" }]);
+          else field.executeCommand(["insert", "\\sim", { format: "latex" }]);
         } else if (e.key === "Enter") {
           e.preventDefault(); e.stopPropagation();
           this.focusRow(this.addExpression(item.id));
@@ -478,7 +564,8 @@
       } catch (error) {
         this.results = new Map();
       }
-      for (const item of this.items) this.renderOutput(item);
+      // one line that can't be shown must never stop Enter, typing or the other lines
+      for (const item of this.items) { try { this.renderOutput(item); } catch (error) { /* the line just shows nothing */ } }
       this.updateScene();
     }
 
@@ -513,7 +600,7 @@
         out.classList.add("error");
         out.append(h("span", { class: "mbc-err", html: `${ICONS.warn}<span></span>` }));
         out.querySelector(".mbc-err span").textContent = r.error;
-        const missing = (r.missing || []).filter((n) => /^[a-zA-Zα-ω](_[a-zA-Z0-9]+)?$/.test(n) && n !== "x" && n !== "y");
+        const missing = [].concat(r.missing || []).filter((n) => /^[a-zA-Zα-ω](_[a-zA-Z0-9]+)?$/.test(n) && n !== "x" && n !== "y");
         if (missing.length) {
           out.append(h("div", { class: "mbc-add-sliders" }, h("span", {}, "add slider:"),
             ...missing.map((name) => h("button", { class: "mbc-chip", html: nameHtml(name), tabindex: "-1", onclick: () => {
@@ -665,6 +752,8 @@
     destroy() {
       this.observer.disconnect();
       document.removeEventListener("pointerdown", this.onDocDown);
+      document.removeEventListener("keydown", this.onDocKey, true);
+      clearTimeout(this.pendingTimer);
       this.graph.destroy();
       this.root.remove();
       this.listeners = [];

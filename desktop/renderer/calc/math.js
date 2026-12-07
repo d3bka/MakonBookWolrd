@@ -31,8 +31,60 @@
 
   // ------------------------------------------------------------------ tokens
 
+  /* MathLive writes one-character arguments without braces: \frac13, \frac\pi2, \sqrt2.
+     Put the braces back, so "13" is read as 1 over 3 and not as the number 13. */
+  function braceArgs(s) {
+    let out = "";
+    let i = 0;
+    const arg = () => {
+      while (/\s/.test(s[i] || "")) i += 1;
+      if (i >= s.length) return "";
+      if (s[i] === "{") {
+        let depth = 0;
+        const start = i;
+        for (; i < s.length; i += 1) {
+          if (s[i] === "\\") { i += 1; continue; }
+          if (s[i] === "{") depth += 1;
+          else if (s[i] === "}") { depth -= 1; if (!depth) { i += 1; break; } }
+        }
+        const inner = s.slice(start + 1, depth ? i : i - 1);
+        return `{${braceArgs(inner)}${depth ? "" : "}"}`;
+      }
+      if (s[i] === "\\") {
+        let j = i + 1;
+        if (/[a-zA-Z]/.test(s[j] || "")) { while (j < s.length && /[a-zA-Z]/.test(s[j])) j += 1; } else j += 1;
+        const cmd = s.slice(i, j);
+        i = j;
+        return `{${cmd}}`;
+      }
+      const c = s[i];
+      i += 1;
+      return `{${c}}`;
+    };
+    while (i < s.length) {
+      const m = /^\\(d?frac|tfrac|sqrt)(?![a-zA-Z])/.exec(s.slice(i));
+      if (!m) {
+        if (s[i] === "\\") { out += s.slice(i, i + 2); i += 2; continue; }
+        out += s[i];
+        i += 1;
+        continue;
+      }
+      out += m[0];
+      i += m[0].length;
+      if (m[1] === "sqrt") {
+        while (/\s/.test(s[i] || "")) i += 1;
+        if (s[i] === "[") { const end = s.indexOf("]", i); if (end < 0) { out += s.slice(i); break; } out += s.slice(i, end + 1); i = end + 1; }
+        out += arg();
+      } else {
+        out += arg();
+        out += arg();
+      }
+    }
+    return out;
+  }
+
   function tokenize(latex) {
-    const s = String(latex || "");
+    const s = braceArgs(String(latex || ""));
     const out = [];
     let i = 0;
     const push = (k, v) => out.push({ k, v });
@@ -92,7 +144,7 @@
         if (cmd === "div") { push("op", "/"); continue; }
         if (RELATIONS[cmd]) { push("rel", RELATIONS[cmd]); continue; }
         if (cmd === "ne" || cmd === "neq") fail("“≠” can't be graphed.");
-        if (cmd === "sim") { push("rel", "~"); continue; }
+        if (cmd === "sim" || cmd === "~" || cmd === "textasciitilde") { push("rel", "~"); continue; } // a typed ~ arrives as \~
         if (cmd === "pi") { push("id", "π"); continue; }
         if (cmd === "exponentialE") { push("id", "e"); continue; }
         if (cmd === "infty") { push("num", Infinity); continue; }
@@ -843,7 +895,7 @@
         }
         results.set(id, { kind: "regression", params: params.map((name, i) => ({ name, value: values[i] })), r2: ssTot > 0 ? 1 - ssRes / ssTot : 1, graph: curve ? { type: "fx", op: "=", f: curve } : null });
       } catch (error) {
-        results.set(id, { kind: "error", error: error.message, missing: error.missing });
+        results.set(id, { kind: "error", error: error.message, missing: error.missing ? [].concat(error.missing) : undefined });
       }
     }
 
@@ -874,7 +926,7 @@
         if (op === "=" && a.t === "call" && a.user && funcs.has(a.f) && funcs.get(a.f).body === b) {
           const def = funcs.get(a.f);
           const missing = missingOf(b, def.params);
-          if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: missing[0] });
+          if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: [missing[0]] });
           if (def.params.length === 1 && def.params[0] === "x") {
             const f = compile({ t: "call", f: a.f, user: true, args: [{ t: "var", n: "x" }] }, scoped(["x"]));
             return { kind: "graph", graph: { type: "fx", op: "=", f: (x) => num(f({ x })) } };
@@ -883,7 +935,7 @@
           return { kind: "define" };
         }
         const missing = missingOf(node);
-        if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: missing[0] });
+        if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: [missing[0]] });
         const usesA = namesIn(a).vars; const usesB = namesIn(b).vars;
         const xy = (set) => set.has("x") || set.has("y");
         if (isVar(a, "y") && !usesB.has("y")) return graphOf("fx", op, scalarFn(b, ["x"]), "x");
@@ -901,7 +953,7 @@
       if (node.t === "tuple") {
         if (node.items.length !== 2) fail("A point has two coordinates: (x, y).");
         const missing = missingOf(node);
-        if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: missing[0] });
+        if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: [missing[0]] });
         const px = compile(node.items[0], scoped([]))({});
         const py = compile(node.items[1], scoped([]))({});
         const points = [];
@@ -912,7 +964,7 @@
         return { kind: "points", points: points.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)) };
       }
       const missing = missingOf(node);
-      if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: missing[0] });
+      if (missing.length) fail(`“${missing[0]}” isn't defined.`, { missing: [missing[0]] });
       const used = namesIn(node).vars;
       if (used.has("y")) fail("Use “y = …” or an equation with x and y.");
       if (used.has("x")) return graphOf("fx", "=", scalarFn(node, ["x"]), "x");
