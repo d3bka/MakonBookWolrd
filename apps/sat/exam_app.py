@@ -14,7 +14,9 @@ out; it is not cryptographic proof — the person in the room is still part of t
 """
 from __future__ import annotations
 
+import html
 import random
+import re
 import secrets
 
 from django.conf import settings
@@ -122,14 +124,46 @@ def exam_tools(session):
             "reference": math and bool(session.test.exam_reference_sheet)}
 
 
+# V136: imported (structured PDF) questions mark a blank, underlined and italic source text as
+# [[BLANK]], [[U]]…[[/U]] and [[EM]]…[[/EM]]. The website turns them into HTML in the browser
+# (static/assets/js/test-eng.js, fixContent); the app shows the server's HTML as it is, so the server
+# does the same here: escape everything, then put back only these markers. The blank line carries its
+# own style, so apps already installed (0.2.0, 0.2.1) show it without an update.
+_SOURCE_MARKUP = re.compile(r"\[\[\s*(?:/?\s*(?:U|EM)|BLANK)\s*\]\]", re.I)
+_BLANK_HTML = ('<span class="sat-inline-blank" aria-label="blank" style="display:inline-block;width:4.6em;'
+               'min-width:64px;height:.9em;margin:0 .18em;vertical-align:baseline;'
+               'border-bottom:2px solid currentColor;transform:translateY(-.08em)"></span>')
+_MARKUP_HTML = (
+    (re.compile(r"\[\[\s*U\s*\]\]", re.I), '<u class="sat-source-underline">'),
+    (re.compile(r"\[\[\s*/\s*U\s*\]\]", re.I), "</u>"),
+    (re.compile(r"\[\[\s*EM\s*\]\]", re.I), '<em class="sat-source-emphasis">'),
+    (re.compile(r"\[\[\s*/\s*EM\s*\]\]", re.I), "</em>"),
+    (re.compile(r"\[\[\s*BLANK\s*\]\]", re.I), _BLANK_HTML),
+)
+
+
+def source_markup_html(value):
+    """Text with [[BLANK]] / [[U]] / [[EM]] markers → safe HTML, as the website shows it.
+    Text without these markers is returned exactly as it was."""
+    raw = str(value or "")
+    if not _SOURCE_MARKUP.search(raw):
+        return raw
+    out = html.escape(raw, quote=True)
+    for pattern, replacement in _MARKUP_HTML:
+        out = pattern.sub(replacement, out)
+    return out
+
+
 def _question_payload(seat):
-    from .rich_text import runner_question_fields
+    from .rich_text import FORMAT_LEGACY, runner_question_fields
 
     session = seat.session
     questions = svc.questions_for(session.test, session.subject)
     items = []
     for number, question in enumerate(questions, 1):
         fields = runner_question_fields(question)
+        if fields.get("format") == FORMAT_LEGACY:
+            fields = {key: value if key == "format" else source_markup_html(value) for key, value in fields.items()}
         if session.subject == "english":
             kind = "choice" if getattr(question, "response_type", "multiple_choice") == "multiple_choice" else "written"
         else:
