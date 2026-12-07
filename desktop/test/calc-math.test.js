@@ -135,6 +135,69 @@ test("zeros, extrema and intersections", () => {
   near(both[0], 2);
 });
 
+test("degrees: quarter turns are exact, tan 90° is undefined", () => {
+  const deg = (latex) => value(latex, { degrees: true });
+  assert.ok(Number.isNaN(deg("\\tan\\left(90\\right)"))); // was 1.633×10^16
+  assert.ok(Number.isNaN(deg("\\tan\\left(-90\\right)")));
+  assert.ok(Number.isNaN(deg("\\tan\\left(270\\right)")));
+  assert.ok(Number.isNaN(deg("\\sec\\left(90\\right)")));
+  assert.ok(Number.isNaN(deg("\\csc\\left(180\\right)")));
+  assert.strictEqual(deg("\\cot\\left(90\\right)"), 0);
+  assert.strictEqual(deg("\\tan\\left(180\\right)"), 0);
+  assert.strictEqual(deg("\\cos\\left(90\\right)"), 0);
+  assert.strictEqual(deg("\\sin\\left(450\\right)"), 1);
+  assert.strictEqual(deg("\\cos\\left(-180\\right)"), -1);
+  near(deg("\\sin\\left(30\\right)"), 0.5, 1e-15);
+  near(deg("\\tan\\left(45\\right)"), 1, 1e-15);
+  near(deg("\\sin\\left(37\\right)"), Math.sin((37 * Math.PI) / 180), 1e-15);
+  near(deg("\\arctan\\left(1\\right)"), 45, 1e-12);
+  near(value("\\tan\\left(\\frac{\\pi}{4}\\right)"), 1, 1e-15); // radians unchanged
+  near(value("\\sin\\left(90^{\\circ}\\right)"), 1, 1e-15);
+});
+
+test("regressions are exact where least squares is (m = 1.99, not 1.98999999998)", () => {
+  const fitOf = (xs, ys, model) => {
+    const r = M.analyze([
+      { id: 1, type: "table", columns: [{ name: "x_1", values: xs.map(String) }, { name: "y_1", values: ys.map(String) }] },
+      { id: 2, type: "expr", latex: model },
+    ]).get(2);
+    assert.strictEqual(r.kind, "regression", JSON.stringify(r));
+    return Object.fromEntries(r.params.map((p) => [p.name, p.value]));
+  };
+  const noisy = fitOf([1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1], "y_1\\sim mx_1+b");
+  assert.strictEqual(M.format(noisy.m), "1.99");
+  assert.strictEqual(M.format(noisy.b), "0.05");
+  const years = fitOf([2010, 2012, 2014, 2016, 2018, 2020], [31.2, 33.9, 35.1, 38.4, 40.2, 42.0], "y_1\\sim ax_1^2+bx_1+c");
+  assert.strictEqual(M.format(years.a, 8), "−0.009375"); // exact: −0.009375, 38.869821428…, −40221.171428…
+  assert.strictEqual(M.format(years.b, 8), "38.869821");
+  assert.strictEqual(M.format(years.c, 8), "−40221.171");
+  const expo = fitOf([0, 1, 2, 3, 4], [2.9, 6.2, 11.8, 24.5, 47.1], "y_1\\sim a\\cdot b^{x_1}");
+  near(expo.a, 3.142303768008682, 1e-9); // Newton with exact derivatives
+  near(expo.b, 1.9691331311067997, 1e-10);
+  const stuck = M.analyze([
+    { id: 1, type: "table", columns: [{ name: "x_1", values: ["2", "2", "2"] }, { name: "y_1", values: ["1", "2", "3"] }] },
+    { id: 2, type: "expr", latex: "y_1\\sim mx_1+b" },
+  ]).get(2);
+  assert.strictEqual(stuck.kind, "error"); // one x can't give both m and b
+  assert.strictEqual(M.format(1 / 3, 8), "0.33333333");
+  assert.strictEqual(M.format([1 / 3, 2], 4), "[0.3333, 2]");
+});
+
+test("turning points land on the exact number, not 1.5e-8 next to it", () => {
+  const at = (f, a = -10, b = 10) => M.extrema(f, a, b, 800).map((e) => [e.x, e.y]);
+  assert.deepStrictEqual(at((x) => x * x - 4), [[0, -4]]); // was (1.500e-8, −4)
+  assert.deepStrictEqual(at((x) => x * x - 0.25), [[0, -0.25]]);
+  assert.deepStrictEqual(at((x) => x ** 4 - 4), [[0, -4]]);
+  assert.deepStrictEqual(at((x) => 0.001 * x * x - 1000, -100, 100), [[0, -1000]]);
+  assert.deepStrictEqual(at((x) => -x * x + 4 * x - 1), [[2, 3]]);
+  assert.deepStrictEqual(at((x) => 2 * (x + 3) ** 2 - 5), [[-3, -5]]);
+  assert.deepStrictEqual(at((x) => x ** 3 - 3 * x), [[-1, 2], [1, -2]]);
+  assert.deepStrictEqual(at((x) => x * x - 4, -3.7, 17.3), [[0, -4]]); // a moved view
+  assert.ok(at(Math.cos).some(([x, y]) => x === 0 && y === 1));
+  near(at((x) => (x - 1 / 3) ** 2 + 1)[0][0], 1 / 3, 1e-7); // not rounded to 0.3
+  assert.deepStrictEqual(M.zeros((x) => (x - 1) ** 2, -10, 10), [1]);
+});
+
 test("numbers for people", () => {
   assert.strictEqual(M.format(1 / 3), "0.333333333333");
   assert.strictEqual(M.format(2), "2");

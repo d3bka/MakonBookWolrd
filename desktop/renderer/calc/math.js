@@ -449,6 +449,14 @@
     const mean = s.reduce((a, b) => a + b, 0) / s.length;
     return s.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (s.length - 1);
   }
+  // degrees: whole multiples of 90° are exact, so tan 90° is undefined (not 1.6×10¹⁶) and sec 90° too
+  const QUARTER = { sin: [0, 1, 0, -1], cos: [1, 0, -1, 0], tan: [0, NaN, 0, NaN], cot: [NaN, 0, NaN, 0] };
+  const cot = (x) => 1 / Math.tan(x);
+  function degTrig(fn, x) {
+    const r = ((x % 360) + 360) % 360;
+    if (r % 90 === 0) return QUARTER[fn][r / 90];
+    return (fn === "cot" ? cot : Math[fn])((r * Math.PI) / 180);
+  }
   function listFunc(name, values) {
     const xs = flat(values).filter((v) => !Number.isNaN(v));
     switch (name) {
@@ -551,13 +559,15 @@
         return out;
       });
     }
+    const trig = (fn) => (ctx.deg ? (x) => degTrig(fn, x) : fn === "cot" ? cot : Math[fn]);
+    const recip = (fn) => { const f = trig(fn); return (x) => { const v = f(x); return v === 0 ? NaN : 1 / v; }; };
     switch (node.f) {
-      case "sin": return one((x) => Math.sin(x * k));
-      case "cos": return one((x) => Math.cos(x * k));
-      case "tan": return one((x) => Math.tan(x * k));
-      case "sec": return one((x) => 1 / Math.cos(x * k));
-      case "csc": return one((x) => 1 / Math.sin(x * k));
-      case "cot": return one((x) => 1 / Math.tan(x * k));
+      case "sin": return one(trig("sin"));
+      case "cos": return one(trig("cos"));
+      case "tan": return one(trig("tan"));
+      case "sec": return one(recip("cos"));
+      case "csc": return one(recip("sin"));
+      case "cot": return one(trig("cot"));
       case "arcsin": return one((x) => Math.asin(x) / k);
       case "arccos": return one((x) => Math.acos(x) / k);
       case "arctan": return one((x) => Math.atan(x) / k);
@@ -604,18 +614,19 @@
 
   // ------------------------------------------------------------------ numbers for people
 
-  function format(v) {
-    if (isList(v)) return "[" + v.slice(0, 20).map(format).join(", ") + (v.length > 20 ? ", …" : "") + "]";
+  // digits: significant digits shown (regressions use 8: a fit is only that good, see fit())
+  function format(v, digits = 12) {
+    if (isList(v)) return "[" + v.slice(0, 20).map((x) => format(x, digits)).join(", ") + (v.length > 20 ? ", …" : "") + "]";
     if (Number.isNaN(v)) return "undefined";
     if (v === Infinity) return "∞";
     if (v === -Infinity) return "−∞";
     if (Math.abs(v) < 1e-13) return "0";
     const abs = Math.abs(v);
     if (abs >= 1e12 || abs < 1e-6) {
-      const [m, e] = v.toExponential(9).split("e");
+      const [m, e] = v.toExponential(Math.min(9, digits - 1)).split("e");
       return `${trim(m)}×10^${Number(e)}`.replace("-", "−");
     }
-    return trim(v.toPrecision(12)).replace("-", "−");
+    return trim(v.toPrecision(digits)).replace("-", "−");
   }
   function trim(text) {
     return text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
@@ -660,6 +671,20 @@
     }
     return (a + b) / 2;
   }
+  // A turning point is only known to about √ε of its size (golden gives x = 1.5e-8 for the
+  // vertex of x² − 4), so take the roundest number in [lo, hi] where g is just as low.
+  function roundest(g, x, lo, hi) {
+    const gx = g(x);
+    if (!Number.isFinite(gx) || !(hi > lo)) return x;
+    const tol = 2 * Number.EPSILON * Math.abs(gx);
+    const top = Math.ceil(Math.log10(hi - lo));
+    for (let k = top; k >= top - 12; k -= 1) {
+      const c = k >= 0 ? Math.round(x / 10 ** k) * 10 ** k : Math.round(x * 10 ** -k) / 10 ** -k;
+      if (c < lo || c > hi) continue;
+      if (g(c) <= gx + tol) return c;
+    }
+    return x;
+  }
   const snap = (x, span) => {
     const tidy = Math.round(x * 1e9) / 1e9;
     return Math.abs(tidy) < span * 1e-12 ? 0 : tidy;
@@ -699,7 +724,8 @@
       if (![l, m, r].every(Number.isFinite)) continue;
       const kind = m >= l && m > r ? "max" : m <= l && m < r ? "min" : null;
       if (!kind) continue;
-      const x = golden(f, a + (i - 1) * h, a + (i + 1) * h, kind === "max" ? -1 : 1);
+      const lo = a + (i - 1) * h; const hi = a + (i + 1) * h; const sign = kind === "max" ? -1 : 1;
+      const x = roundest((t) => sign * f(t), golden(f, lo, hi, sign), lo, hi);
       const y = f(x);
       // a sharp spike next to an asymptote isn't a turning point
       if (Number.isFinite(y) && Math.abs(y - m) <= Math.abs(l - m) + Math.abs(r - m) + 1e-9) out.push({ x: snap(x, b - a), y, kind });
@@ -709,6 +735,9 @@
 
   /** Least squares (Levenberg–Marquardt): residuals(p) → number[]; returns {params, ok}. */
   function fit(residuals, start) {
+    const exact = linearFit(residuals, start);
+    if (exact === false) return { params: start.slice(), ok: false }; // the data can't pin every parameter down
+    if (exact) return { params: exact, ok: true };
     let p = start.slice();
     const cost = (q) => { const r = residuals(q); return r.every(Number.isFinite) ? r.reduce((s, v) => s + v * v, 0) : Infinity; };
     let c = cost(p);
@@ -741,14 +770,119 @@
         if (cq < c) {
           const done = Math.abs(c - cq) < 1e-15 * (1 + c);
           p = q; c = cq; lambda = Math.max(lambda / 10, 1e-12); improved = true;
-          if (done) return { params: p, ok: true };
+          if (done) return { params: polish(residuals, p), ok: true };
           break;
         }
         lambda *= 10;
       }
       if (!improved) break;
     }
-    return { params: p, ok: Number.isFinite(c) };
+    return { params: Number.isFinite(c) ? polish(residuals, p) : p, ok: Number.isFinite(c) };
+  }
+  // Levenberg–Marquardt stops where its rough one-sided slopes look flat; a few Gauss–Newton
+  // steps with Richardson slopes (error ~h⁴) settle the digits that are shown (a·bˣ on noisy data).
+  function polish(residuals, start) {
+    const sum = (r) => (r.every(Number.isFinite) ? r.reduce((s, v) => s + v * v, 0) : Infinity);
+    let p = start; let r = residuals(p); let c = sum(r);
+    for (let iter = 0; iter < 6 && Number.isFinite(c); iter += 1) {
+      const J = r.map(() => new Array(p.length).fill(0));
+      for (let j = 0; j < p.length; j += 1) {
+        const slope = (h) => {
+          const up = p.slice(); const down = p.slice(); up[j] += h; down[j] -= h;
+          const ru = residuals(up); const rd = residuals(down);
+          return ru.length === r.length && rd.length === r.length ? ru.map((v, i) => (v - rd[i]) / (2 * h)) : null;
+        };
+        const h = 1e-3 * Math.max(1, Math.abs(p[j]));
+        const wide = slope(h); const narrow = slope(h / 2);
+        if (!wide || !narrow) return p;
+        for (let i = 0; i < r.length; i += 1) J[i][j] = (4 * narrow[i] - wide[i]) / 3;
+      }
+      const d = lstsq(J, r.map((v) => -v));
+      if (!d || !d.every(Number.isFinite)) return p;
+      const q = p.map((v, j) => v + d[j]); const rq = residuals(q); const cq = sum(rq);
+      if (rq.length !== r.length || !(cq <= c)) return p;
+      p = q; r = rq; c = cq;
+      if (d.every((v, j) => Math.abs(v) <= 1e-15 * Math.max(1, Math.abs(p[j])))) break;
+    }
+    return p;
+  }
+  // y₁ ~ mx₁ + b, y₁ ~ ax₁² + bx₁ + c …: the residuals are affine in the parameters, so least
+  // squares has one exact answer (m = 1.99, not the 1.98999999998 that numeric steps leave).
+  function linearFit(residuals, p0) {
+    const n = p0.length;
+    const at = (shift) => residuals(p0.map((v, j) => v + (shift[j] || 0)));
+    const unit = (j, k) => { const s = new Array(n).fill(0); s[j] = k; return s; };
+    const r0 = at([]);
+    if (!r0.length || !r0.every(Number.isFinite)) return null;
+    const cols = [];
+    for (let j = 0; j < n; j += 1) {
+      const r1 = at(unit(j, 1));
+      if (r1.length !== r0.length) return null;
+      cols.push(r1.map((v, i) => v - r0[i]));
+    }
+    const close = (got, want) => got.length === want.length && got.every((v, i) => Math.abs(v - want[i]) <= 1e-9 * (1 + Math.abs(want[i]) + Math.abs(r0[i])));
+    for (let j = 0; j < n; j += 1) {
+      if (!close(at(unit(j, -3)).map((v, i) => v - r0[i]), cols[j].map((v) => -3 * v))) return null;
+      for (let k = j + 1; k < n; k += 1) {
+        const s = unit(j, 2); s[k] = -1;
+        if (!close(at(s).map((v, i) => v - r0[i]), cols[j].map((v, i) => 2 * v - cols[k][i]))) return null;
+      }
+    }
+    // r(p0 + d) = r0 + J d; Householder QR keeps years like 2010…2020 accurate
+    const J = r0.map((_, i) => cols.map((c) => c[i]));
+    let d = lstsq(J, r0.map((v) => -v));
+    if (!d) return false;
+    // x², x and 1 at x ≈ 2015 are nearly parallel: refine against the true residuals until settled
+    for (let k = 0; k < 6; k += 1) {
+      const r = at(d);
+      if (r.length !== r0.length) break;
+      const fix = lstsq(J, r.map((v) => -v));
+      if (!fix) break;
+      d = d.map((v, j) => v + fix[j]);
+      if (fix.every((v, j) => Math.abs(v) <= 1e-15 * Math.max(1, Math.abs(p0[j] + d[j])))) break;
+    }
+    const p = p0.map((v, j) => v + d[j]);
+    return p.every(Number.isFinite) ? p : null;
+  }
+  function lstsq(A, b) {
+    const m = A.length; const n = A[0].length;
+    if (m < n) return null;
+    // columns of length 1 first, so x² ≈ 4·10⁶ and 1 weigh the same
+    const colNorm = A[0].map((_, j) => Math.sqrt(A.reduce((s, row) => s + row[j] * row[j], 0)));
+    if (!colNorm.every((v) => v > 0 && Number.isFinite(v))) return null;
+    const R = A.map((row) => row.map((v, j) => v / colNorm[j])); const y = b.slice();
+    for (let k = 0; k < n; k += 1) {
+      let norm = 0;
+      for (let i = k; i < m; i += 1) norm += R[i][k] * R[i][k];
+      norm = Math.sqrt(norm);
+      if (norm === 0) return null;
+      const alpha = R[k][k] > 0 ? -norm : norm;
+      const v = new Array(m).fill(0);
+      for (let i = k; i < m; i += 1) v[i] = R[i][k];
+      v[k] -= alpha;
+      let vv = 0;
+      for (let i = k; i < m; i += 1) vv += v[i] * v[i];
+      if (vv === 0) continue;
+      for (let j = k; j < n; j += 1) {
+        let s = 0;
+        for (let i = k; i < m; i += 1) s += v[i] * R[i][j];
+        s = (2 * s) / vv;
+        for (let i = k; i < m; i += 1) R[i][j] -= s * v[i];
+      }
+      let s = 0;
+      for (let i = k; i < m; i += 1) s += v[i] * y[i];
+      s = (2 * s) / vv;
+      for (let i = k; i < m; i += 1) y[i] -= s * v[i];
+    }
+    const scale = Math.max(...R.slice(0, n).map((row, i) => Math.abs(row[i])));
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i -= 1) {
+      if (Math.abs(R[i][i]) <= 1e-12 * scale) return null; // a parameter the data can't pin down
+      let s = y[i];
+      for (let j = i + 1; j < n; j += 1) s -= R[i][j] * x[j];
+      x[i] = s / R[i][i];
+    }
+    return x.map((v, j) => v / colNorm[j]);
   }
   function solve(M, v) {
     const n = v.length;

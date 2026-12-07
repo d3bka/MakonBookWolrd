@@ -8,6 +8,7 @@
   "use strict";
   const M = root.MakonCalcMath;
   const COLORS = ["#c0392b", "#2563eb", "#16a34a", "#7c3aed", "#ea580c", "#111827"];
+  const REG_DIGITS = 8; // a fitted m or R² is good to ~10 digits at best; 12 would show noise
   const SHORTCUTS = {
     pi: "\\pi", theta: "\\theta", sqrt: "\\sqrt{#?}", sin: "\\sin", cos: "\\cos", tan: "\\tan", sec: "\\sec",
     csc: "\\csc", cot: "\\cot", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan", ln: "\\ln", log: "\\log",
@@ -594,8 +595,8 @@
       else if (r.kind === "regression") {
         out.classList.add("regression");
         out.append(h("p", { class: "mbc-reg-title" }, "Parameters"),
-          h("div", { class: "mbc-reg-params" }, ...r.params.map((p) => h("span", { html: `${nameHtml(p.name)} = ${M.format(p.value)}` }))),
-          h("p", { class: "mbc-reg-stat", html: `<i>R</i><sup>2</sup> = ${M.format(r.r2)}` }));
+          h("div", { class: "mbc-reg-params" }, ...r.params.map((p) => h("span", { html: `${nameHtml(p.name)} = ${M.format(p.value, REG_DIGITS)}` }))),
+          h("p", { class: "mbc-reg-stat", html: `<i>R</i><sup>2</sup> = ${M.format(r.r2, REG_DIGITS)}` }));
       } else if (r.kind === "error" && !r.incomplete) {
         out.classList.add("error");
         out.append(h("span", { class: "mbc-err", html: `${ICONS.warn}<span></span>` }));
