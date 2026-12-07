@@ -13,6 +13,12 @@ def signed(value):
 
 
 @register.filter
+def get_item(mapping, key):
+    """V138: {{ change.before|get_item:"total" }}."""
+    return mapping.get(key) if isinstance(mapping, dict) else None
+
+
+@register.filter
 def trend(value):
     """CSS class for a change: up / down / flat."""
     if value is None or value == "":

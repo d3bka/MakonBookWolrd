@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import SatResult, SatResultPost
+from .models import SatResult, SatResultChange, SatResultPost, SatResultTopic
 
 
 @admin.register(SatResult)
@@ -20,3 +20,20 @@ class SatResultPostAdmin(admin.ModelAdmin):
     search_fields = ("caption", "error")
     raw_id_fields = ("result",)
     readonly_fields = ("chat_id", "message_id", "file_unique_id", "extraction", "created_at", "updated_at", "processed_at")
+
+
+@admin.register(SatResultTopic)
+class SatResultTopicAdmin(admin.ModelAdmin):
+    """V138: the topics of the results group (one per city)."""
+    list_display = ("topic_id", "chat_id", "name", "city", "kind", "updated_at")
+    search_fields = ("name", "city")
+
+
+@admin.register(SatResultChange)
+class SatResultChangeAdmin(admin.ModelAdmin):
+    """V138: who changed which SAT result."""
+    list_display = ("created_at", "student_name", "test_date", "action", "user")
+    list_filter = ("action",)
+    search_fields = ("student_name",)
+    raw_id_fields = ("result", "user")
+    readonly_fields = ("result", "student_name", "test_date", "user", "action", "before", "after", "created_at")

@@ -1,0 +1,75 @@
+{% extends 'sat/staff_workspace.html' %}
+{% load sat_results_tags %}
+{% block page_title %}Compare · SAT results | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>Compare</h1>
+    <p class="sr131-sub">Cities, branches or teachers side by side: the average total and how many students reached 1500+ (each student counted once, by their best total in the period). Click a name to see its results.</p>
+  </header>
+
+  {% include 'sat_results/_tabs.html' %}
+
+  <form class="sr131-panel sr131-filters" method="get">
+    <label>Compare<select name="by">{% for key, label in bys.items %}<option value="{{ key }}"{% if by == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>City<select name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c }}"{% if filters.city|lower == c|lower %} selected{% endif %}>{{ c }}</option>{% endfor %}
+      <option value="{{ no_city }}"{% if filters.city == no_city %} selected{% endif %}>No city</option>
+    </select></label>
+    <label>Branch<select name="branch">
+      <option value="">All branches</option>
+      {% for b in branches %}<option value="{{ b }}"{% if filters.branch|lower == b|lower %} selected{% endif %}>{{ b }}</option>{% endfor %}
+      <option value="{{ no_city }}"{% if filters.branch == no_city %} selected{% endif %}>No branch</option>
+    </select></label>
+    <label>SAT date<select name="sat">
+      <option value="">Any</option>
+      {% for d in sat_dates %}<option value="{{ d|date:'Y-m-d' }}"{% if filters.sat == d %} selected{% endif %}>{{ d|date:"d.m.Y" }}</option>{% endfor %}
+    </select></label>
+    <label>SAT from<input type="date" name="from" value="{{ filters.date_from|date:'Y-m-d' }}"></label>
+    <label>to<input type="date" name="to" value="{{ filters.date_to|date:'Y-m-d' }}"></label>
+    <label>Sitting<select name="sitting">
+      <option value="">Any</option>
+      <option value="first"{% if filters.sitting == 'first' %} selected{% endif %}>First SAT</option>
+      <option value="retake"{% if filters.sitting == 'retake' %} selected{% endif %}>Retakes</option>
+    </select></label>
+    <label>Sort<select name="order">{% for key, label in orders.items %}<option value="{{ key }}"{% if order == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <div class="sr131-actions">
+      <button class="sr131-btn"><i class="bi bi-funnel"></i> Show</button>
+      {% if filters.narrowed or by != 'city' or order != 'average' %}<a class="sr131-btn ghost" href="{% url 'manager_sat_results_compare' %}">Clear</a>{% endif %}
+      <a class="sr131-btn ghost" href="{{ export_url }}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    </div>
+  </form>
+
+  <section class="sr131-panel">
+    {% if lines %}
+    <div class="sr131-scroll"><table class="sr131-table">
+      <thead><tr>
+        <th>{{ bys|get_item:by }}</th><th class="sr131-c">Results</th><th class="sr131-c">Students</th>
+        <th class="sr131-c">Average total</th><th class="sr131-c">Math · R&amp;W</th><th class="sr131-c">Best</th>
+        {% for label in totals %}<th class="sr131-c">{{ label }}</th>{% endfor %}
+        <th class="sr131-c">Share of 1500+</th><th class="sr131-c">Gain on a retake</th>
+      </tr></thead>
+      <tbody>{% for line in lines %}
+        <tr>
+          <td><a href="{{ line.url }}">{{ line.name }}</a></td>
+          <td class="sr131-c sr131-num">{{ line.results }}</td>
+          <td class="sr131-c sr131-num">{{ line.students }}</td>
+          <td class="sr131-c sr131-num"><b>{{ line.average_total|default:"—" }}</b></td>
+          <td class="sr131-c sr131-num">{{ line.average_math|default:"—" }} · {{ line.average_rw|default:"—" }}</td>
+          <td class="sr131-c sr131-num">{{ line.best|default:"—" }}</td>
+          {% for label in totals %}{% with n=line.totals|get_item:label %}<td class="sr131-c sr131-num">{% if label == '1500+' and n %}<a class="sr131-count" href="{{ line.url_1500 }}"><b>{{ n }}</b></a>{% elif n %}{{ n }}{% else %}<span class="sr131-count zero">0</span>{% endif %}</td>{% endwith %}{% endfor %}
+          <td class="sr131-c sr131-num">{{ line.share_1500 }}%</td>
+          <td class="sr131-c sr131-num">{% if line.average_gain is not None %}<span class="sr131-delta {{ line.average_gain|trend }}" style="margin:0">{{ line.average_gain|signed }}</span>{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <p class="sr131-muted" style="margin-top:10px">1500+ counts students, not sittings: a student with 1480 and later 1520 is one 1500+ student. Share = 1500+ students ÷ all students.{% if by == 'teacher' %} A student taught by two teachers counts for both.{% endif %}{% if by == 'branch' %} The branch comes from the student's Hollihop group on the SAT date.{% endif %}</p>
+    {% else %}
+    <div class="sr131-empty"><h2>Nothing to compare</h2><p class="sr131-muted">No complete results match these filters.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock content %}

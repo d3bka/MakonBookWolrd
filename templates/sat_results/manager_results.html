@@ -7,27 +7,66 @@
   <header>
     <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
     <h1>Real SAT results</h1>
-    <p class="sr131-sub">Read from the score reports posted in the Telegram results chat. Type a student's name, or a teacher's name to see only that teacher's subject: Math teachers get the Math score, English teachers get Reading &amp; Writing.</p>
+    <p class="sr131-sub">Read from the score reports posted in the Telegram results group. Choose a teacher (or type their name) to see only their subject: Math teachers get the Math score, English teachers get Reading &amp; Writing. The chips count students by their best score among the rows shown — click one to filter.</p>
   </header>
 
-  <nav class="sr131-tabs" aria-label="SAT results">
-    <a class="sr131-tab is-active" href="{% url 'manager_sat_results' %}">All results</a>
-    <a class="sr131-tab" href="{% url 'manager_sat_results_fix' %}">To fix {% if to_fix %}<b>{{ to_fix }}</b>{% endif %}</a>
-    <a class="sr131-tab" href="{% url 'manager_sat_results_import' %}">Import old posts</a>
-  </nav>
+  {% include 'sat_results/_tabs.html' %}
 
   <form class="sr131-panel sr131-filters" method="get" role="search">
     <label>Student or teacher<input type="search" name="q" value="{{ filters.query }}" placeholder="e.g. Karimova or Bekzod Olimov"></label>
-    <label>SAT from<input type="date" name="from" value="{{ filters.date_from|date:'Y-m-d' }}"></label>
-    <label>to<input type="date" name="to" value="{{ filters.date_to|date:'Y-m-d' }}"></label>
-    <label>Total at least<input type="number" name="min_total" min="400" max="1600" step="10" value="{{ min_total }}"></label>
-    <label>Status<select name="status">
-      <option value="complete"{% if filters.status == 'complete' %} selected{% endif %}>Complete</option>
-      <option value="all"{% if filters.status == 'all' %} selected{% endif %}>All</option>
-      <option value="incomplete"{% if filters.status == 'incomplete' %} selected{% endif %}>To fix</option>
+    <label>City<select name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c }}"{% if filters.city|lower == c|lower %} selected{% endif %}>{{ c }}</option>{% endfor %}
+      <option value="{{ no_city }}"{% if filters.city == no_city %} selected{% endif %}>No city</option>
     </select></label>
-    <button class="sr131-btn"><i class="bi bi-search"></i> Show</button>
-    {% if filters.query or filters.date_from or filters.date_to or min_total or filters.status != 'complete' %}<a class="sr131-btn ghost" href="{% url 'manager_sat_results' %}">Clear</a>{% endif %}
+    <label>Branch<select name="branch">
+      <option value="">All branches</option>
+      {% for b in branches %}<option value="{{ b }}"{% if filters.branch|lower == b|lower %} selected{% endif %}>{{ b }}</option>{% endfor %}
+      <option value="{{ no_city }}"{% if filters.branch == no_city %} selected{% endif %}>No branch</option>
+    </select></label>
+    <label>Teacher<select name="teacher">
+      <option value="">All teachers</option>
+      {% for t in teacher_options %}<option value="{{ t.key }}"{% if filters.teacher == t.key %} selected{% endif %}>{{ t.name }}{% if t.subjects|length == 1 %} · {% if 'math' in t.subjects %}Math{% else %}English{% endif %}{% endif %}</option>{% endfor %}
+    </select></label>
+    <label>Subject<select name="subject">
+      <option value="">Both</option>
+      <option value="math"{% if filters.subject == 'math' %} selected{% endif %}>Math</option>
+      <option value="english"{% if filters.subject == 'english' %} selected{% endif %}>English (R&amp;W)</option>
+    </select></label>
+    <label>SAT date<select name="sat">
+      <option value="">Any</option>
+      {% for d in sat_dates %}<option value="{{ d|date:'Y-m-d' }}"{% if filters.sat == d %} selected{% endif %}>{{ d|date:"d.m.Y" }}</option>{% endfor %}
+    </select></label>
+    <label>Sort<select name="sort">{% for key, label in sorts.items %}<option value="{{ key }}"{% if filters.sort == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+
+    <details class="sr131-more"{% if filters.advanced %} open{% endif %}>
+      <summary><i class="bi bi-sliders"></i> More filters</summary>
+      <div class="sr131-more-grid">
+        <label>SAT from<input type="date" name="from" value="{{ filters.date_from|date:'Y-m-d' }}"></label>
+        <label>to<input type="date" name="to" value="{{ filters.date_to|date:'Y-m-d' }}"></label>
+        <label>Total<span class="sr131-range"><input type="number" name="total_min" min="400" max="1600" step="10" placeholder="from" value="{{ filters.total_min|default_if_none:'' }}">–<input type="number" name="total_max" min="400" max="1600" step="10" placeholder="to" value="{{ filters.total_max|default_if_none:'' }}"></span></label>
+        <label>Math<span class="sr131-range"><input type="number" name="math_min" min="200" max="800" step="10" placeholder="from" value="{{ filters.math_min|default_if_none:'' }}">–<input type="number" name="math_max" min="200" max="800" step="10" placeholder="to" value="{{ filters.math_max|default_if_none:'' }}"></span></label>
+        <label>R&amp;W<span class="sr131-range"><input type="number" name="rw_min" min="200" max="800" step="10" placeholder="from" value="{{ filters.rw_min|default_if_none:'' }}">–<input type="number" name="rw_max" min="200" max="800" step="10" placeholder="to" value="{{ filters.rw_max|default_if_none:'' }}"></span></label>
+        <label>Gain since the previous SAT, at least<input type="number" name="gain_min" step="10" placeholder="e.g. 100" value="{{ filters.gain_min|default_if_none:'' }}"></label>
+        <label>Sitting<select name="sitting">
+          <option value="">Any</option>
+          <option value="first"{% if filters.sitting == 'first' %} selected{% endif %}>First SAT</option>
+          <option value="retake"{% if filters.sitting == 'retake' %} selected{% endif %}>Retakes</option>
+        </select></label>
+        <label>Status<select name="status">
+          <option value="complete"{% if filters.status == 'complete' %} selected{% endif %}>Complete</option>
+          <option value="all"{% if filters.status == 'all' %} selected{% endif %}>All</option>
+          <option value="incomplete"{% if filters.status == 'incomplete' %} selected{% endif %}>To fix</option>
+        </select></label>
+        <label class="sr131-check"><input type="checkbox" name="best" value="1"{% if filters.best_only %} checked{% endif %}> Each student's best only</label>
+        <label class="sr131-check"><input type="checkbox" name="no_teacher" value="1"{% if filters.no_teacher %} checked{% endif %}> Without a teacher</label>
+      </div>
+    </details>
+    <div class="sr131-actions">
+      <button class="sr131-btn"><i class="bi bi-search"></i> Show</button>
+      {% if filters.narrowed %}<a class="sr131-btn ghost" href="{% url 'manager_sat_results' %}">Clear</a>{% endif %}
+      <a class="sr131-btn ghost" href="{{ export_url }}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    </div>
   </form>
 
   {% if mode == 'teacher' %}
@@ -42,22 +81,34 @@
     <div class="sr131-stat"><span>Average gain on a retake</span><strong>{% if summary.average_gain is not None %}{{ summary.average_gain|signed }}{% else %}—{% endif %}</strong>{% if summary.retakes %}<span>{{ summary.retakes }} retake{{ summary.retakes|pluralize }}</span>{% endif %}</div>
     {% else %}
     <div class="sr131-stat"><span>Average total</span><strong>{{ summary.average_total|default:"—" }}</strong></div>
+    <div class="sr131-stat"><span>Average Math · R&amp;W</span><strong>{{ summary.average_math|default:"—" }} · {{ summary.average_rw|default:"—" }}</strong></div>
     <div class="sr131-stat"><span>Best total</span><strong>{{ summary.best_total|default:"—" }}</strong></div>
+    <div class="sr131-stat"><span>Average gain on a retake</span><strong>{% if summary.average_total_gain is not None %}{{ summary.average_total_gain|signed }}{% else %}—{% endif %}</strong>{% if summary.retakes %}<span>{{ summary.retakes }} retake{{ summary.retakes|pluralize }}</span>{% endif %}</div>
     {% endif %}
   </section>
+
+  {% if summary.results %}
+  <section class="sr131-panel sr131-buckets" aria-label="Students by best score">
+    {% if show_math %}<div class="sr131-bucket-row"><span>Math</span>{% for b in summary.buckets.math %}<a class="sr131-chip{% if b.active %} is-active{% elif not b.count %} zero{% endif %}" href="{{ b.url }}">{{ b.label }} <b>{{ b.count }}</b></a>{% endfor %}</div>{% endif %}
+    {% if show_rw %}<div class="sr131-bucket-row"><span>R&amp;W</span>{% for b in summary.buckets.rw %}<a class="sr131-chip{% if b.active %} is-active{% elif not b.count %} zero{% endif %}" href="{{ b.url }}">{{ b.label }} <b>{{ b.count }}</b></a>{% endfor %}</div>{% endif %}
+    <div class="sr131-bucket-row"><span>Total</span>{% for b in summary.buckets.total %}<a class="sr131-chip{% if b.active %} is-active{% elif not b.count %} zero{% endif %}" href="{{ b.url }}">{{ b.label }} <b>{{ b.count }}</b></a>{% endfor %}</div>
+  </section>
+  {% endif %}
 
   <section class="sr131-panel">
     {% if page.object_list %}
     <div class="sr131-scroll"><table class="sr131-table">
       <thead><tr>
-        <th>Student</th><th>SAT date</th><th>Sitting</th>
+        <th>Student</th><th>City · branch</th><th>SAT date</th><th>Sitting</th>
         {% if mode == 'teacher' %}<th>Subject</th><th>Score</th><th>Total</th>
         {% else %}<th>R&amp;W</th><th>Math</th><th>Total</th><th>Math teacher</th><th>English teacher</th>{% endif %}
+        <th></th>
       </tr></thead>
       <tbody>
       {% for row in page.object_list %}{% with r=row.result %}
         <tr>
           <td><a href="{% url 'manager_sat_results_student' %}?key={{ r.identity_key|urlencode }}">{{ r.student_name }}</a>{% if not r.is_complete %} <span class="sr131-pill warn">to fix</span>{% endif %}</td>
+          <td>{{ r.city|default:"—" }}{% if r.branch %}<br><small class="sr131-muted">{{ r.branch }}</small>{% endif %}</td>
           <td class="sr131-num">{{ r.test_date|date:"d.m.Y" }}</td>
           <td class="sr131-num">{% if row.sitting == 1 %}1st{% else %}{{ row.sitting }}{% if row.sitting == 2 %}nd{% elif row.sitting == 3 %}rd{% else %}th{% endif %}{% endif %}</td>
           {% if mode == 'teacher' %}
@@ -71,6 +122,7 @@
           <td>{{ r.math_teacher_name|default:"—" }}</td>
           <td>{{ r.english_teacher_name|default:"—" }}</td>
           {% endif %}
+          <td><a class="sr131-icon" href="{% url 'manager_sat_results_edit' r.pk %}?next={{ next_url|urlencode }}" title="Edit" aria-label="Edit {{ r.student_name }}, {{ r.test_date|date:'d.m.Y' }}"><i class="bi bi-pencil"></i></a></td>
         </tr>
       {% endwith %}{% endfor %}
       </tbody>
@@ -83,7 +135,7 @@
     </nav>
     {% endif %}
     {% else %}
-    <div class="sr131-empty"><h2>No results</h2><p class="sr131-muted">{% if filters.query %}Nothing matches “{{ filters.query }}”.{% else %}Results appear here once score reports are posted in the Telegram results chat.{% endif %}</p></div>
+    <div class="sr131-empty"><h2>No results</h2><p class="sr131-muted">{% if filters.narrowed %}Nothing matches these filters.{% else %}Results appear here once score reports are posted in the Telegram results group.{% endif %}</p></div>
     {% endif %}
   </section>
 </div>

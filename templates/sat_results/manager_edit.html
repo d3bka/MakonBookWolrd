@@ -1,0 +1,85 @@
+{% extends 'sat/staff_workspace.html' %}
+{% load sat_results_tags %}
+{% block page_title %}{{ r.student_name }} · edit SAT result | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><a href="{% if next_url %}{{ next_url }}{% else %}{% url 'manager_sat_results_student' %}?key={{ r.identity_key|urlencode }}{% endif %}" style="color:inherit"><i class="bi bi-arrow-left"></i> Back</a></span>
+    <h1>{{ r.student_name }} · SAT {{ r.test_date|date:"d.m.Y" }}</h1>
+    <p class="sr131-sub">{% if r.student %}MakonBook account: {{ r.student.get_full_name|default:r.student.username }}{% elif r.hollihop_client_id %}Hollihop client {{ r.hollihop_client_id }}{% else %}Not linked to a student — kept by the name on the score report.{% endif %}
+      · {% if r.is_complete %}Complete{% else %}<span class="sr131-pill warn">to fix</span>{% endif %}{% if r.manually_edited %} · edited by a manager (new photos of this SAT do not overwrite it){% endif %}
+      · <a href="{% url 'manager_sat_results_student' %}?key={{ r.identity_key|urlencode }}">all SATs of this student</a></p>
+  </header>
+
+  {% if r.issue_text %}<ul class="sr131-issues">{% for text in r.issue_text %}<li><i class="bi bi-exclamation-triangle"></i> {{ text }}</li>{% endfor %}</ul>{% endif %}
+
+  <section class="sr131-panel">
+    <h2>Result</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="save">
+      <div class="sr131-form">
+        <label>Name on the report<input name="student_name" value="{{ r.student_name }}" required maxlength="255"></label>
+        <label>SAT date<input type="date" name="test_date" value="{{ r.test_date|date:'Y-m-d' }}" required></label>
+        <label>Reading &amp; Writing<input type="number" name="reading_writing" min="200" max="800" step="10" value="{{ r.reading_writing|default_if_none:'' }}"></label>
+        <label>Math<input type="number" name="math" min="200" max="800" step="10" value="{{ r.math|default_if_none:'' }}"></label>
+        <label>City<input name="city" value="{{ r.city }}" list="sr138-cities" maxlength="80" placeholder="e.g. Tashkent"></label>
+        <label>Branch<input name="branch" value="{{ r.branch }}" list="sr138-branches" maxlength="120" placeholder="From Hollihop"></label>
+        <label>Math teacher<select name="math_teacher">
+          {% if r.math_teacher_name and not r.math_teacher_id %}<option value="keep" selected>{{ r.math_teacher_name }} (from Hollihop)</option>{% endif %}
+          <option value=""{% if not r.math_teacher_name %} selected{% endif %}>— none —</option>
+          {% for t in teachers %}<option value="{{ t.pk }}"{% if r.math_teacher_id == t.pk %} selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>{% endfor %}
+        </select></label>
+        <label>English teacher<select name="english_teacher">
+          {% if r.english_teacher_name and not r.english_teacher_id %}<option value="keep" selected>{{ r.english_teacher_name }} (from Hollihop)</option>{% endif %}
+          <option value=""{% if not r.english_teacher_name %} selected{% endif %}>— none —</option>
+          {% for t in teachers %}<option value="{{ t.pk }}"{% if r.english_teacher_id == t.pk %} selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>{% endfor %}
+        </select></label>
+      </div>
+      <datalist id="sr138-cities">{% for c in cities %}<option value="{{ c }}">{% endfor %}</datalist>
+      <datalist id="sr138-branches">{% for b in branches %}<option value="{{ b }}">{% endfor %}</datalist>
+      <div class="sr131-row" style="margin-top:12px">
+        <button class="sr131-btn"><i class="bi bi-check2"></i> Save</button>
+        <span class="sr131-muted">Total = R&amp;W + Math. The date and the scores are checked again; every change is kept below.</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="sr131-panel">
+    <h2>Student</h2>
+    <form method="post" class="sr131-row">{% csrf_token %}<input type="hidden" name="action" value="student">
+      {% for s in suggestions %}<label class="sr131-choice"><input type="radio" name="student" value="{{ s.key }}" required{% if s.key == r.identity_key %} checked{% endif %}> {{ s.name }}{% if s.client_id %} <small class="sr131-muted">Hollihop {{ s.client_id }}</small>{% endif %}</label>{% empty %}<span class="sr131-muted">No student in Hollihop or MakonBook has a similar name.</span>{% endfor %}
+      <label class="sr131-choice"><input type="radio" name="student" value="keep_name" required> Not in Hollihop — keep by name</label>
+      <button class="sr131-btn ghost">Link</button>
+    </form>
+    <p class="sr131-muted" style="margin-top:8px">Linking finds the teachers in Hollihop on the SAT date (unless a manager already set them). If this student already has a result on this date, the two are merged.</p>
+  </section>
+
+  <section class="sr131-panel sr131-row">
+    {% if 'date_unverified' in r.issues %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm_date"><button class="sr131-btn ghost">{{ r.test_date|date:"d.m.Y" }} was an SAT date — confirm</button></form>
+    {% endif %}
+    {% if not r.math_teacher_name and not r.english_teacher_name %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="no_teacher"><button class="sr131-btn ghost">No MakonBook teacher for this SAT — that is right</button></form>
+    {% endif %}
+    <form method="post" onsubmit="return confirm('Remove this result? The photo is kept, set aside.')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="next" value="{{ next_url }}"><button class="sr131-btn danger"><i class="bi bi-trash"></i> Not a real result — remove</button></form>
+  </section>
+
+  {% if posts %}
+  <section class="sr131-panel">
+    <h2>Score report{{ posts|length|pluralize }}</h2>
+    <div class="sr131-photos">{% for p in posts %}{% if p.image %}<a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Score report of {{ r.student_name }}" loading="lazy"></a>{% endif %}{% endfor %}</div>
+    <p class="sr131-muted" style="margin-top:8px">{% for p in posts %}{{ p.posted_at|date:"d.m.Y H:i" }}{% if p.caption %} · “{{ p.caption }}”{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+  </section>
+  {% endif %}
+
+  <section class="sr131-panel">
+    <h2>Changes</h2>
+    {% if changes %}
+    <ul class="sr131-log">{% for c in changes %}
+      <li><b>{{ c.created_at|date:"d.m.Y H:i" }}</b> · {{ c.user.get_full_name|default:c.user.username|default:"system" }} · {{ c.action }}
+        {% for key, value in c.after.items %}<br><span class="sr131-muted">{{ key }}:</span> {% with old=c.before|get_item:key %}{{ old|default_if_none:"—" }}{% endwith %} → <b>{{ value|default_if_none:"—" }}</b>{% endfor %}</li>
+    {% endfor %}</ul>
+    {% else %}<p class="sr131-muted">No manual changes yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock content %}

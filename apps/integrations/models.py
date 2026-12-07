@@ -260,6 +260,7 @@ class HollihopGroupHistory(models.Model):
     # A manager's correction wins over the guess.
     subject_override = models.CharField(max_length=10, choices=SUBJECT_CHOICES, blank=True)
     is_sat = models.BooleanField(default=False, help_text="The discipline or the name mentions SAT.")
+    office = models.CharField(max_length=120, blank=True, help_text="V138: the branch (Hollihop office) of the group.")
     classroom = models.ForeignKey("sat.Classroom", null=True, blank=True, on_delete=models.SET_NULL, related_name="hollihop_history")
     synced_at = models.DateTimeField(null=True, blank=True)
 

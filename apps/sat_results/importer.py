@@ -102,8 +102,56 @@ def _picture_path(message):
     return None
 
 
+GENERAL_TOPIC = 1
+
+
+class _Topics:
+    """V138: which forum topic each exported message is in.
+
+    A topic is born with a service message ("action": "topic_created", "title": …) whose id is the topic's
+    id; a post in the topic replies to that message (or to a message that is in the topic). Anything
+    else is in General (1). Names are remembered like the bot does, so results get their city."""
+
+    def __init__(self, chat_id, dry_run):
+        self.chat_id, self.dry_run = chat_id, dry_run
+        self.of_message, self.kinds = {}, {}
+
+    def see(self, message):
+        message_id = int(message.get("id") or 0)
+        action = str(message.get("action") or "")
+        if message.get("type") == "service" and action == "topic_created":
+            self.of_message[message_id] = message_id
+            self.remember(message_id, message.get("title") or "")
+            return message_id
+        reply = message.get("reply_to_message_id")
+        topic = self.of_message.get(int(reply), GENERAL_TOPIC) if reply else GENERAL_TOPIC
+        self.of_message[message_id] = topic
+        if message.get("type") == "service" and action in ("topic_edit", "topic_edited"):
+            self.remember(topic, message.get("new_title") or message.get("title") or "")
+        return topic
+
+    def remember(self, topic_id, name):
+        from .models import SatResultTopic, topic_kind
+        from .pipeline import remember_topic
+
+        if not self.dry_run:
+            self.kinds[topic_id] = remember_topic(self.chat_id, topic_id, str(name or "")).effective_kind
+            return
+        known = SatResultTopic.objects.filter(chat_id=self.chat_id, topic_id=topic_id).first()  # a dry run writes nothing
+        if known is not None and (known.kind or not name):
+            self.kinds[topic_id] = known.kind or known.effective_kind
+        else:
+            self.kinds[topic_id] = topic_kind(name)
+
+    def kind(self, topic_id):
+        if topic_id not in self.kinds:
+            self.remember(topic_id, "")
+        return self.kinds[topic_id]
+
+
 def run_import(path, *, dry_run=False, queue=True, interval=2, chat_id=None, on_progress=None):
-    """Returns counts: photos, new, already, missing (photo not in the export), other (not a photo)."""
+    """Returns counts: photos, new, already, missing (photo not in the export), other (not a photo),
+    V138: dtm (university-admission posts kept for their reader), skipped (topics marked "not read")."""
     from .tasks import process_sat_result_post
 
     source = _Source(path)
@@ -117,38 +165,55 @@ def run_import(path, *, dry_run=False, queue=True, interval=2, chat_id=None, on_
             raise ExportError("result.json has no messages.")
         chat = chat_id or _chat_id(data)
         counts = {"chat_id": chat, "chat_name": str(data.get("name") or "")[:120], "photos": 0, "new": 0,
-                  "already": 0, "missing": 0, "other": 0}
+                  "already": 0, "missing": 0, "other": 0, "dtm": 0, "skipped": 0}
         known = set(SatResultPost.objects.filter(chat_id=chat).values_list("message_id", flat=True))
+        topics = _Topics(chat, dry_run)
         queued = 0
         for message in data["messages"]:
+            topic = topics.see(message)
             if message.get("type") != "message":
                 continue
             relative = _picture_path(message)
-            if not relative:
+            text = _text(message.get("text"))
+            kind = topics.kind(topic)
+            if kind == "skip":
+                counts["skipped"] += 1
+                continue
+            if not relative and not (kind == SatResultPost.KIND_DTM and text.strip()):
                 counts["other"] += 1
                 continue
-            counts["photos"] += 1
+            counts["dtm" if kind == SatResultPost.KIND_DTM else "photos"] += 1
             if int(message["id"]) in known:
                 counts["already"] += 1
+                if not dry_run:  # posted before V138: now its topic (and so its city) is known
+                    SatResultPost.objects.filter(chat_id=chat, message_id=int(message["id"]), topic_id=None).update(topic_id=topic)
                 continue
-            content = None if str(relative).startswith("(File not included") else source.read(relative)
-            if not content:
-                counts["missing"] += 1
-                continue
+            content = None
+            if relative:
+                content = None if str(relative).startswith("(File not included") else source.read(relative)
+                if not content:
+                    counts["missing"] += 1
+                    continue
             counts["new"] += 1
             if dry_run:
                 continue
             post, needs = receive_post(
                 chat_id=chat, message_id=int(message["id"]), image_bytes=content,
-                filename=posixpath.basename(str(relative)), caption=_text(message.get("text")),
-                posted_at=_posted_at(message), source="export",
+                filename=posixpath.basename(str(relative or "card.txt")), caption=text,
+                posted_at=_posted_at(message), source="export", topic_id=topic, kind=kind,
             )
             known.add(post.message_id)
+            if kind == SatResultPost.KIND_DTM:
+                continue  # kept for the admissions reader (V139), not read as an SAT report
             if needs and queue:
                 process_sat_result_post.apply_async(args=[post.pk], countdown=queued * interval)
                 queued += 1
             if on_progress and counts["new"] % 25 == 0:
                 on_progress(counts)
+        if not dry_run:
+            from .pipeline import fill_cities
+
+            counts["cities_filled"] = fill_cities(chat)
         return counts
     finally:
         source.close()

@@ -25,7 +25,7 @@
   <section class="sr131-panel">
     <h2>Every sitting</h2>
     <div class="sr131-scroll"><table class="sr131-table">
-      <thead><tr><th>Sitting</th><th>SAT date</th><th>R&amp;W</th><th>Math</th><th>Total</th><th>Math teacher</th><th>English teacher</th><th></th></tr></thead>
+      <thead><tr><th>Sitting</th><th>SAT date</th><th>R&amp;W</th><th>Math</th><th>Total</th><th>City</th><th>Math teacher</th><th>English teacher</th><th></th><th></th></tr></thead>
       <tbody>
       {% for row in rows %}{% with r=row.result %}
         <tr>
@@ -34,9 +34,11 @@
           <td class="sr131-num">{{ r.reading_writing|default:"—" }}{% if row.deltas.reading_writing is not None %}<span class="sr131-delta {{ row.deltas.reading_writing|trend }}">{{ row.deltas.reading_writing|signed }}</span>{% endif %}</td>
           <td class="sr131-num">{{ r.math|default:"—" }}{% if row.deltas.math is not None %}<span class="sr131-delta {{ row.deltas.math|trend }}">{{ row.deltas.math|signed }}</span>{% endif %}</td>
           <td class="sr131-num"><b>{{ r.total|default:"—" }}</b>{% if row.deltas.total is not None %}<span class="sr131-delta {{ row.deltas.total|trend }}">{{ row.deltas.total|signed }}</span>{% endif %}</td>
+          <td>{{ r.city|default:"—" }}</td>
           <td>{{ r.math_teacher_name|default:"—" }}</td>
           <td>{{ r.english_teacher_name|default:"—" }}</td>
           <td>{% if not r.is_complete %}<a class="sr131-pill warn" href="{% url 'manager_sat_results_fix' %}#result-{{ r.pk }}">to fix</a>{% endif %}</td>
+          <td><a class="sr131-icon" href="{% url 'manager_sat_results_edit' r.pk %}" title="Edit" aria-label="Edit the SAT of {{ r.test_date|date:'d.m.Y' }}"><i class="bi bi-pencil"></i></a></td>
         </tr>
       {% endwith %}{% endfor %}
       </tbody>

@@ -1,0 +1,9 @@
+<nav class="sr131-tabs" aria-label="SAT results">
+  <a class="sr131-tab{% if tab == 'all' %} is-active{% endif %}" href="{% url 'manager_sat_results' %}"{% if tab == 'all' %} aria-current="page"{% endif %}><i class="bi bi-list-ol"></i> All results</a>
+  <a class="sr131-tab{% if tab == 'teachers' %} is-active{% endif %}" href="{% url 'manager_sat_results_teachers' %}"{% if tab == 'teachers' %} aria-current="page"{% endif %}><i class="bi bi-person-badge"></i> Teachers</a>
+  <a class="sr131-tab{% if tab == 'compare' %} is-active{% endif %}" href="{% url 'manager_sat_results_compare' %}"{% if tab == 'compare' %} aria-current="page"{% endif %}><i class="bi bi-bar-chart"></i> Compare</a>
+  <a class="sr131-tab{% if tab == 'wall' %} is-active{% endif %}" href="{% url 'manager_sat_results_wall' %}"{% if tab == 'wall' %} aria-current="page"{% endif %}><i class="bi bi-image"></i> Wall</a>
+  <a class="sr131-tab{% if tab == 'fix' %} is-active{% endif %}" href="{% url 'manager_sat_results_fix' %}"{% if tab == 'fix' %} aria-current="page"{% endif %}><i class="bi bi-wrench"></i> To fix {% if to_fix %}<b>{{ to_fix }}</b>{% endif %}</a>
+  <a class="sr131-tab{% if tab == 'cities' %} is-active{% endif %}" href="{% url 'manager_sat_results_cities' %}"{% if tab == 'cities' %} aria-current="page"{% endif %}><i class="bi bi-geo-alt"></i> Cities</a>
+  <a class="sr131-tab{% if tab == 'import' %} is-active{% endif %}" href="{% url 'manager_sat_results_import' %}"{% if tab == 'import' %} aria-current="page"{% endif %}><i class="bi bi-cloud-upload"></i> Import old posts</a>
+</nav>

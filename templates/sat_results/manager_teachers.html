@@ -1,0 +1,91 @@
+{% extends 'sat/staff_workspace.html' %}
+{% load sat_results_tags %}
+{% block page_title %}Teachers · SAT results | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>Teachers</h1>
+    <p class="sr131-sub">Every teacher's SAT results in their own subject (Math teachers — the Math score, English teachers — Reading &amp; Writing). The 800 / 790 / 780+ … columns count students by their best score in the subject; click a number to see those students.</p>
+  </header>
+
+  {% include 'sat_results/_tabs.html' %}
+
+  <form class="sr131-panel sr131-filters" method="get">
+    <label>City<select name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c }}"{% if filters.city|lower == c|lower %} selected{% endif %}>{{ c }}</option>{% endfor %}
+      <option value="{{ no_city }}"{% if filters.city == no_city %} selected{% endif %}>No city</option>
+    </select></label>
+    <label>Branch<select name="branch">
+      <option value="">All branches</option>
+      {% for b in branches %}<option value="{{ b }}"{% if filters.branch|lower == b|lower %} selected{% endif %}>{{ b }}</option>{% endfor %}
+      <option value="{{ no_city }}"{% if filters.branch == no_city %} selected{% endif %}>No branch</option>
+    </select></label>
+    <label>Subject<select name="subject">
+      <option value="">Both</option>
+      <option value="math"{% if filters.subject == 'math' %} selected{% endif %}>Math</option>
+      <option value="english"{% if filters.subject == 'english' %} selected{% endif %}>English (R&amp;W)</option>
+    </select></label>
+    <label>SAT date<select name="sat">
+      <option value="">Any</option>
+      {% for d in sat_dates %}<option value="{{ d|date:'Y-m-d' }}"{% if filters.sat == d %} selected{% endif %}>{{ d|date:"d.m.Y" }}</option>{% endfor %}
+    </select></label>
+    <label>SAT from<input type="date" name="from" value="{{ filters.date_from|date:'Y-m-d' }}"></label>
+    <label>to<input type="date" name="to" value="{{ filters.date_to|date:'Y-m-d' }}"></label>
+    <label>Sitting<select name="sitting">
+      <option value="">Any</option>
+      <option value="first"{% if filters.sitting == 'first' %} selected{% endif %}>First SAT</option>
+      <option value="retake"{% if filters.sitting == 'retake' %} selected{% endif %}>Retakes</option>
+    </select></label>
+    <label>Status<select name="status">
+      <option value="complete"{% if filters.status == 'complete' %} selected{% endif %}>Complete</option>
+      <option value="all"{% if filters.status == 'all' %} selected{% endif %}>All</option>
+    </select></label>
+    <label>Sort<select name="order">{% for key, label in orders.items %}<option value="{{ key }}"{% if order == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <div class="sr131-actions">
+      <button class="sr131-btn"><i class="bi bi-funnel"></i> Show</button>
+      {% if filters.narrowed or order != 'students' %}<a class="sr131-btn ghost" href="{% url 'manager_sat_results_teachers' %}">Clear</a>{% endif %}
+      <a class="sr131-btn ghost" href="{{ export_url }}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    </div>
+  </form>
+
+  <form class="sr131-panel" method="get">
+    {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <input type="hidden" name="export" value="xlsx">
+    {% if lines %}
+    <div class="sr131-row" style="margin-bottom:10px">
+      <button class="sr131-btn ghost"><i class="bi bi-file-earmark-spreadsheet"></i> Excel: ticked teachers with their results</button>
+      <span class="sr131-muted">Tick teachers below — one sheet per teacher, plus a summary. The Excel button above gives the whole table.</span>
+    </div>
+    <div class="sr131-scroll"><table class="sr131-table">
+      <thead><tr>
+        <th><span class="sr131-muted" title="Tick for Excel">✓</span></th><th>Teacher</th><th>Subject</th><th class="sr131-c">Results</th><th class="sr131-c">Students</th><th class="sr131-c">Average</th><th class="sr131-c">Best</th>
+        {% for label in bucket_labels %}<th class="sr131-c">{{ label }}</th>{% endfor %}
+        <th class="sr131-c">Average gain</th><th></th>
+      </tr></thead>
+      <tbody>
+      {% for line in lines %}
+        <tr>
+          <td><input type="checkbox" name="t" value="{{ line.pick }}" aria-label="Tick {{ line.name }} for Excel"></td>
+          <td><a href="{{ line.url }}">{{ line.name }}</a></td>
+          <td><span class="sr131-pill {{ line.subject }}">{% if line.subject == 'math' %}Math{% else %}R&amp;W{% endif %}</span></td>
+          <td class="sr131-c sr131-num">{{ line.results }}</td>
+          <td class="sr131-c sr131-num">{{ line.students }}</td>
+          <td class="sr131-c sr131-num"><b>{{ line.average|default:"—" }}</b></td>
+          <td class="sr131-c sr131-num">{{ line.best|default:"—" }}</td>
+          {% for b in line.buckets %}<td class="sr131-c sr131-num">{% if b.count %}<a class="sr131-count" href="{{ b.url }}"><b>{{ b.count }}</b></a>{% else %}<span class="sr131-count zero">0</span>{% endif %}</td>{% endfor %}
+          <td class="sr131-c sr131-num">{% if line.average_gain is not None %}<span class="sr131-delta {{ line.average_gain|trend }}" style="margin:0">{{ line.average_gain|signed }}</span><br><small class="sr131-muted">{{ line.retakes }} retake{{ line.retakes|pluralize }}</small>{% else %}—{% endif %}</td>
+          <td><a class="sr131-icon" href="{{ line.excel_url }}" title="Excel: {{ line.name }} with every result" aria-label="Excel for {{ line.name }}"><i class="bi bi-file-earmark-spreadsheet"></i></a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="sr131-muted" style="margin-top:10px">Average and best are over all results in the subject; 780+ includes 790 and 800. Average gain is the change in the subject from the student's previous SAT.</p>
+    {% else %}
+    <div class="sr131-empty"><h2>No teachers yet</h2><p class="sr131-muted">Teachers appear once results with a Math or English teacher are complete.</p></div>
+    {% endif %}
+  </form>
+</div>
+{% endblock content %}

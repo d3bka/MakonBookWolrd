@@ -47,9 +47,9 @@ def send_sat_results_reminder():
 @shared_task(name="apps.sat_results.tasks.refresh_incomplete_sat_results", soft_time_limit=1500, time_limit=1800)
 def refresh_incomplete_sat_results():
     """After the nightly Hollihop history sync: try incomplete results again (students found later, etc.)."""
-    from .pipeline import refresh_incomplete
+    from .pipeline import fill_branches, refresh_incomplete
 
-    return {"rechecked": refresh_incomplete()}
+    return {"rechecked": refresh_incomplete(), "branches_filled": fill_branches()}
 
 
 @shared_task(name="apps.sat_results.tasks.import_sat_results_export", soft_time_limit=3300, time_limit=3600)

@@ -9,6 +9,9 @@ of that group, so a new city's topic is read without changing .env.
 For every photo, image file or PDF the bot downloads the file, stores it once per message and
 queues the reading (apps.sat_results.tasks). An edited post (new caption or picture) is read again.
 Messages in any other chat or topic never reach these handlers.
+V138: the bot remembers every topic and its name (a city; "… DTM" topics hold university admissions,
+whose photos and text cards are kept for their own reader). Managers can rename a city or mark a
+topic "not read" on the Cities page.
 """
 from __future__ import annotations
 
@@ -84,30 +87,58 @@ def _picture(message: types.Message):
     return None
 
 
+def topic_name(message) -> str:
+    """V138: a topic's name, from the service message that created or renamed it (or the one a post replies to)."""
+    for holder in (message, getattr(message, "reply_to_message", None)):
+        if holder is None:
+            continue
+        for attribute in ("forum_topic_created", "forum_topic_edited"):
+            name = getattr(getattr(holder, attribute, None), "name", None)
+            if name:
+                return str(name)
+    return ""
+
+
+def _topic_kind(chat_id, topic_id, name):
+    """V138: remember the topic (and its name); what it holds: sat, dtm or skip."""
+    from apps.sat_results.pipeline import remember_topic
+
+    return remember_topic(chat_id, topic_id, name).effective_kind
+
+
 def _store_and_queue(**kwargs):
+    from apps.sat_results.models import SatResultPost
     from apps.sat_results.pipeline import receive_post
     from apps.sat_results.tasks import process_sat_result_post
 
     post, needs_processing = receive_post(**kwargs)
-    if needs_processing:
+    if needs_processing and post.kind == SatResultPost.KIND_SAT:  # admissions (DTM) have their own reader
         process_sat_result_post.delay(post.pk)
     return post.pk
 
 
 async def handle_results_post(message: types.Message, bot: Bot):
+    topic_id = message_topic(message)
+    kind = await sync_to_async(_topic_kind)(message.chat.id, topic_id, topic_name(message))
+    if kind == "skip":
+        return
     picture = _picture(message)
-    if picture is None:
-        return
-    file_id, file_unique_id, filename = picture
-    buffer = io.BytesIO()
-    try:
-        await bot.download(file_id, destination=buffer)
-    except Exception:  # noqa: BLE001 - one bad download must not stop the bot
-        logger.exception("SAT results: could not download a photo from message %s", message.message_id)
-        return
+    text = message.caption or message.text or ""
+    if picture is None and not (kind == "dtm" and text.strip()):
+        return  # a DTM topic also keeps text-only admission cards
+    image_bytes, filename, file_unique_id = None, "report.jpg", ""
+    if picture is not None:
+        file_id, file_unique_id, filename = picture
+        buffer = io.BytesIO()
+        try:
+            await bot.download(file_id, destination=buffer)
+        except Exception:  # noqa: BLE001 - one bad download must not stop the bot
+            logger.exception("SAT results: could not download a photo from message %s", message.message_id)
+            return
+        image_bytes = buffer.getvalue()
     await sync_to_async(_store_and_queue)(
-        chat_id=message.chat.id, message_id=message.message_id, image_bytes=buffer.getvalue(), filename=filename,
-        caption=message.caption or "", posted_at=message.date, file_unique_id=file_unique_id,
+        chat_id=message.chat.id, message_id=message.message_id, image_bytes=image_bytes, filename=filename,
+        caption=text, posted_at=message.date, file_unique_id=file_unique_id, topic_id=topic_id, kind=kind,
     )
 
 

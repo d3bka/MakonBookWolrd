@@ -78,7 +78,9 @@ class Fixtures:
                                            user=self.student, begin=date(2025, 9, 10))
 
     def post(self, message_id=1, caption=""):
-        post, needs = receive_post(chat_id=-100, message_id=message_id, image_bytes=PNG, filename="r.png", caption=caption)
+        # Every photo has its own bytes (V138 reads the same picture only once).
+        image = PNG + str(message_id).encode()
+        post, needs = receive_post(chat_id=-100, message_id=message_id, image_bytes=image, filename="r.png", caption=caption)
         self.assertTrue(needs)
         return post
 
@@ -143,9 +145,9 @@ class PipelineTests(Fixtures, TestCase):
         self.run_post(self.post(1), reading(total=1340))
         self.assertEqual(SatResult.objects.get().issues, ["scores_invalid"])
         psat = self.run_post(self.post(2), reading(test="PSAT 10"))
-        self.assertEqual((psat.status, psat.result), ("unreadable", None))
+        self.assertEqual((psat.status, psat.result), ("not_report", None))  # V138: set aside quietly
         photo = self.run_post(self.post(3), {"is_score_report": False})
-        self.assertEqual(photo.status, "unreadable")
+        self.assertEqual(photo.status, "not_report")
         self.assertEqual(SatResult.objects.count(), 1)
 
     def test_manager_corrections_are_kept(self):
@@ -238,8 +240,11 @@ class ManagerFixTests(Fixtures, TestCase):
         self.assertEqual(self.notices(), [])
         self.run_post(self.post(2), reading(name="Jasur Rustamov"))
         self.assertEqual(self.notices(), ["SAT result to check: Jasur Rustamov"])
-        self.run_post(self.post(3), {"is_score_report": False})
+        with mock.patch("apps.sat_results.pipeline.read_score_report", side_effect=extraction.ExtractorBadAnswer("blurred")):
+            process_post(self.post(3))
         self.assertIn("SAT result to check: photo #3", self.notices())
+        self.run_post(self.post(4), {"is_score_report": False})  # V138: not a score report — set aside quietly
+        self.assertEqual(len(self.notices()), 2)
         refresh_incomplete()  # the nightly re-check does not notify again
         self.assertEqual(len(self.notices()), 2)
         self.assertEqual(outstanding_count(), 2)
@@ -620,3 +625,436 @@ class ResultsTopicTests(TestCase):
             dp = Dispatcher()
             self.assertTrue(register(dp))
             self.assertEqual(len(dp.message.handlers), 1)
+
+
+# ---------------------------------------------------------------------------
+# V138: cities (topics), twins, new checks, editing with a log, filters, teachers overview, Excel
+# ---------------------------------------------------------------------------
+import io  # noqa: E402
+from datetime import timedelta  # noqa: E402
+
+from django.utils import timezone as dj_timezone  # noqa: E402
+
+from . import manager as actions  # noqa: E402
+from .models import SatResultChange, SatResultTopic, topic_city, topic_kind  # noqa: E402
+from .pipeline import remember_topic, set_topic  # noqa: E402
+from .reports import Filters, export_results, export_teachers, summary, teachers_overview  # noqa: E402
+
+
+class TopicTests(TestCase):
+    def test_names_give_the_city_and_the_kind(self):
+        self.assertEqual(topic_city("Tashkent results"), "Tashkent")
+        self.assertEqual(topic_city("Онлайн резалтс ДТМ"), "Онлайн")
+        self.assertEqual(topic_city("Samarqand natijalar"), "Samarqand")
+        self.assertEqual(topic_kind("Онлайн резалтс ДТМ"), "dtm")
+        self.assertEqual(topic_kind("Online results DTM"), "dtm")
+        self.assertEqual(topic_kind("Online results"), "sat")
+        self.assertEqual(SatResultTopic(chat_id=-100, topic_id=1, name="General").label, "")
+        self.assertEqual(SatResultTopic(chat_id=-100, topic_id=5, name="Namangan results", city="Наманган").label, "Наманган")
+
+    def test_a_renamed_topic_moves_its_results_but_not_a_managers_city(self):
+        topic = remember_topic(-100, 5, "Tashkent results")
+        mine = SatResult.objects.create(identity_key="c:1", student_name="A", test_date=date(2026, 3, 14), city="Tashkent")
+        hand = SatResult.objects.create(identity_key="c:2", student_name="B", test_date=date(2026, 3, 14), city="Chilonzor")
+        for n, result in enumerate((mine, hand), start=1):
+            SatResultPost.objects.create(chat_id=-100, message_id=n, topic_id=5, result=result, status="done")
+        remember_topic(-100, 5, "Toshkent results")
+        mine.refresh_from_db()
+        hand.refresh_from_db()
+        self.assertEqual((mine.city, hand.city), ("Toshkent", "Chilonzor"))
+        set_topic(topic, city="Tashkent", kind="")
+        mine.refresh_from_db()
+        self.assertEqual(mine.city, "Tashkent")
+
+    def test_marking_a_topic_dtm_reads_its_unfinished_posts_again_as_admissions(self):
+        topic = remember_topic(-100, 9, "Online")  # the name says nothing about DTM yet
+        SatResultPost.objects.create(chat_id=-100, message_id=1, topic_id=9, status="not_report")
+        ids = set_topic(topic, kind="dtm")
+        self.assertEqual(len(ids), 1)
+        post = SatResultPost.objects.get(message_id=1)
+        self.assertEqual((post.kind, post.status), ("dtm", "pending"))
+        self.assertEqual(set_topic(topic, kind="skip"), [])
+        with self.assertRaises(ValueError):
+            set_topic(topic, kind="memes")
+
+
+@override_settings(DEEPSEEK_API_KEY="test-key")
+class V138PipelineTests(Fixtures, TestCase):
+    def test_the_same_picture_twice_is_read_once_and_told_once(self):
+        first, _ = receive_post(chat_id=-100, message_id=1, image_bytes=PNG + b"same", filename="r.png")
+        self.run_post(first, reading(name="Jasur Rustamov"))
+        second, _ = receive_post(chat_id=-100, message_id=2, image_bytes=PNG + b"same", filename="r.png")
+        with mock.patch("apps.sat_results.pipeline.read_score_report") as reader, \
+                mock.patch("apps.sat_results.notify.notify_needs_manager") as notify:
+            process_post(second)
+            reader.assert_not_called()
+            notify.assert_not_called()
+        second.refresh_from_db()
+        self.assertEqual(second.result, SatResult.objects.get())
+
+    def test_a_dtm_post_waits_for_its_own_reader(self):
+        post, needs = receive_post(chat_id=-100, message_id=1, caption="TALABALIKKA TAVSIYA\n👤 QODIROVA M. X.",
+                                   kind=SatResultPost.KIND_DTM, topic_id=7)
+        self.assertTrue(needs)
+        with mock.patch("apps.sat_results.pipeline.read_score_report") as reader:
+            process_post(post)
+            reader.assert_not_called()
+        self.assertEqual(SatResultPost.objects.get().status, "pending")
+        empty, needs = receive_post(chat_id=-100, message_id=2, caption="", kind=SatResultPost.KIND_DTM)
+        self.assertFalse(needs)
+        self.assertEqual(empty.status, "ignored")
+
+    def test_the_result_gets_the_city_of_its_topic(self):
+        remember_topic(-100, 5, "Tashkent results")
+        post, _ = receive_post(chat_id=-100, message_id=1, image_bytes=PNG + b"t", filename="r.png", topic_id=5)
+        self.assertEqual(self.run_post(post, reading()).result.city, "Tashkent")
+
+    def test_a_known_student_without_any_teacher_needs_a_manager(self):
+        group = HollihopGroupHistory.objects.create(edunit_id=200, name="Old group", discipline="SAT", subject="math", is_sat=True)
+        HollihopStudyPeriod.objects.create(group=group, student_client_id=5009, student_name="Rustamov Jasur",
+                                           begin=date(2024, 1, 1), end=date(2024, 6, 1))
+        post = self.run_post(self.post(1), reading(name="Jasur Rustamov"))
+        self.assertEqual(post.result.issues, ["teacher_missing"])
+        actions.no_teacher(post.result)
+        post.result.refresh_from_db()
+        self.assertEqual(post.result.status, "complete")
+
+    def test_a_future_date_and_a_jump_of_300_are_checked(self):
+        future = dj_timezone.localdate() + timedelta(days=40)
+        OfficialSatDate.objects.get_or_create(date=future)
+        post = self.run_post(self.post(1), reading(day=future.isoformat()))
+        self.assertIn("date_future", post.result.issues)
+        OfficialSatDate.objects.get_or_create(date=date(2025, 11, 8))
+        self.run_post(self.post(2), reading(day="2025-11-08", rw=400, math=500, total=900))
+        post = self.run_post(self.post(3), reading())  # 1350 four months later: +450
+        self.assertIn("big_change", post.result.issues)
+
+
+class EditTests(Fixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.manager = User.objects.create_user("man3", password="x", first_name="Malika", last_name="M")
+        self.manager.groups.add(manager_group)
+        self.client.force_login(self.manager)
+        self.result = SatResult.objects.create(
+            identity_key="c:5001", student_name="Aziza Karimova", test_date=date(2026, 3, 14), reading_writing=650,
+            math=700, total=1350, math_teacher_name="Olimov Bekzod (Hollihop)", status="complete")
+
+    def test_any_field_can_be_changed_and_each_change_is_kept(self):
+        url = reverse("manager_sat_results_edit", args=[self.result.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        response = self.client.post(url, {"action": "save", "student_name": "Aziza Karimova", "test_date": "2026-03-14",
+                                          "reading_writing": "660", "math": "700", "city": "Tashkent",
+                                          "math_teacher": "keep", "english_teacher": str(self.english_teacher.pk)})
+        self.assertEqual(response.status_code, 302)
+        self.result.refresh_from_db()
+        self.assertEqual((self.result.total, self.result.city), (1360, "Tashkent"))
+        self.assertEqual(self.result.math_teacher_name, "Olimov Bekzod (Hollihop)")  # a name-only teacher is kept
+        self.assertEqual(self.result.english_teacher, self.english_teacher)
+        self.assertTrue(self.result.manually_edited)
+        change = SatResultChange.objects.get()
+        self.assertEqual((change.user, change.action), (self.manager, "edit"))
+        self.assertEqual(change.before["total"], 1350)
+        self.assertEqual(change.after["total"], 1360)
+        self.assertNotIn("student_name", change.after)  # only what changed
+        self.assertContains(self.client.get(url), "1350")
+
+    def test_a_date_that_the_student_already_has_is_refused_and_bad_scores_too(self):
+        SatResult.objects.create(identity_key="c:5001", student_name="Aziza Karimova", test_date=date(2026, 5, 2))
+        with self.assertRaises(ValueError):
+            actions.update_result(self.result, test_date=date(2026, 5, 2))
+        with self.assertRaises(ValueError):
+            actions.update_result(self.result, math="705")
+        later = dj_timezone.localdate() + timedelta(days=30)
+        actions.update_result(self.result, test_date=later)
+        self.assertEqual(sorted(self.result.issues), ["date_future", "date_unverified"])
+
+    def test_removing_keeps_the_photo_and_the_log(self):
+        SatResultPost.objects.create(chat_id=-100, message_id=1, result=self.result, status="done")
+        response = self.client.post(reverse("manager_sat_results_edit", args=[self.result.pk]), {"action": "delete"})
+        self.assertRedirects(response, reverse("manager_sat_results"), fetch_redirect_response=False)
+        self.assertFalse(SatResult.objects.exists())
+        self.assertEqual(SatResultPost.objects.get().status, "ignored")
+        change = SatResultChange.objects.get()
+        self.assertEqual((change.action, change.student_name, change.result), ("delete", "Aziza Karimova", None))
+
+    def test_only_managers_and_admins(self):
+        self.client.force_login(self.student)
+        for name, args in (("manager_sat_results_edit", [self.result.pk]), ("manager_sat_results_teachers", []),
+                           ("manager_sat_results_cities", [])):
+            self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 403, name)
+
+
+class FilterData:
+    """Bekzod teaches Math to three students, Dilnoza English to two; cities Tashkent and Samarqand."""
+
+    def setUp(self):
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.manager = User.objects.create_user("man4", password="x")
+        self.manager.groups.add(manager_group)
+        self.client.force_login(self.manager)
+        self.bekzod = User.objects.create_user("bek4", first_name="Bekzod", last_name="Olimov")
+
+        def add(key, name, day, rw, math, city, english="", status="complete"):
+            return SatResult.objects.create(
+                identity_key=key, student_name=name, test_date=day, reading_writing=rw, math=math, total=rw + math,
+                city=city, math_teacher=self.bekzod, math_teacher_name="Bekzod Olimov", english_teacher_name=english,
+                status=status)
+
+        add("c:1", "Aziza Karimova", date(2025, 11, 8), 600, 700, "Tashkent", "Dilnoza Yusupova")
+        add("c:1", "Aziza Karimova", date(2026, 3, 14), 700, 790, "Tashkent", "Dilnoza Yusupova")
+        add("c:2", "Jasur Rustamov", date(2026, 3, 14), 650, 800, "Samarqand")
+        add("c:3", "Kamola Aliyeva", date(2026, 3, 14), 720, 780, "Tashkent", "Dilnoza Yusupova")
+        add("c:3", "Kamola Aliyeva", date(2026, 5, 2), 730, 790, "Tashkent", "Dilnoza Yusupova")
+        SatResult.objects.create(identity_key="n:x", student_name="Nobody", test_date=date(2026, 3, 14),
+                                 reading_writing=500, math=500, total=1000, city="Samarqand", status="complete")
+
+    def find(self, **query):
+        from django.http import QueryDict
+
+        params = QueryDict(mutable=True)
+        params.update(query)
+        return search(Filters.from_query(params))
+
+
+
+class FilterTests(FilterData, TestCase):
+    def test_city_teacher_subject_date_ranges_and_sitting(self):
+        self.assertEqual(len(self.find(city="Tashkent")[0]), 4)
+        self.assertEqual(len(self.find(city="tashkent", sat="2026-03-14")[0]), 2)
+        rows, mode, _ = self.find(teacher=f"u:{self.bekzod.pk}")
+        self.assertEqual((mode, len(rows), {r.subject for r in rows}), ("teacher", 5, {"math"}))
+        rows, mode, _ = self.find(teacher="n:Dilnoza Yusupova", subject="english")
+        self.assertEqual((len(rows), {r.subject_score for r in rows}), (4, {600, 700, 720, 730}))
+        self.assertEqual(len(self.find(math_min="790")[0]), 3)
+        self.assertEqual(len(self.find(total_min="1400", total_max="1460")[0]), 1)  # Jasur 1450
+        self.assertEqual(len(self.find(sitting="retake")[0]), 2)
+        self.assertEqual([r.deltas["total"] for r in self.find(gain_min="100")[0]], [190])
+        self.assertEqual(len(self.find(no_teacher="1")[0]), 1)
+        self.assertEqual([r.result.total for r in self.find(sort="total")[0]], [1520, 1500, 1490, 1450, 1300, 1000])
+        self.assertEqual([r.result.total for r in self.find(best="1")[0]], [1520, 1490, 1450, 1000])  # each student once
+
+    def test_a_chip_count_is_the_number_of_students_it_opens(self):
+        rows, mode, _ = self.find(teacher=f"u:{self.bekzod.pk}")
+        data = summary(rows, mode)
+        math = {b["label"]: b["count"] for b in data["buckets"]["math"]}
+        self.assertEqual((math["800"], math["790"], math["780+"], math["700+"]), (1, 2, 3, 3))  # by each student's best
+        opened, _, _ = self.find(teacher=f"u:{self.bekzod.pk}", subject="math", best="1", math_min="790", math_max="790")
+        self.assertEqual(len(opened), math["790"])
+        opened, _, _ = self.find(teacher=f"u:{self.bekzod.pk}", subject="math", best="1", math_min="780")
+        self.assertEqual(len(opened), math["780+"])
+
+    def test_teachers_overview_and_excel(self):
+        from openpyxl import load_workbook
+
+        lines = {(line["name"], line["subject"]): line for line in teachers_overview(Filters())}
+        bekzod = lines[("Bekzod Olimov", "math")]
+        self.assertEqual((bekzod["results"], bekzod["students"], bekzod["best"]), (5, 3, 800))
+        self.assertEqual((bekzod["top"]["800"], bekzod["top"]["780+"]), (1, 3))
+        self.assertEqual((bekzod["retakes"], bekzod["average_gain"]), (2, 50))  # +90 and +10
+        dilnoza = lines[("Dilnoza Yusupova", "english")]
+        self.assertEqual((dilnoza["students"], dilnoza["average"]), (2, 688))
+        samarqand = {line["name"] for line in teachers_overview(Filters(city="Samarqand"))}
+        self.assertEqual(samarqand, {"Bekzod Olimov"})
+        book = load_workbook(io.BytesIO(export_teachers(list(lines.values()))))
+        self.assertEqual(book.active["A1"].value, "Teacher")
+        rows, mode, _ = self.find()
+        sheet = load_workbook(io.BytesIO(export_results(rows, mode))).active
+        self.assertEqual(sheet.max_row, len(rows) + 1)
+
+    def test_pages(self):
+        url = reverse("manager_sat_results")
+        response = self.client.get(url, {"city": "Tashkent", "teacher": f"u:{self.bekzod.pk}"})
+        self.assertContains(response, "780+")
+        self.assertContains(response, "Kamola Aliyeva")
+        response = self.client.get(url, {"export": "xlsx"})
+        self.assertTrue(response["Content-Type"].startswith("application/vnd.openxmlformats"))
+        response = self.client.get(reverse("manager_sat_results_teachers"), {"order": "780+"})
+        self.assertContains(response, "Bekzod Olimov")
+        self.assertEqual(self.client.get(reverse("manager_sat_results_teachers"), {"export": "xlsx"}).status_code, 200)
+        remember_topic(-100, 5, "Tashkent results")
+        cities = reverse("manager_sat_results_cities")
+        self.assertContains(self.client.get(cities), "Tashkent results")
+        topic = SatResultTopic.objects.get()
+        with mock.patch("apps.sat_results.tasks.process_sat_result_post.delay"):
+            self.client.post(cities, {"topic": topic.pk, "city": "Toshkent", "kind": ""})
+        self.assertEqual(SatResultTopic.objects.get().label, "Toshkent")
+        SatResultPost.objects.create(chat_id=-100, message_id=50, status="not_report", error="not_sat: IELTS")
+        SatResult.objects.filter(identity_key="n:x").update(status="incomplete", issues=["teacher_missing"])
+        response = self.client.get(reverse("manager_sat_results_fix"))
+        self.assertContains(response, "not SAT score reports")
+        self.assertContains(response, "Yes — no teacher")
+        self.assertContains(self.client.get(reverse("manager_sat_results_student"), {"key": "c:1"}), "Tashkent")
+        self.assertEqual(self.client.get(reverse("manager_sat_results_import")).status_code, 200)
+
+
+class BotTopicTests(TestCase):
+    def message(self, **extra):
+        from types import SimpleNamespace
+
+        base = dict(chat=SimpleNamespace(id=-100), message_id=1, is_topic_message=True, message_thread_id=7,
+                    photo=None, document=None, caption=None, text=None, date=dj_timezone.now(),
+                    reply_to_message=None, forum_topic_created=None, forum_topic_edited=None)
+        base.update(extra)
+        return SimpleNamespace(**base)
+
+    def handle(self, message):
+        from apps.telegram_bot import sat_results_chat as chat
+
+        def direct(function):
+            async def call(*args, **kwargs):
+                return function(*args, **kwargs)
+            return call
+
+        # The bot runs the database work through sync_to_async. Here it runs inline, and the coroutine is
+        # stepped without an event loop, so it uses the test's own database connection and transaction.
+        with mock.patch.object(chat, "sync_to_async", direct), \
+                mock.patch("apps.sat_results.tasks.process_sat_result_post.delay") as queue:
+            coroutine = chat.handle_results_post(message, bot=None)
+            try:
+                coroutine.send(None)
+            except StopIteration:
+                return queue
+            coroutine.close()
+            raise AssertionError("the handler waited for something real (a download?)")
+
+    def test_topic_names_are_learned_and_dtm_text_cards_are_kept(self):
+        from types import SimpleNamespace
+
+        self.handle(self.message(forum_topic_created=SimpleNamespace(name="Онлайн резалтс ДТМ")))
+        self.assertEqual(SatResultTopic.objects.get().effective_kind, "dtm")
+        queue = self.handle(self.message(message_id=2, text="TALABALIKKA TAVSIYA\n👤 QODIROVA M. X."))
+        post = SatResultPost.objects.get()
+        self.assertEqual((post.kind, post.topic_id, post.status), ("dtm", 7, "pending"))
+        queue.assert_not_called()  # admissions are not read as SAT reports
+
+    def test_a_skipped_topic_and_plain_text_in_an_sat_topic_are_ignored(self):
+        self.handle(self.message(message_thread_id=8, text="Congratulations!"))
+        topic = SatResultTopic.objects.get(topic_id=8)
+        self.assertEqual(SatResultPost.objects.count(), 0)
+        set_topic(topic, kind="skip")
+        self.handle(self.message(message_thread_id=8, message_id=3, text="TALABALIKKA TAVSIYA"))
+        self.assertEqual(SatResultPost.objects.count(), 0)
+
+
+class ImportTopicTests(TestCase):
+    def test_the_export_knows_each_topic_and_keeps_dtm_cards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = make_export(Path(tmp) / "ChatExport", [
+                {"id": 3, "type": "service", "action": "topic_created", "title": "Tashkent results", "date": "2025-01-01T10:00:00"},
+                {"id": 4, "type": "service", "action": "topic_created", "title": "Онлайн резалтс ДТМ", "date": "2025-01-01T10:00:00"},
+                {"id": 30, "type": "message", "date": "2025-05-01T10:00:00", "photo": "photos/a.jpg", "reply_to_message_id": 3, "text": ""},
+                {"id": 31, "type": "message", "date": "2025-05-01T10:00:00", "photo": "photos/b.jpg", "text": ""},
+                {"id": 32, "type": "message", "date": "2025-08-15T08:39:00", "reply_to_message_id": 4,
+                 "text": "TALABALIKKA TAVSIYA | РЕКОМЕНДОВАН\n👤 QODIROVA M. X.\n🆔 7240083"},
+                {"id": 33, "type": "message", "date": "2025-08-15T08:40:00", "reply_to_message_id": 32, "text": "Tabriklaymiz!"},
+            ])
+            (folder / "photos" / "b.jpg").write_bytes(PNG + b"b")
+            with mock.patch.object(process_sat_result_post, "apply_async") as queue:
+                counts = run_import(folder)
+        self.assertEqual((counts["photos"], counts["dtm"], counts["new"]), (2, 2, 4))
+        self.assertEqual(queue.call_count, 2)  # only the SAT photos are read
+        posts = {p.message_id: p for p in SatResultPost.objects.all()}
+        self.assertEqual((posts[30].topic_id, posts[31].topic_id, posts[32].topic_id, posts[33].topic_id), (3, 1, 4, 4))
+        self.assertEqual((posts[32].kind, posts[30].kind), ("dtm", "sat"))
+        self.assertEqual(SatResultTopic.objects.get(topic_id=3).label, "Tashkent")
+
+    def test_an_export_gives_older_results_their_city(self):
+        """Posts the bot got before V138 have no topic; one export of the group fills in their cities."""
+        old = SatResult.objects.create(identity_key="c:1", student_name="A", test_date=date(2025, 5, 3))
+        SatResultPost.objects.create(chat_id=-1001987654321, message_id=30, result=old, status="done")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = make_export(Path(tmp) / "ChatExport", [
+                {"id": 3, "type": "service", "action": "topic_created", "title": "Samarqand results", "date": "2025-01-01T10:00:00"},
+                {"id": 30, "type": "message", "date": "2025-05-01T10:00:00", "photo": "photos/a.jpg", "reply_to_message_id": 3, "text": ""},
+            ])
+            counts = run_import(folder)
+        self.assertEqual((counts["already"], counts["cities_filled"]), (1, 1))
+        old.refresh_from_db()
+        self.assertEqual(old.city, "Samarqand")
+
+
+class BranchCompareWallTests(FilterData, TestCase):
+    """V138 (second part): branches from Hollihop, comparing cities / branches / teachers, the wall, Excel per teacher."""
+
+    def setUp(self):
+        super().setUp()
+        SatResult.objects.filter(identity_key="c:1").update(branch="Chilonzor")
+        SatResult.objects.filter(identity_key="c:3").update(branch="Novza")
+
+    def test_the_branch_comes_from_the_hollihop_group(self):
+        from apps.integrations.hollihop.history import _office
+
+        self.assertEqual(_office({"OfficesAndCompanies": [{"Id": 1, "Name": "Novza"}, {"Id": 2, "Name": "Novza"}]}), "Novza")
+        self.assertEqual(_office({"Office": {"Name": "Chilonzor"}}), "Chilonzor")
+        self.assertEqual(_office({"OfficeOrCompanyName": "Yunusobod"}), "Yunusobod")
+        self.assertEqual(_office({}), "")
+
+        from .pipeline import fill_branches
+
+        group = HollihopGroupHistory.objects.create(edunit_id=300, name="SAT Math", subject="math", is_sat=True, office="Novza")
+        HollihopTeacherPeriod.objects.create(group=group, hollihop_teacher_id=12, teacher_name="Olimov Bekzod",
+                                             begin=date(2025, 9, 1))
+        HollihopStudyPeriod.objects.create(group=group, student_client_id=777, student_name="Rustamov Jasur",
+                                           begin=date(2025, 9, 1))
+        SatResult.objects.filter(identity_key="c:2").update(hollihop_client_id=777)
+        self.assertEqual(fill_branches(), 1)
+        self.assertEqual(SatResult.objects.get(identity_key="c:2").branch, "Novza")
+
+    def test_branch_filter(self):
+        self.assertEqual(len(self.find(branch="novza")[0]), 2)
+        self.assertEqual(len(self.find(branch="none")[0]), 2)  # Jasur and Nobody
+
+    def test_compare_cities_branches_and_teachers(self):
+        from .reports import compare, export_compare
+
+        cities = {line["name"]: line for line in compare(Filters(), by="city")}
+        tashkent = cities["Tashkent"]
+        # Aziza best 1490, Kamola best 1520: two students, one with 1500+.
+        self.assertEqual((tashkent["students"], tashkent["count_1500"], tashkent["share_1500"]), (2, 1, 50))
+        self.assertEqual(tashkent["average_total"], round((1300 + 1490 + 1500 + 1520) / 4))
+        self.assertEqual(cities["Samarqand"]["count_1500"], 0)
+        branches = {line["name"]: line["count_1500"] for line in compare(Filters(), by="branch")}
+        self.assertEqual(branches, {"Novza": 1, "Chilonzor": 0, "No branch": 0})
+        teachers = {line["name"]: line for line in compare(Filters(), by="teacher", sort="1500")}
+        self.assertEqual(teachers["Bekzod Olimov"]["students"], 3)
+        self.assertEqual(teachers["Dilnoza Yusupova"]["count_1500"], 1)
+        response = self.client.get(reverse("manager_sat_results_compare"), {"by": "branch"})
+        self.assertContains(response, "Novza")
+        self.assertTrue(export_compare(list(cities.values()), "city").startswith(b"PK"))
+
+    def test_the_wall_picture(self):
+        from PIL import Image
+
+        from .reports import wall_rows
+
+        rows = wall_rows(Filters(), date(2026, 3, 1), limit=10)
+        self.assertEqual([r.result.total for r in rows], [1500, 1490, 1450, 1000])  # each student once, best first
+        self.assertEqual([r.result.math for r in wall_rows(Filters(), date(2026, 3, 1), by="math")][:2], [800, 790])
+        url = reverse("manager_sat_results_wall")
+        page = self.client.get(url, {"month": "2026-03", "city": "Tashkent"})
+        self.assertContains(page, "Kamola Aliyeva")
+        self.assertNotContains(page, "Jasur Rustamov")
+        image = self.client.get(url, {"month": "2026-03", "image": "1", "lang": "ru", "download": "1"})
+        self.assertEqual(image["Content-Type"], "image/png")
+        self.assertIn("sat-results-2026-03.png", image["Content-Disposition"])
+        picture = Image.open(io.BytesIO(image.content))
+        self.assertEqual(picture.size, (1080, 1350))
+        twenty = self.client.get(url, {"month": "2026-03", "image": "1", "limit": "20", "by": "rw"})
+        self.assertEqual(twenty.status_code, 200)
+
+    def test_excel_for_one_teacher_or_the_ticked_ones(self):
+        from openpyxl import load_workbook
+
+        url = reverse("manager_sat_results_teachers")
+        one = self.client.get(url, {"export": "xlsx", "t": f"u:{self.bekzod.pk}|math"})
+        book = load_workbook(io.BytesIO(one.content))
+        self.assertEqual(book.sheetnames, ["Teachers", "Bekzod Olimov Math"])
+        self.assertEqual(book["Bekzod Olimov Math"].max_row, 6)  # header + 5 results
+        both = self.client.get(url, {"export": "xlsx", "t": [f"u:{self.bekzod.pk}|math", "n:Dilnoza Yusupova|english"]})
+        book = load_workbook(io.BytesIO(both.content))
+        self.assertEqual(len(book.sheetnames), 3)
+        self.assertEqual(book["Teachers"].max_row, 3)
+        page = self.client.get(url)
+        self.assertContains(page, 'name="t"')

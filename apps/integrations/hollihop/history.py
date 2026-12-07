@@ -71,6 +71,18 @@ def _discipline(row):
     return safe_text(value, 255)
 
 
+def _office(row):
+    """V138: the group's branch. GetEdUnits gives OfficesAndCompanies: [{"Id": .., "Name": ..}]; other shapes
+    (a dict, a plain name, OfficeOrCompanyName) are read too."""
+    value = row.get("OfficesAndCompanies") or row.get("Offices") or row.get("Office") or row.get("OfficeOrCompanyName")
+    if isinstance(value, dict):
+        value = [value]
+    if isinstance(value, list):
+        names = [str(item.get("Name") or "").strip() if isinstance(item, dict) else str(item).strip() for item in value]
+        value = ", ".join(dict.fromkeys(n for n in names if n))
+    return safe_text(value, 120)
+
+
 def _relation_dates(row):
     """(begin, end, has_dates) of a GetEdUnitStudents row; end None means still studying."""
     begin, end = _date(row.get("BeginDate")), _date(row.get("EndDate"))
@@ -142,7 +154,7 @@ def sync_history(*, client=None, now=None):
             values = {
                 "name": name, "discipline": discipline, "status": status, "subject": subject_for(discipline, name),
                 "is_sat": bool(_SAT.search(f"{discipline} {name}")), "classroom_id": classrooms.get(edunit_id),
-                "synced_at": now,
+                "office": _office(row), "synced_at": now,
             }
             group = groups.get(edunit_id)
             if group is None:
@@ -154,6 +166,7 @@ def sync_history(*, client=None, now=None):
             subjects[group.effective_subject or "unknown"] += 1
             report["groups"] += 1
             report["groups_with_discipline"] += bool(discipline)
+            report["groups_with_office"] = report.get("groups_with_office", 0) + bool(values["office"])
 
             periods, seen = [], set()
             for item in row.get("ScheduleItems") or []:

@@ -1,6 +1,7 @@
 {% extends 'sat/staff_workspace.html' %}
 {% block page_title %}SAT results to fix | MakonBook{% endblock %}
 {% block staff_workspace_style %}
+{% include 'sat_results/_style.html' %}
 <style>
 /* V130: SAT results that need a manager */
 .sr130{display:grid;gap:18px;max-width:1180px;margin:0 auto;color:var(--mb50-text,#1c1926)}
@@ -37,11 +38,7 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
     <h1>To fix</h1>
     <p class="sr130-sub">Results from the Telegram results chat that could not be finished automatically. A result is complete as soon as nothing below is left; managers get a reminder at 12:00 every day while something is.</p>
   </header>
-  <nav style="display:flex;gap:8px;flex-wrap:wrap" aria-label="SAT results">
-    <a class="sr130-btn" href="{% url 'manager_sat_results' %}">All results</a>
-    <a class="sr130-btn primary" href="{% url 'manager_sat_results_fix' %}" aria-current="page">To fix ({{ to_fix }})</a>
-    <a class="sr130-btn" href="{% url 'manager_sat_results_import' %}">Import old posts</a>
-  </nav>
+  {% include 'sat_results/_tabs.html' %}
 
   {% if not results and not posts %}
     <div class="sr130-empty"><h2>Nothing to fix</h2><p class="sr130-muted">Every SAT result is complete.</p></div>
@@ -51,7 +48,7 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
   <article class="sr130-card" id="result-{{ r.pk }}">
     <div class="sr130-photo">{% if r.photo %}<a href="{{ r.photo.image.url }}" target="_blank" rel="noopener"><img src="{{ r.photo.image.url }}" alt="Score report of {{ r.student_name }}" loading="lazy"></a>{% else %}<div class="none">No photo</div>{% endif %}</div>
     <div>
-      <h2>{{ r.student_name }}</h2>
+      <h2>{{ r.student_name }} <a class="sr131-icon" href="{% url 'manager_sat_results_edit' r.pk %}?next={% url 'manager_sat_results_fix' %}" title="Edit everything" aria-label="Edit {{ r.student_name }}"><i class="bi bi-pencil"></i></a></h2>
       <div class="sr130-facts">
         <span>SAT <b>{{ r.test_date|date:"d.m.Y" }}</b></span>
         <span>R&amp;W <b>{{ r.reading_writing|default:"—" }}</b></span>
@@ -59,6 +56,7 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
         <span>Total <b>{{ r.total|default:"—" }}</b></span>
         <span>Math teacher <b>{{ r.math_teacher_name|default:"—" }}</b></span>
         <span>English teacher <b>{{ r.english_teacher_name|default:"—" }}</b></span>
+        {% if r.city %}<span>City <b>{{ r.city }}</b></span>{% endif %}
         {% if r.student %}<span>Account <b>{{ r.student.get_full_name|default:r.student.username }}</b></span>{% endif %}
       </div>
       <ul class="sr130-issues">{% for text in r.issue_text %}<li><i class="bi bi-exclamation-triangle"></i> {{ text }}</li>{% endfor %}</ul>
@@ -82,6 +80,10 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
           <label>Math <select name="math_teacher"><option value="">—</option>{% for t in teachers %}<option value="{{ t.pk }}"{% if r.math_teacher_id == t.pk %} selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select></label>
           <label>English <select name="english_teacher"><option value="">—</option>{% for t in teachers %}<option value="{{ t.pk }}"{% if r.english_teacher_id == t.pk %} selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select></label>
           <button class="sr130-btn">Save teachers</button></form>
+        {% if 'teacher_missing' in r.issues %}
+        <form method="post" class="sr130-form">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="no_teacher">
+          <span>Studied without a MakonBook teacher (on their own, or left before the SAT)?</span><button class="sr130-btn">Yes — no teacher</button></form>
+        {% endif %}
         <div class="sr130-form">
           <form method="post">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="accept"><button class="sr130-btn">Everything is right — mark complete</button></form>
           <form method="post" onsubmit="return confirm('Remove this result? The photo is kept, set aside.')">{% csrf_token %}<input type="hidden" name="result" value="{{ r.pk }}"><input type="hidden" name="action" value="discard"><button class="sr130-btn danger">Not a real result — remove</button></form>
@@ -110,5 +112,28 @@ html[data-theme="dark"] .sr130-form{background:rgba(255,255,255,.04)}
     </div>
   </article>
   {% endfor %}
+
+  {% if aside %}
+  <details class="sr131-panel">
+    <summary style="cursor:pointer;font-weight:800">Set aside quietly: {{ aside_count }} photo{{ aside_count|pluralize }} that are not SAT score reports</summary>
+    <p class="sr130-muted" style="margin:8px 0">Memes, PSAT, IELTS, screenshots… Nobody is notified about them. If one is an SAT score report after all, type what is on it.</p>
+    <div style="display:grid;gap:12px">
+    {% for p in aside %}
+      <article class="sr130-card" id="post-{{ p.pk }}">
+        <div class="sr130-photo">{% if p.image %}<a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="Photo from the results group" loading="lazy"></a>{% else %}<div class="none">No photo</div>{% endif %}</div>
+        <div>
+          <p class="sr130-muted">Posted {{ p.posted_at|date:"d.m.Y H:i" }}{% if p.caption %} · “{{ p.caption }}”{% endif %}{% if p.error %} · {{ p.error }}{% endif %}</p>
+          <form method="post" class="sr130-form" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="post" value="{{ p.pk }}"><input type="hidden" name="action" value="post_enter">
+            <label>Name <input name="student_name" required placeholder="As on the report"></label>
+            <label>SAT date <input type="date" name="test_date" required></label>
+            <label>R&amp;W <input type="number" name="reading_writing" min="200" max="800" step="10" required></label>
+            <label>Math <input type="number" name="math" min="200" max="800" step="10" required></label>
+            <button class="sr130-btn">It is an SAT report — save</button></form>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  </details>
+  {% endif %}
 </div>
 {% endblock content %}

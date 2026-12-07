@@ -1,0 +1,54 @@
+{% extends 'sat/staff_workspace.html' %}
+{% block page_title %}Cities · SAT results | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>Cities</h1>
+    <p class="sr131-sub">Each topic of the Telegram results group is a city: a result gets the city of the topic its score report was posted in. The bot learns a topic's name when the topic is created or renamed; until then, or to use another name, type the city here. A topic whose name has DTM / ДТМ holds university admissions — they are kept for the admissions section and are not SAT results.</p>
+  </header>
+
+  {% include 'sat_results/_tabs.html' %}
+
+  <section class="sr131-panel">
+    <h2>Topics</h2>
+    {% if topics %}
+    <div class="sr131-scroll"><table class="sr131-table">
+      <thead><tr><th>Topic in Telegram</th><th>City</th><th>Holds</th><th class="sr131-c">Posts</th><th class="sr131-c">Results</th><th></th></tr></thead>
+      <tbody>{% for t in topics %}
+        <tr>
+          <td>{{ t.name|default:"(name not seen yet)" }}<br><small class="sr131-muted">topic {{ t.topic_id }}{% if t.topic_id == 1 %} · General{% endif %}</small></td>
+          <td colspan="2">
+            <form method="post" class="sr131-row">{% csrf_token %}<input type="hidden" name="topic" value="{{ t.pk }}">
+              <input name="city" value="{{ t.city }}" placeholder="{{ t.label|default:'no city' }}" maxlength="80" aria-label="City of {{ t.name|default:t.topic_id }}" style="width:180px">
+              <select name="kind" aria-label="What topic {{ t.name|default:t.topic_id }} holds">
+                <option value=""{% if not t.kind %} selected{% endif %}>From the name ({% if t.effective_kind == 'dtm' %}DTM{% else %}SAT{% endif %})</option>
+                {% for value, label in kinds %}<option value="{{ value }}"{% if t.kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+              <button class="sr131-btn ghost">Save</button>
+            </form>
+            <small class="sr131-muted">Results get: <b>{{ t.label|default:"no city" }}</b></small>
+          </td>
+          <td class="sr131-c sr131-num">{{ t.posts_count }}</td>
+          <td class="sr131-c sr131-num">{{ t.results_count }}</td>
+          <td>{% if t.label and t.effective_kind == 'sat' %}<a class="sr131-icon" href="{% url 'manager_sat_results' %}?city={{ t.label|urlencode }}" title="Results of {{ t.label }}"><i class="bi bi-list-ol"></i></a>{% endif %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    <p class="sr131-muted" style="margin-top:10px">A typed city wins over the topic's name; results whose city a manager changed by hand keep it. Changing what a topic holds reads its unfinished posts again.</p>
+    {% else %}
+    <p class="sr131-muted">No topics yet — they appear with the first post the bot sees in each topic.</p>
+    {% endif %}
+  </section>
+
+  <section class="sr131-panel">
+    <h2>Results per city</h2>
+    <div class="sr131-row">
+      {% for c in city_counts %}<a class="sr131-chip" href="{% url 'manager_sat_results' %}?city={{ c.city|urlencode }}&amp;status=all">{{ c.city }} <b>{{ c.n }}</b></a>{% endfor %}
+      {% if without_city %}<a class="sr131-chip" href="{% url 'manager_sat_results' %}?city=none&amp;status=all">No city <b>{{ without_city }}</b></a>{% endif %}
+      {% if not city_counts and not without_city %}<span class="sr131-muted">No results yet.</span>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock content %}

@@ -1,0 +1,79 @@
+{% extends 'sat/staff_workspace.html' %}
+{% block page_title %}Wall · SAT results | MakonBook{% endblock %}
+{% block staff_workspace_style %}{% include 'sat_results/_style.html' %}
+<style>
+.sr138-wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.sr138-wall img{width:100%;border-radius:16px;border:1px solid var(--mb50-border,#e8e4f0);display:block}
+@media(max-width:900px){.sr138-wall{grid-template-columns:minmax(0,1fr)}}
+</style>
+{% endblock staff_workspace_style %}
+{% block content %}
+<div class="sr131">
+  <header>
+    <span class="sr131-kicker"><i class="bi bi-award"></i> SAT results</span>
+    <h1>Wall of results</h1>
+    <p class="sr131-sub">The best SAT results of a month as one picture (1080 × 1350) for the website or Telegram. Each student appears once, with their best SAT of the month; only complete results. Nothing is posted by MakonBook — download the picture and post it yourself.</p>
+  </header>
+
+  {% include 'sat_results/_tabs.html' %}
+
+  <form class="sr131-panel sr131-filters" method="get">
+    <label>Month<select name="month">
+      {% for m in months %}<option value="{{ m|date:'Y-m' }}"{% if m == month %} selected{% endif %}>{{ m|date:"F Y" }}</option>{% empty %}<option value="">No results yet</option>{% endfor %}
+    </select></label>
+    <label>City<select name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c }}"{% if filters.city|lower == c|lower %} selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select></label>
+    <label>Branch<select name="branch">
+      <option value="">All branches</option>
+      {% for b in branches %}<option value="{{ b }}"{% if filters.branch|lower == b|lower %} selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select></label>
+    <label>Teacher<select name="teacher">
+      <option value="">All teachers</option>
+      {% for t in teacher_options %}<option value="{{ t.key }}"{% if filters.teacher == t.key %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select></label>
+    <label>Best by<select name="by">
+      <option value="total"{% if by == 'total' %} selected{% endif %}>Total</option>
+      <option value="math"{% if by == 'math' %} selected{% endif %}>Math</option>
+      <option value="rw"{% if by == 'rw' %} selected{% endif %}>Reading &amp; Writing</option>
+    </select></label>
+    <label>How many<select name="limit">
+      <option value="5"{% if limit == 5 %} selected{% endif %}>5</option>
+      <option value="10"{% if limit == 10 %} selected{% endif %}>10</option>
+      <option value="12"{% if limit == 12 %} selected{% endif %}>12 (two columns)</option>
+      <option value="16"{% if limit == 16 %} selected{% endif %}>16 (two columns)</option>
+      <option value="20"{% if limit == 20 %} selected{% endif %}>20 (two columns)</option>
+    </select></label>
+    <label>Language<select name="lang">{% for code, label in languages.items %}<option value="{{ code }}"{% if language == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <div class="sr131-actions">
+      <button class="sr131-btn"><i class="bi bi-arrow-repeat"></i> Show</button>
+      {% if rows %}<a class="sr131-btn ghost" href="{{ download_url }}"><i class="bi bi-download"></i> Download PNG</a>{% endif %}
+    </div>
+  </form>
+
+  <div class="sr138-wall">
+    <section class="sr131-panel">
+      <h2>{{ month|date:"F Y" }} · {{ rows|length }} result{{ rows|length|pluralize }}</h2>
+      {% if rows %}
+      <div class="sr131-scroll"><table class="sr131-table">
+        <thead><tr><th>#</th><th>Student</th><th>City · branch</th><th>SAT date</th><th>R&amp;W</th><th>Math</th><th>Total</th></tr></thead>
+        <tbody>{% for row in rows %}{% with r=row.result %}<tr>
+          <td class="sr131-num">{{ forloop.counter }}</td>
+          <td><a href="{% url 'manager_sat_results_edit' r.pk %}">{{ r.student_name }}</a></td>
+          <td>{{ r.city|default:"—" }}{% if r.branch %}<br><small class="sr131-muted">{{ r.branch }}</small>{% endif %}</td>
+          <td class="sr131-num">{{ r.test_date|date:"d.m.Y" }}</td>
+          <td class="sr131-num">{{ r.reading_writing|default:"—" }}</td>
+          <td class="sr131-num">{{ r.math|default:"—" }}</td>
+          <td class="sr131-num"><b>{{ r.total|default:"—" }}</b></td>
+        </tr>{% endwith %}{% endfor %}</tbody>
+      </table></div>
+      <p class="sr131-muted" style="margin-top:10px">Students with 1500+ this month: <b>{{ count_1500 }}</b>. A name spelled wrong? Fix it with the pencil (the name on the picture is the name on the score report).</p>
+      {% else %}
+      <p class="sr131-muted">No complete results in {{ month|date:"F Y" }} for these filters.</p>
+      {% endif %}
+    </section>
+    {% if rows %}<section><img src="{{ image_url }}" alt="Wall of SAT results, {{ month|date:'F Y' }}" loading="lazy"></section>{% endif %}
+  </div>
+</div>
+{% endblock content %}
