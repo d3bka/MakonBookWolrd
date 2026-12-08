@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+import re
 import zipfile
 from datetime import datetime, timezone as dt_timezone
 from pathlib import Path
@@ -30,6 +31,24 @@ _CHANNEL_TYPES = {"private_channel", "public_channel", "private_supergroup", "pu
 
 class ExportError(ValueError):
     pass
+
+
+# V138.1: Settings -> Export Telegram data gives the whole account (every private chat) in one
+# result.json whose first key is one of these; a single chat's export starts with "name" or "id".
+_ACCOUNT_KEYS = {"about", "personal_information", "profile_pictures", "contacts", "frequent_contacts",
+                 "sessions", "web_sessions", "other_data", "chats", "left_chats", "stories"}
+WHOLE_ACCOUNT = ("This is an export of the whole Telegram account (Settings → Export Telegram data) with every "
+                 "private chat. Open the results group → ⋮ → Export chat history and upload only that.")
+CUT_OFF = ("result.json is cut off: the export did not finish. Export again and zip the folder only after "
+           "Telegram says the export is done.")
+
+
+def export_problem(head):
+    """V138.1: why the start of a result.json is not one chat's export, in plain words ("" if it is)."""
+    match = re.match(rb'\s*\{\s*"([a-z_]+)"\s*:', head or b"")
+    if match and match.group(1).decode() in _ACCOUNT_KEYS:
+        return WHOLE_ACCOUNT
+    return ""
 
 
 class _Source:
@@ -157,9 +176,14 @@ def run_import(path, *, dry_run=False, queue=True, interval=2, chat_id=None, on_
     source = _Source(path)
     try:
         raw = source.read("result.json")
+        problem = export_problem(raw[:4096] if raw else b"")
+        if problem:
+            raise ExportError(problem)
         try:
             data = json.loads(raw.decode("utf-8")) if raw else None
         except ValueError as exc:
+            if raw and not raw.rstrip().endswith(b"}"):
+                raise ExportError(CUT_OFF) from exc
             raise ExportError("result.json is not valid JSON.") from exc
         if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
             raise ExportError("result.json has no messages.")

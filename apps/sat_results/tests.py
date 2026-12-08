@@ -1058,3 +1058,94 @@ class BranchCompareWallTests(FilterData, TestCase):
         self.assertEqual(book["Teachers"].max_row, 3)
         page = self.client.get(url)
         self.assertContains(page, 'name="t"')
+
+
+# ---------------------------------------------------------------------------
+# V138.1: uploaded exports are never kept; a whole-account or unfinished export says so plainly
+# ---------------------------------------------------------------------------
+from .importer import CUT_OFF, WHOLE_ACCOUNT  # noqa: E402
+
+
+class ImportFileTests(TestCase):
+    zipped = ImportTests.zipped
+
+    def setUp(self):
+        ImportTests.setUp(self)
+        manager_group, _ = Group.objects.get_or_create(name="Manager")
+        self.manager = User.objects.create_user("man138", password="x")
+        self.manager.groups.add(manager_group)
+        self.client.force_login(self.manager)
+        self.url = reverse("manager_sat_results_import")
+
+    def zip_of(self, name, text):
+        path = Path(self.tmp.name) / name
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("DataExport_2026-12-08/result.json", text)
+        return path
+
+    def upload(self, path):
+        return self.client.post(self.url, {"export": SimpleUploadedFile(path.name, path.read_bytes(), "application/zip")},
+                                follow=True)
+
+    def test_the_uploaded_zip_is_deleted_after_the_import(self):
+        with self.captureOnCommitCallbacks(execute=False):
+            self.upload(self.zipped())
+        job = SatResultImport.objects.get()
+        name, storage = job.file.name, job.file.storage
+        self.assertTrue(storage.exists(name))
+        with mock.patch.object(process_sat_result_post, "apply_async"):
+            import_sat_results_export(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.file.name), ("done", ""))
+        self.assertFalse(storage.exists(name))
+        self.assertContains(self.client.get(self.url), "File deleted from the server")
+
+    def test_a_failed_import_deletes_the_zip_too_and_says_why(self):
+        path = self.zip_of("cut.zip", '{"name": "SAT results", "type": "private_supergroup", "id": 1, "messages": [{"id": 1')
+        with self.captureOnCommitCallbacks(execute=False):
+            self.upload(path)
+        job = SatResultImport.objects.get()
+        name, storage = job.file.name, job.file.storage
+        import_sat_results_export(job.pk)
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.error, job.file.name), ("failed", CUT_OFF, ""))
+        self.assertFalse(storage.exists(name))
+
+    def test_a_whole_account_export_is_refused_before_it_is_stored(self):
+        account = json.dumps({"about": "Here is the data you requested.", "personal_information": {"first_name": "A"},
+                              "chats": {"about": "", "list": []}})
+        page = self.upload(self.zip_of("DataExport.zip", account))
+        self.assertContains(page, "whole Telegram account")
+        self.assertFalse(SatResultImport.objects.exists())
+        # The same check in the importer (a folder given to the command, or an old upload).
+        folder = Path(self.tmp.name) / "DataExport"
+        folder.mkdir()
+        (folder / "result.json").write_text(account, encoding="utf-8")
+        with self.assertRaisesMessage(ExportError, WHOLE_ACCOUNT):
+            run_import(folder, dry_run=True)
+        # Cut off and whole-account at once (what happened on 08.12.2026): the account message wins.
+        (folder / "result.json").write_text(account[:40], encoding="utf-8")
+        with self.assertRaisesMessage(ExportError, WHOLE_ACCOUNT):
+            run_import(folder, dry_run=True)
+
+    def test_a_manager_deletes_an_old_file(self):
+        job = SatResultImport.objects.create(file=SimpleUploadedFile("old.zip", b"PK old"), original_name="old.zip",
+                                             status=SatResultImport.STATUS_FAILED, error="result.json is not valid JSON.")
+        name, storage = job.file.name, job.file.storage
+        self.assertContains(self.client.get(self.url), "Delete file")
+        page = self.client.post(self.url, {"action": "delete_file", "job": job.pk}, follow=True)
+        self.assertContains(page, "was deleted from the server")
+        job.refresh_from_db()
+        self.assertEqual(job.file.name, "")
+        self.assertFalse(storage.exists(name))
+        page = self.client.post(self.url, {"action": "delete_file", "job": job.pk}, follow=True)
+        self.assertContains(page, "There is no file to delete")
+        self.assertEqual(self.client.post(self.url, {"action": "delete_file", "job": "x"}).status_code, 404)
+        running = SatResultImport.objects.create(file=SimpleUploadedFile("run.zip", b"PK run"), original_name="run.zip",
+                                                 status=SatResultImport.STATUS_RUNNING)
+        self.client.post(self.url, {"action": "delete_file", "job": running.pk})
+        running.refresh_from_db()
+        self.assertTrue(running.file)
+        running.file.delete(save=False)
+        self.client.force_login(User.objects.create_user("student138", password="x"))
+        self.assertEqual(self.client.post(self.url, {"action": "delete_file", "job": job.pk}).status_code, 403)

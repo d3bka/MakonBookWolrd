@@ -14,7 +14,7 @@
   <section class="sr131-panel">
     <h2>1. Export the chat in Telegram Desktop</h2>
     <ol class="sr131-muted" style="margin:0;padding-left:20px;display:grid;gap:4px">
-      <li>Open the results group → ⋮ → <b>Export chat history</b> (in a group with topics this exports every topic at once; the city of each photo is taken from its topic).</li>
+      <li>Open the results group → ⋮ → <b>Export chat history</b> — not Settings → Export Telegram data, which takes every private chat and is refused (in a group with topics this exports every topic at once; the city of each photo is taken from its topic).</li>
       <li>Tick <b>Photos</b> and <b>Files</b> (score reports are often sent as PDF; no videos or stickers), choose the dates, format <b>Machine-readable JSON</b>.</li>
       <li>Zip the exported folder (it holds <code>result.json</code>, <code>photos</code> and <code>files</code>). Up to 100 MB per file — for a longer history export a few date ranges.</li>
     </ol>
@@ -31,8 +31,14 @@
     <div class="sr131-scroll"><table class="sr131-table">
       <thead><tr><th>Uploaded</th><th>File</th><th>Status</th><th>Photos</th><th>Admissions (DTM)</th><th>New</th><th>Already in MakonBook</th><th>Missing in the export</th></tr></thead>
       <tbody>{% for job in imports %}<tr>
-        <td class="sr131-num">{{ job.created_at|date:"d.m.Y H:i" }}<br><small class="sr131-muted">{{ job.uploaded_by.get_full_name|default:job.uploaded_by.username|default:"—" }}</small></td>
-        <td>{{ job.original_name }}{% if job.counts.chat_name %}<br><small class="sr131-muted">{{ job.counts.chat_name }}</small>{% endif %}</td>
+        <td class="sr131-num">{{ job.created_at|date:"d.m.Y H:i" }}<br><small class="sr131-muted">{% if job.uploaded_by %}{{ job.uploaded_by.get_full_name|default:job.uploaded_by.username }}{% else %}—{% endif %}</small></td>
+        <td>{{ job.original_name }}{% if job.counts.chat_name %}<br><small class="sr131-muted">{{ job.counts.chat_name }}</small>{% endif %}
+          {% if job.file and job.status != 'running' %}
+          <form method="post" style="margin-top:6px" onsubmit="return confirm('Delete this file from the server? The numbers stay.')">{% csrf_token %}
+            <input type="hidden" name="action" value="delete_file"><input type="hidden" name="job" value="{{ job.pk }}">
+            <button class="sr131-btn danger" type="submit"><i class="bi bi-trash"></i> Delete file</button>
+          </form>
+          {% elif not job.file %}<br><small class="sr131-muted">File deleted from the server</small>{% endif %}</td>
         <td>{{ job.get_status_display }}{% if job.error %}<br><small class="sr131-muted">{{ job.error }}</small>{% endif %}</td>
         <td class="sr131-num">{{ job.counts.photos|default_if_none:"—" }}</td>
         <td class="sr131-num">{{ job.counts.dtm|default_if_none:"—" }}</td>

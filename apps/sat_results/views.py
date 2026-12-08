@@ -434,16 +434,27 @@ def manager_sat_results_cities(request):
     ))
 
 
-def _zip_has_export(upload):
+NOT_AN_EXPORT = "Upload a ZIP of the exported chat folder (it must contain result.json)."
+
+
+def _export_problem(upload):
+    """What is wrong with an uploaded ZIP ("" if it looks like one chat's export); V138.1: a whole-account
+    export is refused before it is stored, so private chats never reach the server."""
     import posixpath
     import zipfile
+
+    from .importer import export_problem
 
     try:
         upload.seek(0)
         with zipfile.ZipFile(upload) as archive:
-            return any(posixpath.basename(name) == "result.json" for name in archive.namelist())
-    except zipfile.BadZipFile:
-        return False
+            names = [name for name in archive.namelist() if posixpath.basename(name) == "result.json"]
+            if not names:
+                return NOT_AN_EXPORT
+            with archive.open(sorted(names, key=len)[0]) as result:
+                return export_problem(result.read(4096))
+    except (zipfile.BadZipFile, OSError, RuntimeError, ValueError):
+        return NOT_AN_EXPORT
     finally:
         upload.seek(0)
 
@@ -452,14 +463,25 @@ def _zip_has_export(upload):
 def manager_sat_results_import(request):
     """V132: upload a ZIP of a Telegram Desktop export; the photos are read in the background."""
     from .models import SatResultImport
-    from .tasks import import_sat_results_export
+    from .tasks import import_sat_results_export, remove_import_file
 
     if not _allowed(request.user):
         return HttpResponseForbidden("Manager access required.")
+    if request.method == "POST" and request.POST.get("action") == "delete_file":
+        job_id = request.POST.get("job", "")
+        job = get_object_or_404(SatResultImport, pk=int(job_id) if job_id.isdigit() else 0)
+        if job.status == SatResultImport.STATUS_RUNNING:
+            messages.error(request, "This import is still running; its file is deleted when it finishes.")
+        elif remove_import_file(job):
+            messages.success(request, f"The file {job.original_name} was deleted from the server.")
+        else:
+            messages.error(request, "There is no file to delete.")
+        return redirect("manager_sat_results_import")
     if request.method == "POST":
         upload = request.FILES.get("export")
-        if upload is None or not upload.name.lower().endswith(".zip") or not _zip_has_export(upload):
-            messages.error(request, "Upload a ZIP of the exported chat folder (it must contain result.json).")
+        problem = NOT_AN_EXPORT if upload is None or not upload.name.lower().endswith(".zip") else _export_problem(upload)
+        if problem:
+            messages.error(request, problem)
             return redirect("manager_sat_results_import")
         job = SatResultImport.objects.create(file=upload, original_name=upload.name[:255], uploaded_by=request.user)
         transaction.on_commit(lambda: import_sat_results_export.delay(job.pk))

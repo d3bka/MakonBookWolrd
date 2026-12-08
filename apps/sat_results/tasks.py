@@ -52,6 +52,19 @@ def refresh_incomplete_sat_results():
     return {"rechecked": refresh_incomplete(), "branches_filled": fill_branches()}
 
 
+def remove_import_file(job):
+    """V138.1: delete an uploaded export from private storage (the counts and status stay)."""
+    if not job.file:
+        return False
+    try:
+        job.file.delete(save=False)
+    except Exception:  # noqa: BLE001 - a storage hiccup must not fail the import; the manager can delete it later
+        logger.exception("SAT results import %s: the uploaded file was not deleted", job.pk)
+        return False
+    type(job).objects.filter(pk=job.pk).update(file="")
+    return True
+
+
 @shared_task(name="apps.sat_results.tasks.import_sat_results_export", soft_time_limit=3300, time_limit=3600)
 def import_sat_results_export(import_id):
     """V132: unpack an uploaded Telegram export and queue every new photo (spread out for DeepSeek)."""
@@ -86,6 +99,7 @@ def import_sat_results_export(import_id):
         job.status, job.error = SatResultImport.STATUS_FAILED, f"{type(exc).__name__}"[:300]
     finally:
         os.unlink(path)
+    remove_import_file(job)  # V138.1: the upload may hold more than the results chat; never keep it
     job.finished_at = timezone.now()
     job.save(update_fields=["status", "counts", "error", "finished_at"])
     return {"status": job.status, **(job.counts or {})}
